@@ -624,6 +624,23 @@
    13. RESPONSIVE
    ===================================================== */
 
+/* Tablette (≤ 640px) : mode pills → scroll horizontal pour éviter le wrap sur 2-3 lignes */
+@media (max-width: 640px) {
+  .lb-filter-pills--modes {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 3px;
+  }
+  .lb-filter-pills--modes::-webkit-scrollbar { display: none; }
+  .lb-filter-pills--modes .lb-pill {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+}
+
 @media (max-width: 480px) {
   .leaderboard-page {
     padding: 12px 10px 110px;

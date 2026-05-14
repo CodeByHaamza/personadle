@@ -546,6 +546,16 @@
 /* ──────────────────────────────────────────────────────────
    12. RESPONSIVE
    ────────────────────────────────────────────────────────── */
+
+/* Tablette (≤ 768px) : la page est à pleine largeur, on réduit un peu les paddings */
+@media (max-width: 768px) {
+  .fr-page { padding: 16px 12px 110px; }
+  .fr-card-header { padding: 14px 16px 12px; }
+  .fr-list { padding: 10px 14px 14px; }
+  /* Les boutons d'action de chaque entrée passent en colonne sur petit écran */
+  .fr-entry-actions { gap: 6px; }
+}
+
 @media (max-width: 480px) {
   .fr-page {
     padding: 14px 10px 110px;

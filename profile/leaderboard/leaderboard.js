@@ -23,10 +23,11 @@ const PAGE_SIZE = 50;
 // ─────────────────────────────────────────────────────────
 
 const filters = {
-  mode:   'all',
-  period: 'ever',
-  metric: 'wins',
-  offset: 0,
+  mode:        'all',
+  period:      'ever',
+  metric:      'wins',
+  friendsOnly: false,
+  offset:      0,
 };
 
 // ─────────────────────────────────────────────────────────
@@ -40,7 +41,8 @@ function esc(str) {
 }
 
 function t(key) {
-  return window.i18n?.t?.(key) ?? key;
+  const val = window.i18n?.t?.(key);
+  return (val != null && val !== key) ? val : '';
 }
 
 /** Formate la valeur de score selon la métrique courante. */
@@ -100,6 +102,10 @@ function renderFilterNote() {
   const metric = esc(metricLabels[filters.metric] ?? filters.metric);
   const note   = esc(t('leaderboard.filter_note') || 'Opus filters are not factored in.');
 
+  const friendsChip = filters.friendsOnly
+    ? `<span class="lb-fn-sep">·</span><span class="lb-fn-chip lb-fn-chip--friends">👥 ${esc(t('leaderboard.scope_friends') || 'Friends')}</span>`
+    : '';
+
   el.innerHTML = `
     <span class="lb-fn-chips">
       <span class="lb-fn-chip">${mode}</span>
@@ -107,6 +113,7 @@ function renderFilterNote() {
       <span class="lb-fn-chip">${period}</span>
       <span class="lb-fn-sep">·</span>
       <span class="lb-fn-chip">${metric}</span>
+      ${friendsChip}
     </span>
     <span class="lb-fn-note">${note}</span>
   `;
@@ -125,7 +132,7 @@ function renderRow(entry, myId) {
   const rank        = entry.rank ?? (filters.offset + 1);
   const isMe        = myId && entry.user_id === myId;
   const rankEmoji   = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
-  const href        = `profile.html?view=${esc(entry.friend_code)}`;
+  const href        = isMe ? 'profile.html' : `profile.html?view=${esc(entry.friend_code)}`;
   // Couleur de bordure personnelle (sauf top 3 qui ont leurs couleurs podium en CSS)
   const borderStyle = rank > 3 && entry.avatar_border_color
     ? `style="border-color:${esc(entry.avatar_border_color)}"`
@@ -176,11 +183,17 @@ function renderLeaderboard(data) {
   const entries = data.entries ?? [];
 
   if (!entries.length) {
+    const emptyText = filters.friendsOnly
+      ? (t('leaderboard.no_friends') || 'None of your friends appear in this ranking yet.')
+      : (t('leaderboard.no_entries') || 'No entries for this period.');
+    const emptySub = filters.friendsOnly
+      ? ''
+      : `<p class="lb-empty__sub">${t('leaderboard.no_entries_sub') || 'Play some games to appear here!'}</p>`;
     body.innerHTML = `
       <div class="lb-empty">
-        <span class="lb-empty__icon">📊</span>
-        <p class="lb-empty__text">${t('leaderboard.no_entries') || 'No entries for this period.'}</p>
-        <p class="lb-empty__sub">${t('leaderboard.no_entries_sub') || 'Play some games to appear here!'}</p>
+        <span class="lb-empty__icon">${filters.friendsOnly ? '👥' : '📊'}</span>
+        <p class="lb-empty__text">${emptyText}</p>
+        ${emptySub}
       </div>`;
     return;
   }
@@ -233,6 +246,18 @@ async function loadLeaderboard() {
   const api  = window._personadleApi;
   const body = document.getElementById('leaderboardBody');
 
+  if (filters.friendsOnly && !window._currentUser) {
+    renderFilterNote();
+    if (body) body.innerHTML = `
+      <div class="lb-empty">
+        <span class="lb-empty__icon">🔒</span>
+        <p class="lb-empty__text">${t('leaderboard.login_for_friends') || 'Log in to see your friends leaderboard.'}</p>
+      </div>`;
+    document.getElementById('myRankBanner')?.classList.add('hidden');
+    document.getElementById('lbPagination')?.classList.add('hidden');
+    return;
+  }
+
   if (!api) {
     if (body) body.innerHTML = `<p class="lb-loading">${t('ui.offline') || 'Offline — leaderboard unavailable.'}</p>`;
     return;
@@ -243,11 +268,12 @@ async function loadLeaderboard() {
 
   try {
     const data = await api.leaderboard.get({
-      mode:   filters.mode,
-      period: filters.period,
-      metric: filters.metric,
-      limit:  PAGE_SIZE,
-      offset: filters.offset,
+      mode:         filters.mode,
+      period:       filters.period,
+      metric:       filters.metric,
+      limit:        PAGE_SIZE,
+      offset:       filters.offset,
+      friends_only: filters.friendsOnly ? 1 : 0,
     });
 
     renderLeaderboard(data);
@@ -311,6 +337,15 @@ function attachFilterListeners() {
     filters.metric = pill.dataset.value;
     filters.offset = 0;
     activatePill(metricGroup, filters.metric);
+    loadLeaderboard();
+  });
+
+  document.getElementById('scopeFilter')?.addEventListener('click', e => {
+    const pill = e.target.closest('.lb-pill');
+    if (!pill) return;
+    filters.friendsOnly = pill.dataset.value === 'friends';
+    filters.offset      = 0;
+    activatePill(document.getElementById('scopeFilter'), pill.dataset.value);
     loadLeaderboard();
   });
 

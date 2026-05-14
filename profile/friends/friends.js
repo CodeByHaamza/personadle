@@ -20,8 +20,8 @@
  *   - window.__i18nReady     (injecté par i18n.js)
  */
 
-import { addFlameIfPlayedToday, gainSocialLinkXp, applyRank10Effect } from '../js/social-link.js';
-import { FILTER_STORAGE_KEYS } from '../js/gameCore.js';
+import { addFlameIfPlayedToday, gainSocialLinkXp, applyRank10Effect } from '../../js/social-link.js';
+import { FILTER_STORAGE_KEYS } from '../../js/gameCore.js';
 
 // ─────────────────────────────────────────────────────────
 // 1. UTILITAIRES
@@ -74,7 +74,7 @@ function tf(key, fallback) {
 /** Returns true if lastSeen ISO string is within the last 30 minutes. */
 function isOnline(lastSeen) {
   if (!lastSeen) return false;
-  return (Date.now() - new Date(lastSeen).getTime()) < 30 * 60 * 1000;
+  return (Date.now() - new Date(lastSeen).getTime()) < ONLINE_THRESHOLD_MS;
 }
 
 /** Returns a human-readable "X ago" string, or null if no date. */
@@ -97,6 +97,9 @@ function formatLastSeen(isoDate) {
 // ─────────────────────────────────────────────────────────
 
 const PAGE_SIZE = 20;
+
+/** Time window (ms) within which a user is considered "online". */
+const ONLINE_THRESHOLD_MS = 30 * 60 * 1000;
 
 // localStorage keys to clear when accepting a challenge (forces fresh game)
 const MODE_STATE_KEYS = {

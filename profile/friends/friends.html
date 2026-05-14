@@ -10,15 +10,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="../css/global.css?v=4">
-  <link rel="stylesheet" href="../css/langSelector.css?v=4">
-  <link rel="stylesheet" href="../css/bottomNav.css?v=1">
-  <link rel="stylesheet" href="../css/calling-card.css">
-  <link rel="stylesheet" href="../css/social-link.css">
-  <link rel="stylesheet" href="./profile-page.css?v=1">
+  <link rel="stylesheet" href="../../css/global.css?v=9">
+  <link rel="stylesheet" href="../../css/langSelector.css?v=4">
+  <link rel="stylesheet" href="../../css/bottomNav.css?v=1">
+  <link rel="stylesheet" href="../../css/calling-card.css?v=2">
+  <link rel="stylesheet" href="../../css/challenge-result.css">
+  <link rel="stylesheet" href="../../css/p3-evoker-anim.css">
+  <link rel="stylesheet" href="../../css/social-link.css">
+  <link rel="stylesheet" href="../profile-page.css?v=1">
   <link rel="stylesheet" href="./friends.css?v=3">
 
-  <link rel="icon" type="image/gif" href="../img/persona_64x64.gif">
+  <link rel="icon" type="image/gif" href="../../img/persona_64x64.gif">
 
   <script>
     if (localStorage.getItem('darkMode') === 'enabled') {
@@ -51,7 +53,7 @@
     <div class="fr-guest-icon">👥</div>
     <h2 data-i18n="friends.title">Friends</h2>
     <p data-i18n="friends.login_required">Log in to add friends and see their profiles.</p>
-    <a href="profile.html" class="fr-btn fr-btn--primary">
+    <a href="../profile.html" class="fr-btn fr-btn--primary">
       <span data-i18n="auth.login">Log in</span>
     </a>
   </div>
@@ -75,7 +77,7 @@
       <button id="browseSearchAddBtn" class="fr-btn fr-btn--add fr-search-add-btn hidden" title="Send friend request">
         <span data-i18n="friends.add_btn">Add</span>
       </button>
-      <button id="browseSearchClear" class="fr-search-clear hidden" title="Clear">✕</button>
+      <button id="browseSearchClear" class="fr-search-clear hidden" title="Clear" aria-label="Clear search">✕</button>
     </div>
     <p id="addByCodeMsg" class="fr-add-code-msg hidden"></p>
   </div>
@@ -114,6 +116,7 @@
         <span data-i18n="friends.messages_title">Messages &amp; Challenges</span>
       </h2>
       <span id="unreadCount" class="fr-badge hidden">0</span>
+      <button id="clearMsgsBtn" class="fr-msg-clear-btn" title="Clear resolved" data-i18n-title="friends.msg_clear" aria-label="Clear resolved messages">🗑</button>
     </div>
     <div id="messagesList" class="fr-list fr-messages-list">
       <p class="fr-empty" data-i18n="ui.loading">Loading…</p>
@@ -144,26 +147,26 @@
 
 <!-- i18n -->
 <script type="module">
-import { initLang } from '../js/i18n.js';
+import { initLang } from '../../js/i18n.js';
 window.__i18nReady = initLang();
 </script>
 
 <!-- API -->
-<script type="module" src="../js/api.js"></script>
+<script type="module" src="../../js/api.js"></script>
 
 <!-- Auth -->
 <script type="module">
-import { initAuth } from '../js/auth.js';
+import { initAuth } from '../../js/auth.js';
 window._authReady = initAuth();
 window._authReady.catch(() => {});
 </script>
 
 <!-- Logique Friends -->
-<script type="module" src="./friends.js?v=3"></script>
+<script type="module" src="./friends.js?v=4"></script>
 
 <!-- Notifications (calling card désactivée sur cette page) -->
 <script type="module">
-import { initNotifications } from '../js/notifications.js';
+import { initNotifications } from '../../js/notifications.js';
 
 if (window._authReady) await window._authReady;
 if (window._currentUser) initNotifications();
@@ -171,7 +174,7 @@ if (window._currentUser) initNotifications();
 
 <!-- Dark mode + bottom nav -->
 <script type="module">
-import { initBottomNav } from '../js/bottomNav.js';
+import { initBottomNav } from '../../js/bottomNav.js';
 
 const toggle = document.getElementById('darkModeToggle');
 if (localStorage.getItem('darkMode') === 'enabled') {
@@ -188,7 +191,7 @@ initBottomNav();
 
 <script>
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('../sw.js').catch(() => {});
+  navigator.serviceWorker.register('../../sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener('message', (e) => {
     if (e.data?.type === 'SW_UPDATED') window.location.reload();
   });
