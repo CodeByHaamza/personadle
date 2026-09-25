@@ -13,6 +13,348 @@
 
 ---
 
+## 2026-09-20 — Le quotidien Discord annonce lui-même les récompenses du jour
+
+Demande Hamza : ne plus écrire à la main les annonces de badges/titres de dates et de
+codes événement. `api/lib/event_calendar.php` lit le catalogue :
+
+- badges/titres à condition de date (`played_on_date`, `played_in_period` — premier /
+  dernier jour / en cours —, `played_on_all_dates`, `played_on_easter` — dimanche puis
+  lundi) → « joue aujourd'hui, c'est à toi » ;
+- `event_codes` actifs et non permanents : annoncés **avec le code** le jour de
+  `start_date`, rappelés le jour de `end_date`. Créer le code dans l'admin suffit.
+- Noms EN/FR depuis `lang/*.json` (`personadle_reward_names()`), texte bilingue
+  (`personadle_rewards_announcement()`), champ « 🎁 Récompense du jour » ajouté à l'embed
+  du quotidien (`discord-daily.php`), slugs annoncés dans la réponse JSON du cron.
+- Test : `testDailyRewardCalendarReadsTheCatalogAndEventCodes` (toute année, phases,
+  code actif/inactif, rappel du dernier jour, textes FR/EN, jour ordinaire vide).
+
+---
+
+## 2026-09-19 — Badges de série : la série GLOBALE compte (celle que le joueur voit)
+
+Audit de Colonel-Maskou : record global 19, meilleur mode 16. Les badges « Reach a N-day
+streak » (Pyro Spark 7, Raphael 30, Surt 90, Lucifer 120, Helel 365) n'étaient vérifiés que
+sur le record **par mode**, alors que le profil affiche — et le client compare — la série
+**globale** (`users.global_streak_record`). Un joueur à 30 jours globaux et 25 dans son
+meilleur mode se voyait refuser Raphael. En prod : 4 joueurs concernés pour Pyro Spark.
+
+- `condition_check.php` `streak_record` → `max(MAX(user_stats.streak_record) ∪ Expert,
+  users.global_streak_record)`. Rattrapé par la réconciliation au prochain profil.
+- Test : global 30 / par mode 25 → Raphael et Pyro Spark accordés, Surt non ; l'inverse
+  (par mode > global) reste vrai.
+
+---
+
+## 2026-09-19 — Badges de dates pour toutes les années (migration 053) ; 500 des titres ; préprod fidèle
+
+### Pâques, Saint-Valentin, Tanabata, Golden Week, Jour Promis — n'importe quelle année
+
+Décision Hamza. Jusqu'ici Pâques et Saint-Valentin étaient des codes événement d'une seule
+année (EASTER2026, VALENTINE2026), Golden Week / Tanabata / Jour Promis des drapeaux posés par
+le client si l'on **visitait** le site à la bonne date (par appareil, perdus avec le cache).
+Désormais vérifiés côté serveur depuis `game_sessions`, toutes années, et accordés à
+l'ouverture du profil :
+
+- `played_on_date` 'MM-JJ' (Saint-Valentin 02-14, Tanabata 07-07), `played_in_period`
+  'MM-JJ:MM-JJ' (Golden Week, fenêtre pouvant enjamber le Nouvel An), `played_on_all_dates`
+  'MM-JJ,MM-JJ' (Jour Promis : les deux dates, pas forcément la même année),
+  `played_on_easter` (dimanche **ou lundi** de Pâques, computus Meeus/Jones/Butcher —
+  `personadle_easter_sunday()`). Entiers en SQL, jamais une chaîne formatée.
+- Migration 053 : conditions + noms sans année ('Valentine''s Day', 'Easter') ; slugs et
+  images inchangés. `lang/*.json` : noms et conditions (« Jouer un 14 février »…).
+- Client `badgesData.js` : Valentine/Easter n'ont plus de `eventCode` (`check: () => false`,
+  le serveur accorde) ; Golden Week / Tanabata / Jour Promis gardent leurs drapeaux comme
+  retour immédiat, le serveur tranche sur les vraies dates de jeu.
+- Tests : `testDateBadgeConditionsWorkAnyYear` (Pâques 2024/25/26, samedi refusé, lundi
+  accepté ; fenêtre enjambant l'année ; deux dates de deux années) ; le garde-fou de catalogue
+  sème et réconcilie les quatre nouveaux types.
+
+### 500 sur GET /api/titles (2.2.6 → hotfix 2.2.7)
+
+`played_on_date` faisait `DATE_FORMAT(played_date,'%m-%d') = ?` ; avec les préparées natives,
+sur la MariaDB d'Hostinger (`skip-character-set-client-handshake`), paramètre en
+`utf8mb4_general_ci` contre chaîne en `utf8mb4_unicode_ci` → « Illegal mix of collations ».
+La réconciliation la jouait pour tous → le menu des titres retombait sur la liste locale.
+Corrigé (MONTH/DAY) ; `personadle_condition_allows_unlock_safely()` : une condition qui
+plante est loguée (`unlock-reconcile`) et sautée. CLAUDE.md §7 : trois pièges ajoutés.
+
+### Préprod fidèle
+
+Trois écarts fermés : MariaDB 11.8 configurée comme Hostinger (`ops/preprod/`), PHP **8.2**
+partout (`ARG PHP_VERSION`, CI), collation de connexion identique. Preuve : l'ancienne
+requête échoue désormais aussi sur la préprod.
+
+---
+
+## 2026-09-19 — Déblocages : le serveur accorde ce qui est dû, et une victoire Expert est une victoire
+
+Hamza : Colonel-Maskou a 13 titres mais pas SEES, une relation au rang 10 mais pas Same
+Soul, largement les 25 perfects sans Kotone, 135 victoires Expert sans Shadows Converge.
+Lecture de la prod : 363 perfects, tout est rempli côté données. La cause est le **modèle**,
+pas les compteurs : « le client tente, le serveur tranche » — et le client ne savait pas
+évaluer `perfect_wins`, `titles_count`, `social_link_min_rank`, ni `expert_wins_total`
+(renvoyé `false` exprès). Personne ne frappait à la porte. Dry-run sur le dump de prod
+(préprod) : **~290 titres et ~100 badges dus et jamais accordés** sur la communauté —
+Kotone ×59, Reach Out to the Truth ×46, Pancakes ×42, SEES ×22, Best Bro ×29…
+
+### Réconciliation serveur — `api/lib/unlock_reconcile.php`
+
+- `personadle_reconcile_titles()` / `personadle_reconcile_badges()` : à chaque
+  `GET /api/titles` et `GET /api/badges` (chargement du profil), tout ce que le joueur n'a pas
+  et dont la condition est remplie est accordé, avec la **même porte fail-closed** que les
+  POST /unlock (`personadle_condition_allows_unlock`). `same_energy` accordé aux deux.
+- Hors périmètre : `manual` et `joker_profile` — déclaratifs (drapeau client, code événement,
+  endpoint dédié) ; la fonction générique les laisse passer, les accorder d'office les
+  donnerait à tout le monde.
+- Le client peut continuer à tenter (retour immédiat), mais ce n'est plus lui qui décide
+  de ce qui existe. Coût : ~20 vérifications par GET titres, ~25 par GET badges (les
+  `manual` sont sautés) — négligeable, indexé par `user_id`.
+
+### Une victoire Expert est une victoire (décision B, Hamza)
+
+- `personadle_aggregate_user_stat()` et `personadle_user_stat_for_mode()` lisent
+  `user_stats` **UNION ALL** `user_stats_expert` : `wins_total`, `mode_wins`, `mode_games`,
+  `games_total`, `perfect_wins`, `giveups_total`, `streak_record` (MAX) comptent les deux
+  dimensions. Les types qui nomment une dimension s'y limitent toujours
+  (`mode_wins_under_attempts` etc. — portes Expert et *Don't Need Your Pity*).
+- `expert_wins_total` et `expert_modes_mastered` lisent désormais `user_stats_expert`
+  (éditable par l'admin) et non plus `game_sessions` : un titre Expert suit ce que l'admin
+  a posé, comme les titres normaux suivent `user_stats`.
+- `GET /api/user/:id` renvoie `expert_stats` ; `js/cloud-sync.js` en fait `stats.expert` ;
+  `statsForUnlocks()` (`profile/profile-format.js`) additionne les deux pour
+  `checkAndUnlockBadges()` et `checkAndUnlockTitles()`. Le profil continue d'afficher les
+  deux blocs séparément.
+
+### Tests
+
+- PHPUnit : `testGenericUnlockConditionsCountNormalAndExpertTogether`,
+  `testServerReconciliationGrantsWhatIsDueWithoutTheClientAsking` (idempotence, SEES après
+  8 titres, `joker_profile` jamais d'office) ; helpers de `BadgeWallpaperCatalogTest`
+  alimentent `user_stats_expert`.
+- Vitest : `statsForUnlocks`, pull `expert_stats`, badge « 10 victoires » à 6 + 4.
+- E2E : Take Your Heart 30 normales + 10 Expert (39 → 403, 40 → 200) ; Kotone accordée au
+  simple GET après 25 perfects, sans POST /unlock ; `ace_detective` idem via GET /api/badges.
+
+### Angle mort
+
+- Les titres accordés par le serveur apparaissent débloqués sans l'animation « nouveau
+  titre » côté client (elle ne joue que sur les unlocks que le client a tentés). À
+  brancher sur le diff `is_unlocked` du GET si on veut la fanfare.
+
+---
+
+## 2026-09-19 — Crons : un refus de clé laisse une trace, un post Discord aussi
+
+En corrigeant les crons hPanel, découverte : le quotidien Discord (`5 0 * * *`) n'avait
+**jamais** tourné tout seul depuis le 9 septembre — sa ligne portait une mauvaise clé, et un
+403 de `requireCronSecret()` ne laissait aucune empreinte (pas de logs d'accès en SSH chez
+Hostinger). Tous les posts du salon étaient des tests manuels.
+
+- `api/bootstrap.php` `requireCronSecret()` : avant le 403, `personadle_log_error('warning',
+  'Cron refused: bad or missing X-Cron-Key')` avec `source=cron-auth`, l'endpoint, la
+  **longueur** de la clé reçue (jamais la clé) et l'IP. Best-effort : sans base, on refuse
+  quand même.
+- `discord-daily.php` / `discord_weekly.php` : trace `info` à chaque post réussi
+  (`cron-discord-daily` / `cron-discord-weekly`). Demain matin, Admin → Logs dit ce qui s'est
+  passé à 00:05 — post, refus, ou rien (= le cron n'a pas tourné).
+- E2E `admin-extended` : mauvaise clé sur `leaderboard.php` → 403 + trace lisible par l'admin,
+  sans la clé dedans.
+
+---
+
+## 2026-09-19 — Atelier : « re-choisis ton portrait » pour les 220 comptes recadrés avant la 052
+
+Suite de la 052 : en prod, 220 profils portent une image recadrée dont l'origine est
+inconnue (`avatar_src` NULL) — leurs amis et le badge Same Energy ne savent pas qui ils
+portent tant qu'ils n'ont pas re-choisi un portrait. Décision Hamza : le leur dire dans
+l'Atelier.
+
+- `profile/profile-format.js` : `needsAvatarOrigin(profile)` — image encodée ET pas de
+  portrait galerie dans `avatarSrc`.
+- `profile/profile.html` : `#avatarOriginNotice` (`.atelier-notice`, caché par défaut) sous
+  le hint de l'onglet Avatar ; six langues (`profile.avatar_origin_notice`).
+- `profile/profile-page.js` : `_markSelectedAvatarCell()` pilote l'encart, et est désormais
+  appelé aussi depuis `_applyCloudToUI()` — sur un navigateur neuf, le local est vide au
+  moment où la grille se construit, c'est le pull cloud qui apporte l'avatar.
+- `sw.js` : `CACHE_VERSION` v100 → v101 (`profile-page.js` précaché).
+- Tests : `profileFormat.test.js` (+2), E2E `profile_atelier` « recadré avant la 052 » :
+  encart visible, disparaît au re-choix (le serveur reçoit `avatar_src`), absent après
+  rechargement.
+
+---
+
+## 2026-09-19 — « Copier pour Discord » échouait pour tout le monde : la CSP bloquait `fetch(data:)`
+
+Hamza, en testant le nouveau salon 🪪┃profiles : « ❌ Échec de la copie. Télécharge-la
+manuellement. » Le presse-papiers n'y était pour rien : le bouton faisait
+`fetch(dataUrl)` pour obtenir un Blob, et la CSP des pages HTML (`.htaccess` racine,
+`connect-src 'self' https://*.pusher.com …`) n'autorise pas `data:` en connexion. Bloqué
+en prod **et** en Docker (mod_headers y est actif) — mais aucun test ne cliquait ce bouton.
+
+- `profile/share-card.js` : `dataUrlToBlob()` décode le base64 sans requête ;
+  `copyPngToClipboard()` renvoie `false` au lieu de lever (pas de `ClipboardItem`,
+  permission refusée). En repli, le bouton **télécharge la carte** et le dit
+  (`profile.share_copy_fallback`, six langues) — le joueur repart toujours avec son image.
+- Tests : `shareCard.test.js` (Blob sans fetch, signature PNG ; écriture OK / refusée) ;
+  E2E `profile_atelier` « Copier pour Discord sous la vraie CSP » (permission clipboard
+  accordée au contexte, aucune violation CSP en console) — **rouge sur l'ancien code**,
+  vérifié en stashant le correctif.
+- Pas de bump `CACHE_VERSION` : `share-card.js` n'est pas précaché et les scripts sont
+  servis en network-first.
+
+---
+
+## 2026-09-19 — Discord : top 3 de la semaine, le dimanche à 20 h (`api/cron/discord_weekly.php`)
+
+Idée Hamza : « toutes les semaines, dans un salon, on affiche le top 3 de ladite semaine
+(tous les dimanches à 20 h) ». Même mécanique que l'annonce quotidienne : un cron
+Hostinger, un webhook, la clé en header — pas de bot à héberger, et les données sont
+déjà là (c'est la fenêtre `period=week` du classement).
+
+- **`api/cron/discord_weekly.php`** : deux podiums, victoires en normal (tous modes) et en
+  Expert s'il y en a eu ; égalité → moins de parties d'abord, puis pseudo ; comptes supprimés
+  exclus ; semaine sans victoire → rien posté (`posted: false`). Voix Margaret (les registres).
+  Fenêtre lundi → dimanche 20 h : les parties de 20 h à minuit ne sont pas dedans — prix d'un
+  rendez-vous à une heure où le salon est là, assumé dans l'en-tête.
+- **`api/lib/discord_webhook.php`** : validation de l'URL (forme Discord, sans query string),
+  POST `?wait=true`, caviardage URL + token avant tout log, échappement markdown des pseudos.
+  Extrait du quotidien, qui garde sa copie locale (il tourne en prod ; à rebrancher à sa
+  prochaine modification).
+- **`api/lib/weekly_podium.php`** : la requête et les lignes 🥇🥈🥉, séparées du cron pour être
+  testables — le cron exige `CRON_SECRET`, absent en local et en CI.
+- Config : `DISCORD_WEEKLY_WEBHOOK` (à défaut, celui du quotidien) et `DISCORD_WEEKLY_MENTION_ROLE`
+  (optionnel, opt-in seulement). `phpstan.neon` : les deux en `dynamicConstantNames`, même piège
+  que `DISCORD_DAILY_WEBHOOK`. `DEPLOY.md` : les deux crons Discord dans le tableau + rappel du
+  fuseau. Nouveau fichier en `snake_case` (règle CLAUDE.md), d'où `discord_weekly` à côté du
+  `discord-daily` historique.
+- Tests : `DiscordWebhookTest` (URL, caviardage, échappement, lignes), `DatabaseIntegrationTest`
+  `testWeeklyPodiumRanksByWinsThenFewerGamesAndKeepsExpertApart` (fenêtre en 2100 pour ne pas
+  croiser les parties « aujourd'hui » des autres tests).
+
+### À faire côté prod (TODO.md)
+
+Constante `DISCORD_WEEKLY_WEBHOOK` dans `config.php` (webhook du salon classement), cron hPanel
+`0 20 * * 0`, et vérifier l'heure réelle du premier post.
+## 2026-09-19 — Same Energy ne tombait presque jamais : le recadrage effaçait « qui » est porté (migration 052)
+
+Hamza : « je suis pas sûr que le badge Same Energy se débloque bien ». Vérification de la
+chaîne complète : deux vrais défauts.
+
+1. **Le recadrage cassait la détection.** Choisir un portrait ouvre aussitôt la fenêtre de
+   recadrage (retour Hamza du 2026-09-16) ; valider remplace `avatar_data`
+   (`../img/avatar/Chie.jpg`) par le PNG recadré en base64. `personadle_same_energy_partners()`
+   comparait la fin de `avatar_data` aux noms de fichiers → plus rien ne matchait. Le badge ne
+   pouvait tomber que si les **deux** amis avaient fermé la fenêtre sans recadrer. Le client
+   gardait bien l'origine (`profile.avatarSrc`) — mais en local seulement : pas synchronisée,
+   et le pull cloud la supprimait (`delete p.avatarSrc`).
+2. **Deux Chie manquaient** dans la liste (serveur et miroir client) : `chie_satonaka_icon.jpg`
+   et `chiesatonaka_revivale.jpg` (P4). `meme_chie_shut_teddie.jpg` est conservée.
+
+### `profiles.avatar_src` — le portrait galerie d'origine, synchronisé
+
+- `sql/migrations/052_profiles_avatar_src.sql` + `bdd_mysql.sql` : `avatar_src VARCHAR(120) NULL`.
+  Reprise : `avatar_src = avatar_data` quand celui-ci est un chemin galerie (58 lignes en dev) ;
+  un portrait recadré avant la 052 reste inconnu (45 en dev) — le joueur le re-choisit une fois.
+- `api/user/index.php` PATCH : règle en quatre cas — `avatar_data` chemin galerie → **déduit**
+  (le client n'a rien à dire) ; `avatar_data` null → null ; image recadrée **avec** `avatar_src`
+  (null compris) → le client sait ; image recadrée **sans** `avatar_src` → **on garde la valeur
+  connue**. Ce dernier cas est celui du sync complet (`_fullCloudSync` renvoie `avatar_data` tel
+  quel) et des clients pas encore rafraîchis : écrire NULL là aurait effacé l'origine à chaque
+  sync (état dérivé, CLAUDE.md §13). GET renvoie `avatar_src`.
+- `api/lib/validation.php` : `personadle_is_gallery_avatar()`, `personadle_validate_avatar_src()`
+  (null/'' ou chemin galerie **existant** — jamais une image inline : ce champ dit « qui », il ne
+  stocke rien).
+- `api/friends/index.php` : `avatar_src` dans chaque ami (retour immédiat côté client).
+- `api/lib/condition_check.php` : `COALESCE(avatar_src, IF(avatar_data LIKE '../img/avatar/%',
+  avatar_data, NULL))` — l'origine parle ; `avatar_data` ne remonte que s'il est lui-même un
+  chemin (profil pré-052 jamais resauvé), jamais les blobs base64.
+
+### Client
+
+- `profile/profile-page.js` : `commitAvatar()` envoie `avatar_src: galleryAvatarPath(selectedAvatarSrc)`
+  avec l'image ; `_fullCloudSync` envoie `avatar_src` **seulement s'il est connu localement**
+  (sinon silence → le serveur garde). `galleryAvatarPath()` accepte `.avif` (Kanji).
+- `js/cloud-sync.js` : `avatar_src` descend dans `profile.avatarSrc` ; null/absent → supprimé
+  (plus de portrait fantôme après un changement sur un autre appareil).
+- `profile/badges/badgesManager.js` : `mine = profile.avatarSrc || profile.avatar`,
+  `theirs = f.avatar_src || f.avatar_data`. `badgesData.js` : liste Chie complétée.
+- `sw.js` : `CACHE_VERSION` v99 → v100 (`profile-page.js` précaché).
+
+### Tests
+
+- PHPUnit : `testSameEnergySurvivesTheCropThanksToAvatarSrc` (deux recadrés, un seul, pré-052
+  inconnu), `ValidationTest` ×3 (`avatar_src`, `is_gallery_avatar`).
+- Vitest : détection via `avatarSrc`/`avatar_src`, toutes les Chie ; pull cloud d'`avatar_src`
+  (valeur, null, champ absent).
+- E2E `unlocks_wonder_shujin` : le scénario Same Energy passe maintenant par **A recadré + B en
+  icône Chie** ; nouveau test de contrat `avatar_src` (déduit, gardé si muet, suit, null explicite,
+  400 sur image inline / portrait inconnu / traversée, effacé avec l'avatar).
+
+### Angle mort
+
+- Joueurs déjà recadrés avant la 052 : `avatar_src` NULL, badge impossible tant qu'ils n'ont
+  pas re-choisi leur portrait (un clic dans l'Atelier, recadrage compris). À dire à l'ami de
+  Hamza qui teste.
+## 2026-09-19 — Stats Expert éditables : table `user_stats_expert` (migration 051)
+
+Hamza : « dans le menu admin je peux pas modifier mes stats de mode Expert ». Normal : les
+stats Expert n'existaient nulle part. `personadle_expert_stats_by_mode()` faisait un
+`GROUP BY` à la volée sur `game_sessions WHERE is_expert = 1` — rien à éditer, et une
+partie perdue par un bug (409 `uq_session`, cf. 050) ne pouvait pas être rendue au joueur.
+Décision : **même modèle que le mode normal** — une table de compteurs alimentée à chaque
+partie, lue par le profil, écrasable par l'admin. Table séparée plutôt qu'une colonne
+`is_expert` dans `user_stats` : une vingtaine de lecteurs (badges, titres, classement,
+leaderboard cache) supposent « une ligne par mode » et lisent les stats normales sans filtre.
+
+### Base
+
+- `sql/migrations/051_user_stats_expert.sql` + `sql/bdd_mysql.sql` : `user_stats_expert`
+  (`user_id, mode` PK, `wins, giveups, games, streak, streak_record, perfect_wins,
+  total_time_ms, last_played_at, first_played_at`, FK `users` CASCADE). Reprise de
+  l'historique en SQL (`INSERT … SELECT … GROUP BY user_id, mode ON DUPLICATE KEY UPDATE`) —
+  compteurs seulement.
+- `scripts/backfill_expert_streaks.php` : pose `streak` (via `personadle_recompute_mode_streak(…,
+  true)` au dernier jour joué) et `streak_record` (`personadle_expert_streak_record()`, plus longue
+  suite de journées Paris gagnantes). « Jours consécutifs » ne se calcule pas raisonnablement en
+  SQL, et l'API le faisait déjà en PHP. À lancer une fois après la 051 ; rejouable. En Docker :
+  `docker exec -e DB_HOST=db -e DB_USER=root -e DB_PASS=rootpassword personadle_php php
+  scripts/backfill_expert_streaks.php`.
+
+### API
+
+- `api/lib/game_session.php` : la branche Expert de `personadle_record_game_session()` appelle
+  `personadle_bump_expert_stats()` (INSERT IGNORE de la ligne, puis `games+1`, `wins`/`giveups`,
+  `streak` recalculée depuis l'historique — jamais incrémentale —, `streak_record = GREATEST`,
+  `perfect_wins`, `total_time_ms`) et renvoie `expert_stats` à côté des `stats` normales
+  inchangées. `personadle_expert_stats_by_mode()` lit la table ; `best_attempts` et
+  `last_played_date` restent lus dans `game_sessions` (ce ne sont pas des compteurs, l'admin n'a
+  pas à les inventer).
+- `api/admin/user_stats.php` : `is_expert` (bool) → cible `user_stats_expert`, audit
+  `user_stats_expert.overwrite`. `api/admin/user.php` : `expert_stats` dans le détail.
+- `api/user/stats.php` : `expert_by_mode` inchangé côté forme — c'est la table qui parle.
+
+### Admin
+
+- `admin/admin.js` `renderTabStats` : deux tableaux (normal / ⚡ Expert), même colonnes, Save
+  par ligne envoie `is_expert`. Note d'onglet : l'*accès* Expert reste dans l'onglet ⚡ Expert.
+
+### Tests
+
+- PHPUnit : `testExpertStatsByModeReadsTheExpertTableFedByEachGame` (3 parties Expert + 1
+  normale, compteurs, `best_attempts`, streak, écrasement admin relu),
+  `testExpertStreakRecordIsTheLongestRunOfConsecutiveWinningDays`.
+- E2E `admin-extended.spec.js` : PATCH `is_expert:true` → `expert_stats` côté admin,
+  `expert_by_mode` côté joueur, `user_stats` intacte, 403 non-admin.
+
+### Angles morts
+
+- Un joueur qui a déjà des parties Expert mais **aucune ligne** (prod avant la 051) : l'API renvoie
+  `[]` jusqu'à la reprise — d'où « 051 puis backfill AVANT le pull » dans `TODO.md`.
+- `admin/` n'est pas précaché par le SW : pas de bump `CACHE_VERSION` pour ce lot.
+
+---
+
 ## 2026-09-19 — Badges : Velvet Regular « qui s'enlève », Best Bro jamais accordé — deux désaccords local ↔ serveur
 
 Signalés par Hamza via un ami : (1) épingler **Velvet Regular** (50 journées) « s'enlève »
