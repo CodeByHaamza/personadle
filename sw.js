@@ -47,6 +47,7 @@ const PRECACHE_URLS = [
 
   /* JS partagé */
   SW_BASE + "/js/gameCore.js",
+  SW_BASE + "/js/challenge_core.js",
   SW_BASE + "/js/filterMenu.js",
   SW_BASE + "/js/i18n.js",
   SW_BASE + "/js/api.js",
