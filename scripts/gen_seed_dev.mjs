@@ -159,13 +159,14 @@ ROSTER.forEach((r) => {
     );
   });
   // sessions récentes (12 derniers jours, 2 modes forts) → leaderboard semaine/mois
+  // is_daily = 1 : une seule partie par mode et par jour, c'est ce que compte le classement par défaut
   const strongModes = [MODES[r.p.length % 6], MODES[(r.p.length + 2) % 6]];
   for (let d = 0; d < 12; d++) {
     strongModes.forEach((mode, k) => {
       const win = (d + k) % 4 !== 0 ? "win" : "giveup";
       w(
-        `INSERT INTO game_sessions (user_id, mode, played_date, target_name, result, attempts, time_ms) ` +
-          `VALUES (${uid}, ${q(mode)}, DATE(NOW() - INTERVAL ${d} DAY), 'Joker', ${q(win)}, ${1 + (d % 6)}, ${30000 + d * 1500});`
+        `INSERT INTO game_sessions (user_id, mode, played_date, is_daily, target_name, result, attempts, time_ms) ` +
+          `VALUES (${uid}, ${q(mode)}, DATE(NOW() - INTERVAL ${d} DAY), 1, 'Joker', ${q(win)}, ${1 + (d % 6)}, ${30000 + d * 1500});`
       );
     });
   }
