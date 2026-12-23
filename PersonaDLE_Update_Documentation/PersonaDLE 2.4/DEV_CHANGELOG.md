@@ -59,6 +59,22 @@ site, préprod accessible par Tailscale, page de statut publique.
 
 ---
 
+## 2026-12-23 — Audit : défis sortis de gameCore, seed du classement, dépendances
+
+`js/gameCore.js` dépassait 2 800 lignes. Toute la partie défis (bouton, modale, défi en cours,
+relance de statut) passe dans `js/challenge_core.js`, sans changement de comportement.
+`gameCore.js` ré-exporte tout : aucun import n'est à modifier dans les pages.
+
+### Détails techniques
+
+- `challenge_core.js` est ajouté au pré-cache de `sw.js` et à la couverture Vitest.
+- Les deux fichiers s'importent mutuellement : ne rien lire de `gameCore.js` au chargement du
+  module, seulement dans les fonctions. `_t` et `_getActiveFilters` sont exportés pour ça.
+- E2E « le leaderboard affiche les faux joueurs » en échec depuis le lot 16 : le classement ne
+  compte que `is_daily = 1`, et le seed de dev ne le posait pas. `gen_seed_dev.mjs` le pose.
+- Failles npm (Vite, cross-spawn, parse5, undici) corrigées dans le lockfile ; actions GitHub
+  épinglées par SHA, `permissions: contents: read` et délais sur les jobs.
+
 ## 2026-11-11 — Retirés à la demande de Hamza : la carte Discord après victoire, les légendes de l'accueil
 
 Après avoir regardé la série : « le README ok, … et quand on gagne partage Discord : non,
