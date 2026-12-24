@@ -87,14 +87,15 @@
     <!-- Playfair Display : élégant + serif italique → FR (Persona 3) -->
     <!-- Abril Fatface : rond + expressif → ES (Persona 4) -->
     <!-- Cinzel : classique gravé → DE (Persona 1) -->
-    <link rel="stylesheet" href="./css/fonts.css" />
+    <link rel="stylesheet" href="./css/fonts.css?v=96e4b1b0" />
 
     <!-- Styles & Icon -->
-    <link rel="stylesheet" href="./css/global.css?v=dcce6ddb" />
+    <link rel="stylesheet" href="./css/global.css?v=a69dec42" />
     <link rel="stylesheet" href="./css/settings-modal.css?v=4df04369" />
-    <link rel="stylesheet" href="./css/index.css?v=13d63db9" />
+    <link rel="stylesheet" href="./css/index.css?v=4b6a6c11" />
+    <link rel="stylesheet" href="./css/season.css?v=205d016b" />
     <link rel="stylesheet" href="./css/langSelector.css?v=0389c3aa" />
-    <link rel="stylesheet" href="./css/bottomNav.css?v=8a356129" />
+    <link rel="stylesheet" href="./css/bottomNav.css?v=8cd8145d" />
     <link rel="stylesheet" href="./css/calling-card.css?v=ded88be5" />
     <link rel="stylesheet" href="./css/challenge-notif.css?v=45b99cee" />
     <link rel="stylesheet" href="./css/challenge-result.css?v=1da08d72" />
@@ -3984,6 +3985,12 @@
     <script type="module">
       import { initSettingsModal } from "./js/settings-modal.js";
       initSettingsModal();
+    </script>
+
+    <!-- Décor des fêtes : guirlande, animation de fond, mascotte (js/season.js) -->
+    <script type="module">
+      import { initSeason } from "./js/season.js";
+      initSeason();
     </script>
 
     <script type="module">

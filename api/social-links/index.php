@@ -3,10 +3,12 @@
  * GET  /api/social-links/:linkId                    → infos du Social Link (rang, xp, interactions today)
  * GET  /api/social-links/by-friend/:id              → retourne le link_id pour l'utilisateur + un ami
  * GET  /api/social-links/rankup-notifs              → notifications de montée de rang non vues
+ * GET  /api/social-links/gifts                      → cadeau du jour (Saint-Valentin, White Day) : { action, sent, received }
  * POST /api/social-links/by-friend/:id/interact     → enregistrer une interaction + XP (1 round-trip)
  *
  * Format body POST : { "action_type": "visit_profile" | "share_streak" | "share_score"
- *                                    | "play_same_day" | "compare_stats" | "challenge" }
+ *                                    | "play_same_day" | "compare_stats" | "challenge"
+ *                                    | "gift_chocolate" | "gift_white_day" }
  *
  * Règles :
  *   - Une action est possible max 1× par jour par couple d'amis (sauf play_same_day auto)
@@ -20,6 +22,7 @@
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../lib/social_link.php';
 require_once __DIR__ . '/../lib/social_link_interaction.php';
+require_once __DIR__ . '/../lib/friend_gifts.php';
 
 // XP par action (solo | mutuel) — table + calcul extraits dans api/lib/social_link.php
 // (testable en PHPUnit sans MySQL, cf. tests/php/SocialLinkTest.php). L'orchestration
@@ -86,6 +89,20 @@ if ($method === 'GET' && $slIdx !== false && ($parts[$slIdx + 1] ?? '') === 'ran
     ], $notifs)]);
 }
 
+// ── GET /api/social-links/gifts ─────────────────────────────────────────────
+// `received` : au White Day, les amis dont on a reçu un chocolat — ceux à qui répondre.
+if ($method === 'GET' && $slIdx !== false && ($parts[$slIdx + 1] ?? '') === 'gifts') {
+    $today  = new DateTimeImmutable('now', new DateTimeZone('Europe/Paris'));
+    $action = personadle_gift_of_day($today);
+    if ($action === null) jsonSuccess(['action' => null, 'sent' => [], 'received' => []]);
+    $year = (int) $today->format('Y');
+    jsonSuccess([
+        'action'   => $action,
+        'sent'     => personadle_gifts_exchanged($pdo, $authId, $action, $year)['sent'],
+        'received' => personadle_gifts_exchanged($pdo, $authId, 'gift_chocolate', $year)['received'],
+    ]);
+}
+
 // ── POST /api/social-links/by-friend/:friendId/interact ──────────────────────
 if ($method === 'POST' && $slIdx !== false
     && ($parts[$slIdx + 1] ?? '') === 'by-friend'
@@ -113,9 +130,20 @@ if ($method === 'POST' && $slIdx !== false
     $stmtFriend->execute([$authId, $friendId, $friendId, $authId]);
     if (!$stmtFriend->fetch()) jsonError('Not friends', 403);
 
+    $isGift = isset(PERSONADLE_GIFTS[$actionType]);
+    if ($isGift) {
+        $refusal = personadle_gift_refusal($pdo, $authId, $friendId, $actionType, new DateTimeImmutable('now', new DateTimeZone('Europe/Paris')));
+        if ($refusal !== null) jsonError($refusal[1], $refusal[0]);
+    }
+
     $pdo->beginTransaction();
     try {
         $interaction = personadle_perform_social_link_interaction($pdo, $authId, $friendId, $actionType);
+        // Le cadeau arrive dans la Boîte ; `content` porte l'action, le texte se traduit côté client
+        if ($isGift) {
+            $pdo->prepare("INSERT INTO messages (sender_id, receiver_id, type, content, status) VALUES (?, ?, 'gift', ?, 'unread')")
+                ->execute([$authId, $friendId, $actionType]);
+        }
         $pdo->commit();
     } catch (PersonadleAlreadyInteractedException $e) {
         $pdo->rollBack();

@@ -1,0 +1,110 @@
+/* Décor de fête (js/season.js) et fonds animés (js/ambience.js).
+   Tout est sous le contenu (z-index: -1) et insensible au clic. */
+
+.ambience-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.season-garland {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 72px;
+  background: 50% 0 / auto 72px repeat-x;
+  pointer-events: none;
+}
+
+/* La mascotte se tient juste à droite du logo, sans en cacher la dernière lettre */
+.season-logo {
+  position: relative;
+  max-width: 100%;
+  line-height: 0;
+}
+.season-logo > a {
+  display: inline-block;
+  max-width: 100%;
+}
+.season-mascot {
+  position: absolute;
+  left: 97%;
+  bottom: 0;
+  width: 24%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  animation: season-hop 3.6s ease-in-out infinite;
+}
+.season-mascot img {
+  width: 100%;
+  height: auto;
+}
+.season-mascot:focus-visible {
+  outline: 3px solid var(--accent, #e63946);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.season-mascot.is-talking {
+  animation: season-jump 0.45s ease-out;
+}
+.season-bubble {
+  position: absolute;
+  right: 45%;
+  bottom: 96%;
+  z-index: 5;
+  width: max-content;
+  max-width: 190px;
+  padding: 7px 11px;
+  border: 2px solid #111;
+  border-radius: 12px 12px 2px 12px;
+  background: #fff;
+  color: #111;
+  font:
+    700 0.85rem/1.2 "Oswald",
+    Arial,
+    sans-serif;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.is-talking .season-bubble {
+  opacity: 1;
+}
+@keyframes season-jump {
+  40% {
+    transform: translateY(-22%) scale(0.96, 1.06);
+  }
+  80% {
+    transform: scale(1.05, 0.92);
+  }
+}
+@keyframes season-hop {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(-7%) rotate(-3deg);
+  }
+  80% {
+    transform: scaleY(0.96);
+  }
+}
+
+@media (max-width: 768px) {
+  .season-garland {
+    height: 52px;
+    background-size: auto 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-mascot,
+  .season-mascot.is-talking {
+    animation: none;
+  }
+}

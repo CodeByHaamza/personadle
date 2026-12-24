@@ -160,3 +160,48 @@ function personadle_validate_avatar_src(?string $src, string $galleryDir = __DIR
     }
     return personadle_validate_avatar($src, $galleryDir);
 }
+
+/** Contours d'avatar connus — même liste que AVATAR_FRAMES (profile/frames.js). */
+const PERSONADLE_AVATAR_FRAMES = [
+    'holly_wreath'   => null,
+    'fairy_lights'   => null,
+    'fireworks'      => null,
+    'santa_hat'      => 'silent_night',
+    'jack_frost'     => 'christmas_2026',
+    'midnight_clock' => 'promised_day',
+    'shimenawa'      => 'first_dawn',
+    'lanterns'       => 'lunar_new_year_2027',
+    'daruma'         => 'new_year_2027',
+    'white_ribbon'   => 'white_day',
+    'pumpkins'       => 'halloween',
+    'valentine'      => 'valentine_2026',
+    'easter'         => 'easter_2026',
+    'sakura'         => 'golden_week',
+    'tanabata'       => 'tanabata',
+    'blue_flame'     => 'raphael',
+    'velvet_wings'   => 'velvet_regular',
+    'full_moon'      => 'shadow_slayer',
+    'midnight_channel' => 'emoji_decoder',
+    'arcana'         => 'velvet_master',
+    'golden_seal'    => 'p1_p2_fan',
+    'equalizer'      => 'music_master',
+    'phantom_stars'  => 'starlight_festival',
+    'shadow_eyes'    => 'denial_of_self',
+    'bond_threads'   => 'power_of_bonds',
+];
+
+/**
+ * Le contour à montrer sur le profil public, ou null. `settings` est un JSON libre écrit
+ * par le client : on n'en ressort qu'une valeur de la liste, et seulement si le joueur a
+ * le badge qui la débloque.
+ *
+ * @param list<string> $badges badges réellement débloqués en base
+ */
+function personadle_public_avatar_frame(?string $settingsJson, array $badges = []): ?string
+{
+    $settings = json_decode($settingsJson ?? 'null', true);
+    $frame    = is_array($settings) ? ($settings['avatar_frame'] ?? null) : null;
+    if (!is_string($frame) || !array_key_exists($frame, PERSONADLE_AVATAR_FRAMES)) return null;
+    $badge = PERSONADLE_AVATAR_FRAMES[$frame];
+    return $badge === null || in_array($badge, $badges, true) ? $frame : null;
+}
