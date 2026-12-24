@@ -20,6 +20,9 @@ define('DB_PASS', getenv('DB_PASSWORD') ?: 'devpassword');
 
 define('APP_ENV', getenv('APP_ENV') ?: 'local');
 
+// GET /api/metrics : fermé tant que la clé est vide
+define('METRICS_KEY', getenv('METRICS_KEY') ?: '');
+
 define('PUSHER_APP_ID', getenv('PUSHER_APP_ID') ?: '');
 define('PUSHER_KEY', getenv('PUSHER_KEY') ?: '');
 define('PUSHER_SECRET', getenv('PUSHER_SECRET') ?: '');
