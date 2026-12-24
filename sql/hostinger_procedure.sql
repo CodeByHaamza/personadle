@@ -1,7 +1,7 @@
 -- =============================================================================
 -- PersonaDLE — Procédure stockée gain_social_link_xp
 -- =============================================================================
--- À importer APRÈS hostinger_full.sql via PhpMyAdmin.
+-- À importer APRÈS bdd_mysql.sql via PhpMyAdmin.
 --
 -- Dans PhpMyAdmin : onglet Importer → champ "Délimiteur" → changer ; en $$
 -- puis importer ce fichier.

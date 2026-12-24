@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1765 tests Vitest (101 suites), 449 méthodes PHPUnit, 349 tests E2E,
+> Vérifié le 2026-08-26 : 1764 tests Vitest (101 suites), 449 méthodes PHPUnit, 349 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -489,6 +489,8 @@ Léo et Damien, `reset --hard` sur Hostinger, PR ouvertes à recréer**. À ne f
 
 ## Points ouverts pour Hamza
 
+- [ ] **Nouveaux personnages**, surtout les anciens épisodes (P1, P2) — repris de `iddée_demander.txt`.
+      Le mode façon Cemantix / Pédantix, dans la même note, est décrit dans `AMELIORATIONS.md` §A.
 - [ ] **4 dessins de personas P1 non détournés** (`Houri`, `Bres`, `Mot`, `Verdandi`) — fond
       blanc ou papier, visible en jeu. À arbitrer avec Léo.
 - [ ] **`Orpheus ( Male )` porte la fiche de la famille Orpheus** — c'était la seule entrée du
