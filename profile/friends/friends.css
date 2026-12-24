@@ -287,6 +287,20 @@
   border-color: var(--fr-accent-hover);
 }
 
+.fr-btn--gift {
+  background: #7a2e12;
+  color: #fff;
+  border-color: #7a2e12;
+}
+.fr-btn--gift:hover:not(:disabled) {
+  background: #9c4420;
+}
+.fr-btn--gift:disabled {
+  background: #2f9e5a;
+  border-color: #2f9e5a;
+  cursor: default;
+}
+
 /* Sélecteur de mode ouvert sous la ligne de l'ami par ⚔ */
 .fr-entry {
   flex-wrap: wrap;

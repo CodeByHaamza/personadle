@@ -12,7 +12,7 @@
 
 Un livre, accessible depuis la page profil (bouton au pentacle sous le mode
 sombre — hommage au _Grimoire du Cœur_ de Persona Q). Couverture fermée à
-l'arrivée, puis double page avec six chapitres en onglets :
+l'arrivée, puis double page avec sept chapitres en onglets :
 
 | Chapitre         | Contenu                                                                                          | Source                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
@@ -22,6 +22,7 @@ l'arrivée, puis double page avec six chapitres en onglets :
 | 💙 Liens         | Amitiés nouées, chaque rang de Social Link franchi, ✦ MAX à 10                                   | `friendships`, `social_links`, `social_link_rankup_notifs`              |
 | ⚔ Défis          | Défis terminés dans les deux sens (gagné / perdu / tenu / battu)                                 | `messages` (type `challenge`, statut `beaten`/`expired`)                |
 | 🌟 Exploits      | Première partie, première victoire et premier sans-faute par mode, modes Expert, record de série | `game_sessions`, `expert_unlocks_granted`, `users.global_streak_record` |
+| 🎉 Fêtes         | Fêtes en cours et à venir, badge et titre de chacune, ce qui est déjà gagné                      | `badges`, `titles`, `game_sessions` (`api/lib/holidays.php`)            |
 
 Chaque entrée = visuel + titre + **texte d'ambiance** + date. Décisions produit
 (2026-09-12) :

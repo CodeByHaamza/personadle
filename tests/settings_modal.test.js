@@ -87,6 +87,17 @@ describe("modale — réglages d'autoplay", () => {
     expect(profileAutoplayAllowed("own")).toBe(false);
   });
 
+  it("garde les réglages qu'elle n'affiche pas (contour d'avatar)", async () => {
+    localStorage.setItem("personaSettings", JSON.stringify({ avatar_frame: "jack_frost" }));
+    const update = vi.fn().mockResolvedValue({});
+    window._personadleApi = { user: { update } };
+    initSettingsModal(42);
+    openSettingsModal();
+    document.getElementById("smSave").click();
+    await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+    expect(update.mock.calls[0][1].settings.avatar_frame).toBe("jack_frost");
+  });
+
   it("résout l'id utilisateur à la sauvegarde quand l'init n'en avait pas", async () => {
     // Pages de mode : initSettingsModal() tourne avant initAuth(). L'id doit
     // venir de window._currentUser au moment du clic, sinon le réglage ne
@@ -156,9 +167,7 @@ describe("modale des paramètres — pied collant", () => {
     const children = [...panel.children];
 
     expect(children.at(-1).classList.contains("sm-footer")).toBe(true);
-    expect(children.findIndex((c) => c.id === "smDangerSection")).toBeLessThan(
-      children.length - 1
-    );
+    expect(children.findIndex((c) => c.id === "smDangerSection")).toBeLessThan(children.length - 1);
     delete window._personadleDanger;
   });
 });

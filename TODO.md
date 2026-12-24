@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1678 tests Vitest (96 suites), 429 méthodes PHPUnit, 342 tests E2E,
+> Vérifié le 2026-08-26 : 1765 tests Vitest (101 suites), 445 méthodes PHPUnit, 349 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -30,6 +30,10 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('056_remember_tokens')`.
 - [x] **2.3.4 — Bumper `CACHE_VERSION` dans `sw.js`** (v106 → v107, fait le 2026-11-09) : `js/gameCore.js`,
       `css/global.css`, `lang/*.json` et `allOutAttackMode/modeAllOutAttack.js` changent.
+- [ ] **2.3.5 — Jouer `sql/migrations/059_badges_festive.sql`** (quinze badges, neuf titres et la table `worn_items`,
+      rejouable), avant la PR `develop → main` et **avant le 1er janvier** : `worn_items` ne compte rien
+      tant qu'elle n'existe pas. Puis
+      `INSERT IGNORE INTO schema_migrations (version) VALUES ('059_badges_festive')`.
 - [ ] *(optionnel, 2.4)* **Erreurs JS des joueurs** : créer un salon Discord **privé** (staff),
       un webhook dedans, et ajouter `define('DISCORD_ERRORS_WEBHOOK', '…');` au `config.php` de
       prod (cf. `api/config.example.php`). Sans lui, `api/client_errors.php` range quand même

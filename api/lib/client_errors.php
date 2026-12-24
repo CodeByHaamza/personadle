@@ -111,10 +111,13 @@ function personadle_client_error_discord_payload(array $e, string $fingerprint):
 {
     $where = $e['source'] !== '' ? $e['source'] . ($e['line'] ? ':' . $e['line'] : '') : 'inconnu';
     $frame = strtok($e['stack'], "\n") ?: '';
+    // Tout vient d'un POST anonyme : chaque champ reste DANS un bloc de code, dont il ne peut
+    // pas sortir. Sinon un visiteur ferait écrire au bot un lien cliquable dans le salon staff.
+    $code = static fn(string $s): string => str_replace(['`', '@', "\r", "\n"], ["'", '＠', ' ', ' '], $s);
     $text = "🐞 **Nouvelle erreur JS** (`{$fingerprint}`)\n"
-        . '> ' . str_replace(['`', '@'], ["'", '＠'], $e['message']) . "\n"
-        . "Page : `{$e['page']}` · Fichier : `{$where}`"
-        . ($frame !== '' ? "\n```\n" . str_replace('`', "'", $frame) . "\n```" : '');
+        . '> `' . $code($e['message']) . "`\n"
+        . 'Page : `' . $code($e['page']) . '` · Fichier : `' . $code($where) . '`'
+        . ($frame !== '' ? "\n```\n" . mb_substr($code($frame), 0, 300) . "\n```" : '');
     return [
         'content'          => mb_substr($text, 0, 1900),
         'allowed_mentions' => ['parse' => []], // jamais de ping depuis un texte client

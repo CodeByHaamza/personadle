@@ -81,6 +81,16 @@ final class ClientErrorsTest extends TestCase
         $this->assertNotSame(personadle_client_error_fingerprint($a), personadle_client_error_fingerprint($b));
     }
 
+    public function testDiscordPayloadKeepsClientTextInsideCode(): void
+    {
+        $e = ['message' => "[Panneau](https://evil.example)`\nx", 'page' => '/a` [clic](https://evil.example) `', 'source' => 's.js`', 'line' => 1, 'stack' => '```fin'];
+        $text = personadle_client_error_discord_payload($e, 'abc')['content'];
+        // Hors des blocs de code, il ne reste rien de ce que le client a écrit
+        $outside = preg_replace(['/```.*?```/s', '/`[^`]*`/'], '', $text);
+        $this->assertStringNotContainsString('evil', $outside);
+        $this->assertSame(0, substr_count($text, '`') % 2);
+    }
+
     public function testDiscordPayloadNeverPings(): void
     {
         $e = personadle_client_error_normalize($this->body(['message' => '@everyone `boom`']));

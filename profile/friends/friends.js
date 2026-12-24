@@ -36,6 +36,7 @@ import {
   readActiveChallenge,
   releaseActiveChallenge,
 } from "../../js/gameCore.js";
+import { seasonToday } from "../../js/season.js";
 
 // ─────────────────────────────────────────────────────────
 // 1. UTILITAIRES
@@ -272,6 +273,68 @@ function renderBrowsePagination() {
 // 4. RENDU — MY FRIENDS
 // ─────────────────────────────────────────────────────────
 
+// Saint-Valentin : un chocolat à chaque ami. White Day : on répond à ceux qui en ont offert un.
+// Le serveur tient les dates et la règle « une fois par an » (api/lib/friend_gifts.php).
+const GIFT_BY_SEASON = {
+  valentine: { action: "gift_chocolate", icon: "🍫" },
+  white_day: { action: "gift_white_day", icon: "🎁" },
+};
+
+export async function loadGifts() {
+  const gift = GIFT_BY_SEASON[seasonToday()?.id];
+  // L'ancien état reste jusqu'à la réponse : ce sondage tourne toutes les 30 s, y compris
+  // pendant un envoi (sendGift)
+  if (!gift) {
+    state.gift = null;
+    return;
+  }
+  try {
+    const { action, sent, received } = await window._personadleApi.socialLink.gifts();
+    // `action` vide : décor vu en avance avec ?season=, le serveur refusera l'envoi
+    state.gift = { ...gift, sent, received, preview: action !== gift.action };
+  } catch (err) {
+    console.warn("[Friends] gifts:", err?.message);
+  }
+}
+
+/** Le bouton cadeau d'un ami, ou rien hors saison. Exportée pour les tests. */
+export function giftButton({ friend_id, pseudo }, gift = state.gift) {
+  if (!gift) return "";
+  const id = Number(friend_id);
+  if (gift.action === "gift_white_day" && !gift.preview && !gift.received.includes(id)) return "";
+  const done = gift.sent.includes(id);
+  const label = done
+    ? tf("friends.gift_done", "Already sent")
+    : tf(`friends.${gift.action}`, "Send a gift");
+  return `<button class="fr-btn fr-btn--gift fr-btn--icon js-gift" data-friend-id="${esc(String(id))}"
+                data-pseudo="${esc(pseudo)}" title="${esc(label)}" aria-label="${esc(`${label} — ${pseudo}`)}"
+                ${done ? "disabled" : ""}>${done ? "✓" : gift.icon}</button>`;
+}
+
+export async function sendGift(btn) {
+  const { friendId, pseudo } = btn.dataset;
+  const id = Number(friendId);
+  btn.disabled = true;
+  try {
+    const res = await gainSocialLinkXp(id, state.gift.action);
+    // Relu après l'attente : un sondage a pu remplacer state.gift entre-temps
+    if (state.gift && !state.gift.sent.includes(id)) state.gift.sent.push(id);
+    renderFriendsList();
+    window.showToast?.(tf("friends.gift_sent", "🎁 Sent!", { name: pseudo, xp: res.xp_gained }));
+    // Le serveur ne prévient que l'ami : c'est ici que l'expéditeur voit son rang monter
+    if (res.ranked_up) {
+      window._showSocialLinkRankUp?.(res.new_rank, null, {
+        friendAvatar: state.friends.find((f) => Number(f.friend_id) === id)?.avatar_data,
+        friendPseudo: pseudo,
+      });
+    }
+  } catch (err) {
+    btn.disabled = false;
+    const key = { 403: "gift_closed", 409: "gift_done" }[err?.status] ?? "gift_failed";
+    window.showToast?.(tf(`friends.${key}`, "The gift could not be sent."));
+  }
+}
+
 function renderFriendEntry(entry) {
   const {
     friendship_id,
@@ -294,6 +357,7 @@ function renderFriendEntry(entry) {
         </div>
       </div>
       <div class="fr-entry-actions">
+        ${giftButton(entry)}
         <button class="fr-btn fr-btn--challenge fr-btn--icon js-challenge"
                 data-friend-id="${esc(String(entry.friend_id))}"
                 data-pseudo="${esc(pseudo)}"
@@ -571,7 +635,7 @@ async function loadFriends() {
   if (!api) return;
 
   try {
-    const data = await api.friends.list();
+    const [data] = await Promise.all([api.friends.list(), loadGifts()]);
     // L'API retourne { friends, pending_requests }
     state.friends = data.friends ?? [];
     state.pending = data.pending_requests ?? [];
@@ -901,6 +965,12 @@ function renderMessage(msg) {
     if (isUnread) {
       actions = `<button class="fr-btn fr-btn--view js-mark-read" data-mid="${msg.id}">${tf("friends.mark_read", "✓ Mark read")}</button>`;
     }
+  } else if (msg.type === "gift") {
+    const which = msg.content === "gift_white_day" ? "white_day" : "chocolate";
+    content = `<span class="fr-msg-content">${tf(`friends.gift_${isReceived ? "msg" : "to"}_${which}`, "🎁")}</span>`;
+    if (isUnread) {
+      actions = `<button class="fr-btn fr-btn--view js-mark-read" data-mid="${msg.id}">${tf("friends.mark_read", "✓ Mark read")}</button>`;
+    }
   } else if (isChallenge) {
     const modeKey = (msg.challenge_mode ?? "").toLowerCase();
     const modeIcon = MODE_ICON[modeKey] ?? "🎮";
@@ -1111,6 +1181,13 @@ function attachListeners() {
     if (addEntryBtn) {
       addEntryBtn.disabled = true;
       await sendFriendRequest(addEntryBtn.dataset.code, addEntryBtn.dataset.id);
+      return;
+    }
+
+    // 🍫 Cadeau de fête
+    const giftBtn = e.target.closest(".js-gift");
+    if (giftBtn) {
+      await sendGift(giftBtn);
       return;
     }
 

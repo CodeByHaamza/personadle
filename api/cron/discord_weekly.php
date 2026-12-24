@@ -58,6 +58,8 @@ $pdo = pdo();
 
 $normal = personadle_weekly_podium($pdo, $from, false);
 $expert = personadle_weekly_podium($pdo, $from, true);
+// Avant l'envoi : un Discord en panne ne doit pas coûter un badge gagné.
+personadle_grant_podium_badge($pdo, [...$normal, ...$expert]);
 // Les amitiés ne sont PAS bornées à la semaine : une amitié se construit sur la
 // durée, et un classement hebdomadaire des liens ne dirait que « qui a joué
 // ensemble ces sept jours ». C'est donc le classement de tous les temps, comme

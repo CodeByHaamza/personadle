@@ -5566,3 +5566,168 @@ body.darkmode .danger-consequences {
     margin-bottom: 0;
   }
 }
+
+/* =====================================================
+   FÊTES — contours d'avatar, fond animé, carte « Ton année »
+   ===================================================== */
+
+/* Le trou du contour fait 72,66 % de sa largeur (FRAME_HOLE, frames.js) */
+.avatar-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 137.6%;
+  max-width: none;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* En bas à droite, le crayon masquerait Jack Frost : il passe à gauche avec un contour. */
+.avatar-wrap.has-frame .avatar-edit-dot {
+  z-index: 1;
+  right: auto;
+  left: 2px;
+}
+.frame-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+.frame-choice {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(var(--accent-rgb), 0.08);
+  cursor: pointer;
+}
+.frame-choice:hover,
+.frame-choice:focus-visible {
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+.frame-choice.active {
+  border-color: var(--accent);
+}
+.frame-choice-face,
+.frame-choice-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.frame-choice-face {
+  width: 65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.frame-choice-ring {
+  width: 90%;
+}
+
+/* Le titre est posé à même le fond, qui devient sombre */
+body.has-ambience .profile-page-title {
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.frame-choice.locked .frame-choice-face,
+.frame-choice.locked .frame-choice-ring {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.frame-choice.locked::after {
+  content: "🔒";
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 0.9rem;
+}
+.frame-lock-hint {
+  grid-column: 1 / -1;
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.holiday-block + .holiday-block {
+  margin-top: 14px;
+}
+.holiday-block h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.holiday-block small {
+  margin-left: 6px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.holiday-block ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.holiday-line {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+.holiday-line img {
+  justify-self: center;
+  max-width: 96px;
+  max-height: 52px;
+}
+.holiday-line:not(.is-done) img {
+  filter: grayscale(0.85);
+  opacity: 0.7;
+}
+.holiday-bar {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.3);
+  overflow: hidden;
+}
+.holiday-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent, #e63946);
+}
+
+.year-recap-card:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #fff;
+  background: linear-gradient(115deg, #101c4d 0 32%, #0b7fa8 32% 50%, #f2c500 50% 66%, #d9001b 66%);
+  border-color: #111;
+}
+.year-recap-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(8, 8, 20, 0.78);
+}
+.year-recap-card__text strong {
+  font-family: "Oswald", sans-serif;
+  font-size: 1.25rem;
+}
+.year-recap-card .btn-p5 {
+  flex-shrink: 0;
+  width: auto;
+}
+@media (max-width: 480px) {
+  .year-recap-card:not([hidden]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

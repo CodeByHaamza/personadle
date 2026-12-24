@@ -321,6 +321,9 @@ export function markGameLogged(scope) {
   // l'accueil et de la feuille « Jouer »). Elle survit au Replay, contrairement
   // à gameLogged_* que startGame() efface. Datée du jour de JEU de la partie.
   localStorage.setItem(`dailyDone_${scope}`, currentGameDay(scope));
+  // « storage » ne se déclenche que dans les AUTRES onglets : la pastille Jouer de cette
+  // page a besoin de son propre signal (js/bottomNav.js).
+  window.dispatchEvent(new Event("personadle:game-logged"));
   return id;
 }
 
@@ -893,6 +896,9 @@ export function showConfettiExplosion({
 } = {}) {
   // Play victory sound (path resolved relative to the HTML page)
   new Audio("../assets/sound_effect/Victory_sound.mp3").play().catch(() => {});
+
+  // Pendant une fête, les confettis sont les siens (js/season.js)
+  emojiList = document.body.dataset.confetti?.split(" ") ?? emojiList;
 
   for (let i = 0; i < count; i++) {
     const emoji = document.createElement("span");
