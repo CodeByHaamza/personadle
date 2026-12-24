@@ -54,6 +54,34 @@ site, préprod accessible par Tailscale, page de statut publique.
 
 ---
 
+## 2026-12-25 — `GET /api/metrics` : les chiffres du site pour Grafana
+
+Pour voir la santé du site sans ouvrir l'admin ni la base. L'hébergement mutualisé ne fait
+tourner aucun service : c'est le Prometheus du serveur maison qui vient lire cette page
+toutes les deux minutes, et le Grafana déjà en place qui l'affiche.
+
+### Détails techniques
+
+- `api/metrics.php` + `api/lib/metrics.php` : parties, victoires et joueurs par jour de Paris,
+  comptes, badges du jour, journal d'erreurs sur 24 h, âge des crons, demandes RGPD en retard,
+  objectif commun, versions de PHP et MariaDB. Des totaux seulement, aucun pseudo.
+- Clé propre `METRICS_KEY` (header `X-Metrics-Key`), pas `CRON_SECRET` : la maison lit, elle ne
+  doit pas pouvoir déclencher `hard-delete.php`. Vide = 403.
+- La session ouverte par `bootstrap.php` est détruite aussitôt : à 720 lectures par jour, les
+  fichiers de session (30 jours) s'accumuleraient.
+- Reste ouvert pendant la maintenance, sinon le tableau dirait « site en panne ».
+- Requêtes relevées sur la vraie base (MariaDB 12.3.4) : environ 30 ms.
+
+### Angles morts connus
+
+- « Aujourd'hui » se remet à zéro à minuit, heure de Paris : pour l'historique, lire
+  `day="yesterday"`, qui donne chaque journée complète.
+- `hard-delete.php` et `purge-rate-limits.php` ne laissent pas de trace de succès : pas d'âge pour
+  eux. Un retard RGPD se voit par `personadle_deletions_overdue`.
+- La clé est à poser à la main dans le `config.php` de prod (voir `TODO.md`).
+
+---
+
 ## 2026-11-11 — Les hooks git ne plantent plus quand VS Code ouvre le dossier en « c:\ »
 
 Après le reclonage du 2026-11-10, le pre-push a bloqué un push sain : 87 fichiers de tests
