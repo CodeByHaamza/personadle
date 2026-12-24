@@ -54,6 +54,21 @@ site, préprod accessible par Tailscale, page de statut publique.
 
 ---
 
+## 2026-12-25 — README animé, et six vieux schémas SQL en moins
+
+Le README de la branche 2.4 (bannière, citations et bandeaux animés, `img/readme/`) sort avant
+la version : il ne dépend de rien d'autre. Sans la phrase sur le classement quotidien, qui
+n'est pas encore en ligne.
+
+Supprimés, tous dans l'historique git si besoin :
+
+- `sql/bdd.sql` (PostgreSQL d'origine), `bdd_mariadb.sql` et `hostinger_full.sql` (dépréciés),
+  `hostinger_current_schema.sql`, `migration_hostinger_full.sql` et `sync_local_to_hostinger.sql`
+  (mai à juillet 2026, dépassés par `sql/migrations/`). `bdd_mysql.sql` reste la seule référence.
+- `nom` (vide) et `iddée_demander.txt`, dont les idées passent dans `TODO.md`.
+
+---
+
 ## 2026-12-25 — `GET /api/metrics` : les chiffres du site pour Grafana
 
 Pour voir la santé du site sans ouvrir l'admin ni la base. L'hébergement mutualisé ne fait
