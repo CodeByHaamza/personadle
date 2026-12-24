@@ -1,7 +1,7 @@
 -- =============================================================================
 -- PersonaDLE — Schéma MySQL 8.0
 -- =============================================================================
--- Adapté depuis bdd.sql (PostgreSQL) pour MySQL 8.0.
+-- MariaDB 10.6+ / MySQL 8.0.
 -- Changements principaux :
 --   BIGSERIAL    → BIGINT UNSIGNED AUTO_INCREMENT
 --   BOOLEAN      → TINYINT(1)
