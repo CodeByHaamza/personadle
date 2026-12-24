@@ -148,7 +148,7 @@ final class BadgeWallpaperCatalogTest extends TestCase
             'white_day'               => ['played_on_date', '03-14', null],
             'halloween'               => ['played_in_period', '10-25:10-31', null],
             'velvet_memories'         => ['recap_opened', null, null],
-            'power_of_bonds'          => ['community_goal', '2027-01-15:2027-02-14', 3000],
+            'power_of_bonds'          => ['community_goal', '2027-01-15:2027-02-14', 9000],
             // Lot du 2026-12-24 (migration 059) — badges de jeu
             'red_string'              => ['social_link_min_rank', null, 7],
             'calling_card'            => ['challenge_wins_total', null, 10],
