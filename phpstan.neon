@@ -22,6 +22,8 @@ parameters:
         - DISCORD_WEEKLY_MENTION_ROLE
         # Et pour l'alerte des erreurs JS des joueurs (api/client_errors.php).
         - DISCORD_ERRORS_WEBHOOK
+        # Et pour les mesures lues par le serveur maison (api/metrics.php).
+        - METRICS_KEY
         # Identifiants Pusher Channels (notifications temps réel) : vides dans
         # config.example.php, renseignés seulement en prod. Même piège que
         # DISCORD_DAILY_WEBHOOK — sans ces lignes PHPStan déclare la garde
