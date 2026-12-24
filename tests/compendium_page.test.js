@@ -163,6 +163,7 @@ describe("livre ouvert", () => {
       "bonds",
       "challenges",
       "feats",
+      "holidays",
     ]);
     expect(tabs[0].classList.contains("active")).toBe(true);
     expect(tabs[0].querySelector(".cp-tab__count").textContent).toBe("7");

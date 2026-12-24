@@ -8,6 +8,7 @@ import { getBadgesForShare } from "./badges/badgesManager.js";
 import { getEquippedTitle } from "./titles-ui.js";
 import { UNLOCKABLE_WALLPAPERS } from "./wallpapers-ui.js";
 import { normalizeAvatarPath } from "./profile-format.js";
+import { equippedFrame, frameSrc, FRAME_HOLE } from "./frames.js";
 import { openModal, closeModal } from "../js/modal.js";
 
 /** Arrière-plans disponibles pour la carte de partage */
@@ -182,6 +183,24 @@ export const shareWallpapers = {
     { id: "pq_three", name: "Three Protagonists", src: "../profile/Wallpaper/Pq_3_prota.png" },
     { id: "pq2", name: "Persona Q2", src: "../profile/Wallpaper/PQ2.jpg" },
   ],
+  festive: [
+    {
+      id: "silent_night",
+      name: "Silent Night",
+      src: "../profile/Wallpaper/festive/silent_night.webp",
+    },
+    {
+      id: "phantom_christmas",
+      name: "Phantom Christmas",
+      src: "../profile/Wallpaper/festive/phantom_christmas.webp",
+    },
+    {
+      id: "midnight_countdown",
+      name: "Midnight Countdown",
+      src: "../profile/Wallpaper/festive/midnight_countdown.webp",
+    },
+    { id: "first_dawn", name: "First Dawn", src: "../profile/Wallpaper/festive/first_dawn.webp" },
+  ],
   other: [
     {
       id: "p3_three_prota",
@@ -212,6 +231,7 @@ const wallpaperCategories = [
   { id: "persona4", name: "📺 Persona 4" },
   { id: "persona5", name: "🎭 Persona 5" },
   { id: "personaq", name: "🗺️ Persona Q" },
+  { id: "festive", name: "❄️ Holidays" },
   { id: "other", name: "✨ Extras" },
 ];
 
@@ -268,6 +288,8 @@ function buildShareCard(profile, bg, wallpaper, activeTab, textStyle, titleOptio
   const selectedBadges = getBadgesForShare(profile);
   const avatarForShare = normalizeAvatarPath(profile.avatar);
   const wallpaperActive = activeTab === "wallpaper" && wallpaper?.src;
+  const frame = frameSrc(equippedFrame(profile.badges));
+  const frameW = Math.round(140 / FRAME_HOLE);
 
   // ── Conteneur carte (9:16 portrait) ──
   const card = document.createElement("div");
@@ -342,12 +364,13 @@ function buildShareCard(profile, bg, wallpaper, activeTab, textStyle, titleOptio
     </div>
 
     <!-- Avatar -->
-    <div style="margin:8px 0 16px;">
+    <div style="margin:8px 0 16px;position:relative;">
       <img src="${avatarForShare}" alt="Avatar" crossorigin="anonymous"
            style="width:140px;height:140px;border-radius:50%;
                   border:4px solid ${profile.avatarBorderColor || "#ffd700"};
                   box-shadow:0 6px 20px rgba(0,0,0,0.7);
                   object-fit:cover;">
+      ${frame ? `<img src="${frame}" alt="" style="position:absolute;left:50%;top:50%;width:${frameW}px;height:${frameW}px;margin:-${frameW / 2 + 2}px 0 0 -${frameW / 2}px;">` : ""}
     </div>
 
     <!-- Pseudo -->

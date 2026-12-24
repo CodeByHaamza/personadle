@@ -181,6 +181,8 @@ describe("catalogue badges — client ↔ serveur", () => {
       const sql = SQL[b.id];
       if (!sql || sql.condition_value === null) continue;
       if (sql.condition_type === "manual" || sql.condition_type === "joker_profile") continue;
+      // Réglable en base sans livraison : le profil lit l'objectif au serveur, le texte ne le cite pas
+      if (sql.condition_type === "community_goal") continue;
 
       const nums = String(b.condition ?? "").match(/\d+/g);
       if (!nums) continue; // condition non chiffrée (« ??? » d'un badge secret)

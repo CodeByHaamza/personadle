@@ -16,7 +16,15 @@
  *   - date   : chaîne SQL « YYYY-MM-DD[ hh:mm:ss] » ou null (= avant le compendium)
  */
 
-export const CHAPTERS = ["badges", "titles", "wallpapers", "bonds", "challenges", "feats"];
+export const CHAPTERS = [
+  "badges",
+  "titles",
+  "wallpapers",
+  "bonds",
+  "challenges",
+  "feats",
+  "holidays",
+];
 
 /** Icône par mode, même table que le profil (profile-page.js MODE_META). */
 export const MODE_ICON = {
@@ -231,7 +239,19 @@ export function buildChapters(data, { lang = "en" } = {}) {
     });
   }
 
-  for (const c of CHAPTERS) {
+  // Le calendrier garde l'ordre du serveur : en cours, à venir, passées
+  chapters.holidays = (d.holidays ?? []).map((h) => ({
+    chapter: "holidays",
+    kind: "holiday",
+    title: `key:holidays.name.${h.id}`,
+    flavor: `holidays.status_${h.status}`,
+    vars: {},
+    badgeId: h.badge.slug,
+    holiday: h,
+    date: h.from,
+  }));
+
+  for (const c of CHAPTERS.filter((c) => c !== "holidays")) {
     const pinned = chapters[c].filter((e) => e.pin);
     const rest = sortByDateDesc(chapters[c].filter((e) => !e.pin));
     chapters[c] = [...pinned, ...rest];
@@ -253,6 +273,10 @@ export function chapterSummary(data, chapters) {
     challenges: {
       count: chapters.challenges.length,
       won: chapters.challenges.filter((e) => e.won).length,
+    },
+    holidays: {
+      count: chapters.holidays.length,
+      kept: chapters.holidays.filter((e) => e.holiday.badge.owned).length,
     },
     feats: {
       games: feats.total_games ?? 0,

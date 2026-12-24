@@ -45,7 +45,7 @@ test.describe("Compendium", () => {
     await expect(open).toBeEnabled();
     await open.click();
     await expect(page.locator("#cpBook")).toBeVisible({ timeout: 5000 });
-    await expect(page.locator(".cp-tab")).toHaveCount(6);
+    await expect(page.locator(".cp-tab")).toHaveCount(7);
     await expect(page.locator(".cp-tab.active")).toHaveAttribute("data-chapter", "badges");
     await expect(page.locator("#cpPagerInfo")).toHaveText(/^\d+ \/ \d+$/);
 

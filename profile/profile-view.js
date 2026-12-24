@@ -6,7 +6,9 @@ import {
 } from "../js/social-link.js";
 import { getStreakTier, formatSongTime, bestModeOverall, pairStatTiles } from "./profile-format.js";
 import { formatPlayTime } from "./formatPlayTime.js";
-import { resolveTheme, applyThemeVars } from "./theme.js";
+import { resolveTheme, applyThemeVars, THEME_AMBIENCE } from "./theme.js";
+import { setAmbience } from "../js/ambience.js";
+import { applyFrame } from "./frames.js";
 import { profileAutoplayAllowed } from "../js/settings-modal.js";
 
 /**
@@ -44,6 +46,7 @@ if (viewParam || uidParam) {
       return;
     }
     applyThemeVars(resolveTheme(wallpaperId));
+    setAmbience(THEME_AMBIENCE[wallpaperId]);
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -471,6 +474,7 @@ if (viewParam || uidParam) {
       }
       avatarEl.src = rawAvatar || "../img/default_avatar.png";
       avatarEl.style.borderColor = profile.avatar_border_color || "#ffffff";
+      applyFrame(avatarEl.closest(".avatar-wrap"), profile.avatar_frame);
       avatarEl.onerror = () => {
         avatarEl.src = "../img/default_avatar.png";
       };

@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1595 tests Vitest (90 suites), 421 méthodes PHPUnit, 329 tests E2E,
+> Vérifié le 2026-08-26 : 1765 tests Vitest (101 suites), 445 méthodes PHPUnit, 349 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -22,7 +22,7 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
 > [`DEPLOY.md`](DEPLOY.md) § « Release majeure ». Cette liste-ci ne suit que l'état
 > d'avancement.
 
-- [ ] **2.3.4 — Jouer `sql/migrations/056_remember_tokens.sql`** (table `remember_tokens`, un
+- [x] **2.3.4 — Jouer `sql/migrations/056_remember_tokens.sql`** — **jouée en prod le 2026-11-09 à 21:09** (dump 51 Mo avant, répétée sur la copie du serveur maison, 101 jetons repris, rejouée après le déploiement : +0) (table `remember_tokens`, un
       jeton « se souvenir de moi » par appareil, + reprise des jetons encore valides de
       `users` ; `CREATE TABLE IF NOT EXISTS` + `INSERT IGNORE`, rejouable). **À jouer AVANT le
       `git pull` Hostinger** : sans la table, la restauration de session échoue en silence
@@ -30,6 +30,15 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('056_remember_tokens')`.
 - [x] **2.3.4 — Bumper `CACHE_VERSION` dans `sw.js`** (v106 → v107, fait le 2026-11-09) : `js/gameCore.js`,
       `css/global.css`, `lang/*.json` et `allOutAttackMode/modeAllOutAttack.js` changent.
+- [ ] **2.3.5 — Jouer `sql/migrations/059_badges_festive.sql`** (quinze badges, neuf titres et la table `worn_items`,
+      rejouable), avant la PR `develop → main` et **avant le 1er janvier** : `worn_items` ne compte rien
+      tant qu'elle n'existe pas. Puis
+      `INSERT IGNORE INTO schema_migrations (version) VALUES ('059_badges_festive')`.
+- [ ] *(optionnel, 2.4)* **Erreurs JS des joueurs** : créer un salon Discord **privé** (staff),
+      un webhook dedans, et ajouter `define('DISCORD_ERRORS_WEBHOOK', '…');` au `config.php` de
+      prod (cf. `api/config.example.php`). Sans lui, `api/client_errors.php` range quand même
+      les erreurs dans `error_log` (admin) — seule l'alerte Discord manque. Aucune migration :
+      la déduplication passe par `rate_limits`, qui existe déjà.
 
 - [x] Jouer `sql/migrations/029_badge_gyotre.sql` et `030_titles_junes_investigation.sql`.
       **Oubliées de cette liste jusqu'au 2026-09-01** : elles datent du lot de contenu 2.1
