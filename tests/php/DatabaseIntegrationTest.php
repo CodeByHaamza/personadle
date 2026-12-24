@@ -1549,6 +1549,25 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertNull($rank($far));
     }
 
+    public function testYearRecapUsesParisYearsAndPortugueseTitles(): void
+    {
+        require_once __DIR__ . '/../../api/lib/year_recap.php';
+        $this->assertSame(['2037-12-31 23:00:00', '2038-12-31 22:59:59'], personadle_recap_bounds_utc('2038-01-01', '2038-12-31'));
+
+        $me    = $this->makeUser('rcy');
+        $title = self::$pdo->query("SELECT id, name_en, name_pt FROM titles WHERE slug = 'yukari_make_a_wish'")->fetch(PDO::FETCH_ASSOC);
+        // 0 h 20 à Paris le 1er janvier 2038 : encore le 31 décembre en UTC
+        self::$pdo->exec("INSERT INTO badges_unlocked (user_id, badge_id, unlocked_at) VALUES ({$me}, 'new_year_2027', '2037-12-31 23:20:00')");
+        self::$pdo->exec("INSERT INTO user_titles (user_id, title_id, unlocked_at) VALUES ({$me}, {$title['id']}, '2037-12-31 23:20:00')");
+
+        $old = personadle_year_recap(self::$pdo, $me, 2037, 'pt');
+        $new = personadle_year_recap(self::$pdo, $me, 2038, 'pt');
+        $this->assertSame([0, 0, null], [$old['badges'], $old['titles'], $old['style']['rare_badge']]);
+        $this->assertSame([1, 1, 'new_year_2027'], [$new['badges'], $new['titles'], $new['style']['rare_badge']['id']]);
+        $this->assertNotSame($title['name_en'], $title['name_pt']);
+        $this->assertSame($title['name_pt'], $new['style']['rare_title']['name']);
+    }
+
     // ── Fêtes : calendrier, objectif commun, cadeaux, tenue portée (2.3.5) ───
 
     public function testHolidayCalendarFollowsThePlayer(): void

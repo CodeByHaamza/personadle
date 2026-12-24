@@ -3,7 +3,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   HOLIDAY_ICON,
   holidayRange,
@@ -11,7 +11,7 @@ import {
   renderHolidayCard,
 } from "../profile/holidays.js";
 import { getBadgeById } from "../profile/badges/badgesData.js";
-import { giftButton } from "../profile/friends/friends.js";
+import { giftButton, loadGifts, sendGift } from "../profile/friends/friends.js";
 
 const en = JSON.parse(readFileSync("lang/en.json", "utf8"));
 const christmas = {
@@ -124,5 +124,50 @@ describe("cadeau entre amis", () => {
     const white = gift({ action: "gift_white_day", icon: "🎁" });
     expect(giftButton(friend, white)).toBe("");
     expect(giftButton(friend, { ...white, received: [7] })).toContain("🎁");
+  });
+});
+
+describe("envoyer un cadeau", () => {
+  let answer;
+  const button = () => {
+    const btn = document.createElement("button");
+    Object.assign(btn.dataset, { friendId: "7", pseudo: "Yu" });
+    return btn;
+  };
+
+  beforeEach(async () => {
+    history.replaceState(null, "", "/?season=valentine");
+    window.showToast = vi.fn();
+    window._showSocialLinkRankUp = vi.fn();
+    window._personadleApi = {
+      socialLink: {
+        gifts: vi.fn(async () => ({ action: "gift_chocolate", sent: [], received: [] })),
+        interactByFriend: vi.fn(() => new Promise((resolve) => (answer = resolve))),
+      },
+    };
+    await loadGifts();
+  });
+
+  afterEach(() => {
+    sessionStorage.clear();
+    history.replaceState(null, "", "/");
+  });
+
+  it("réussit même si le sondage des 30 s recharge les cadeaux pendant l'envoi", async () => {
+    const sending = sendGift(button());
+    window._personadleApi.socialLink.gifts = () => new Promise(() => {}); // réponse jamais arrivée
+    loadGifts();
+    answer({ xp_gained: 25, ranked_up: false });
+    await sending;
+    expect(window.showToast).toHaveBeenCalledTimes(1);
+    expect(window.showToast.mock.calls[0][0]).toContain("25");
+    expect(window._showSocialLinkRankUp).not.toHaveBeenCalled();
+  });
+
+  it("montre la montée de rang à celui qui offre", async () => {
+    const sending = sendGift(button());
+    answer({ xp_gained: 40, ranked_up: true, new_rank: 7 });
+    await sending;
+    expect(window._showSocialLinkRankUp).toHaveBeenCalledWith(7, null, expect.anything());
   });
 });

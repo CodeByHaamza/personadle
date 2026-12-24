@@ -234,6 +234,12 @@ Dans ce lot :
   copie de `THEME_COLORS` ; `theme.test.js` compare désormais les deux.
 - Le crayon d'édition passe à gauche quand un contour est porté : il couvrait Jack Frost.
 
+- `year_recap.php` : badges, titres, amis et défis suivent l'année **de Paris**. Bornés en UTC, ceux
+  gagnés le 1er janvier entre minuit et 1 h tombaient dans le bilan de l'année d'avant.
+- `year_recap.php` : les titres sortent en portugais (`titles` a `name_pt`, `badges` non).
+- `friends.js` : offrir un cadeau pendant le sondage des 30 s affichait un échec alors qu'il était
+  parti ; et celui qui offre voit maintenant son rang monter, le serveur ne prévenant que l'ami.
+
 Déjà sur `develop` :
 - `client_errors.php` : le texte venu du navigateur reste dans des blocs de code. Un visiteur
   pouvait faire publier un lien cliquable dans le salon staff.

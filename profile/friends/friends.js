@@ -280,10 +280,14 @@ const GIFT_BY_SEASON = {
   white_day: { action: "gift_white_day", icon: "🎁" },
 };
 
-async function loadGifts() {
+export async function loadGifts() {
   const gift = GIFT_BY_SEASON[seasonToday()?.id];
-  state.gift = null;
-  if (!gift) return;
+  // L'ancien état reste jusqu'à la réponse : ce sondage tourne toutes les 30 s, y compris
+  // pendant un envoi (sendGift)
+  if (!gift) {
+    state.gift = null;
+    return;
+  }
   try {
     const { action, sent, received } = await window._personadleApi.socialLink.gifts();
     // `action` vide : décor vu en avance avec ?season=, le serveur refusera l'envoi
@@ -307,14 +311,23 @@ export function giftButton({ friend_id, pseudo }, gift = state.gift) {
                 ${done ? "disabled" : ""}>${done ? "✓" : gift.icon}</button>`;
 }
 
-async function sendGift(btn) {
+export async function sendGift(btn) {
   const { friendId, pseudo } = btn.dataset;
+  const id = Number(friendId);
   btn.disabled = true;
   try {
-    const { xp_gained: xp } = await gainSocialLinkXp(Number(friendId), state.gift.action);
-    state.gift.sent.push(Number(friendId));
+    const res = await gainSocialLinkXp(id, state.gift.action);
+    // Relu après l'attente : un sondage a pu remplacer state.gift entre-temps
+    if (state.gift && !state.gift.sent.includes(id)) state.gift.sent.push(id);
     renderFriendsList();
-    window.showToast?.(tf("friends.gift_sent", "🎁 Sent!", { name: pseudo, xp }));
+    window.showToast?.(tf("friends.gift_sent", "🎁 Sent!", { name: pseudo, xp: res.xp_gained }));
+    // Le serveur ne prévient que l'ami : c'est ici que l'expéditeur voit son rang monter
+    if (res.ranked_up) {
+      window._showSocialLinkRankUp?.(res.new_rank, null, {
+        friendAvatar: state.friends.find((f) => Number(f.friend_id) === id)?.avatar_data,
+        friendPseudo: pseudo,
+      });
+    }
   } catch (err) {
     btn.disabled = false;
     const key = { 403: "gift_closed", 409: "gift_done" }[err?.status] ?? "gift_failed";
