@@ -347,6 +347,9 @@
     "crop_title": "Avatar anpassen",
     "crop_label": "Ziehen, zoomen, bestätigen",
     "border_hint": "Der Ring um deinen Avatar: in deinem Profil, in Freundeslisten und in Herausforderungen.",
+    "frame_none": "Kein Rahmen",
+    "frame_locked": "gesperrt",
+    "frame_hint": "Rahmen, auf deinem Profil und deinen Karten. Tippe auf einen gesperrten, um zu sehen, wie du ihn bekommst.",
     "theme_hint": "Das Aussehen deiner Profilseite: Hintergrund und Akzentfarbe.",
     "title_pick_hint": "Nur ein Titel steht unter deinem Namen. Klicken zum Ausrüsten, nochmal klicken zum Entfernen.",
     "no_title": "＋ Titel wählen",
@@ -803,6 +806,81 @@
       "condition": "Zwischen dem 29. April und dem 5. Mai spielen",
       "description": "Auch Wahrheitssuchende brauchen eine Pause."
     },
+    "silent_night": {
+      "name": "Stille Nacht",
+      "condition": "Zwischen dem 24. und 26. Dezember spielen",
+      "description": "Hee-ho-ho-ho! Die Frosts haben den Baum geschmückt und dir einen Platz am Feuer freigehalten. Selbst die Schatten haben heute frei."
+    },
+    "first_dawn": {
+      "name": "Erste Dämmerung",
+      "condition": "Zwischen dem 1. und 3. Januar spielen",
+      "description": "Der erste Sonnenaufgang des Jahres, gesehen durch das Tor des Schreins. Was auch immer letztes Jahr besiegelt wurde: Heute beginnt ein neuer Vertrag."
+    },
+    "christmas_2026": {
+      "name": "Weihnachten 2026",
+      "condition": "Zwischen dem 20. und 31. Dezember 2026 spielen",
+      "description": "Fröhliches Hee-ho! Jack Frost hat die Pakete selbst angenommen und schwört, keins geschüttelt zu haben."
+    },
+    "new_year_2027": {
+      "name": "Neujahr 2027",
+      "condition": "Zwischen dem 1. und 10. Januar 2027 spielen",
+      "description": "Ein Auge gemalt, ein Wunsch gefasst. Das zweite bekommt der Daruma, wenn du Wort hältst."
+    },
+    "lunar_new_year_2027": {
+      "name": "Jahr der Ziege",
+      "condition": "Zwischen dem 6. und 20. Februar 2027 spielen",
+      "description": "Laternen hängen, Böller knallen, Teigtaschen sind weg. Leise tritt die Ziege ein und bringt das Glück mit."
+    },
+    "white_day": {
+      "name": "White Day",
+      "condition": "Am 14. März spielen",
+      "description": "Die Pralinen hast du behalten, jetzt kommt die Rechnung. Ein Prinz zahlt immer zurück, mit Schleife."
+    },
+    "halloween": {
+      "name": "Halloween",
+      "condition": "Zwischen dem 25. und 31. Oktober spielen",
+      "description": "Ruf deine eigene Nummer an, heißt es, und eine Maske hebt ab. Heute fragt niemand, ob sie ein Kostüm ist."
+    },
+    "power_of_bonds": {
+      "name": "Die Macht der Bande",
+      "condition": "Spiele zwischen dem 15. Januar und dem 14. Februar 2027 und erreicht zusammen das gemeinsame Ziel",
+      "description": "Allein reißt ein Faden. Dreitausend halten den Himmel. Deiner ist irgendwo dabei."
+    },
+    "hee_ho_friend": {
+      "name": "Hee-Ho, Freund!",
+      "condition": "Klicke auf der Startseite 10-mal auf das Fest-Maskottchen",
+      "description": "Du hast gestupst, es ist gehüpft. So verhandelt man mit Dämonen, hee-ho."
+    },
+    "velvet_memories": {
+      "name": "Samtene Erinnerungen",
+      "condition": "Deinen Jahresrückblick öffnen",
+      "description": "Jeder erratene Name, jeder Tag, an dem du wiederkamst: Das Compendium hat allen eine Seite bewahrt. Blättere um, und der Schmetterling erinnert sich an dich."
+    },
+    "red_string": {
+      "name": "Roter Faden",
+      "condition": "Social-Link-Rang 7 mit einem Freund erreichen",
+      "description": "Ein Faden verbindet zwei Masken. Zieh daran, aus welcher Welt und welchem Jahr auch immer: Am anderen Ende spürt es jemand."
+    },
+    "calling_card": {
+      "name": "Visitenkarte",
+      "condition": "10 Freundesduelle gewinnen, in beliebigen Modi",
+      "description": "Sie schickten die Karte, du kamst zum Abholen. Zehnmal war der Schatz schon weg, als sie aufblickten."
+    },
+    "top_of_the_ranks": {
+      "name": "Bestenliste",
+      "condition": "Eine Woche in den Top 3 beenden, normal oder Experte",
+      "description": "Die Ergebnisse hängen an der Wand, und alle zeigen auf deinen Namen. Dein Charme ist gestiegen, heißt es."
+    },
+    "awakening": {
+      "name": "Erwachen",
+      "condition": "In jedem der 6 Modi eine Expertenpartie gewinnen",
+      "description": "Die Maske bricht, und die Stimme dahinter ist deine. Sechs Verträge besiegelt, kein Hinweis mehr, der dir hilft."
+    },
+    "wild_card": {
+      "name": "Wild Card",
+      "condition": "An einem Tag in allen 6 Modi gewinnen",
+      "description": "Die Null: leer, und doch voller Möglichkeiten. An einem einzigen Tag hast du jede Maske getragen, und jede passte."
+    },
     "tanabata": {
       "name": "Tanabata",
       "condition": "An einem 7. Juli spielen",
@@ -1035,7 +1113,17 @@
     "retry": "Erneut versuchen",
     "challenge_resume": "▶ Fortsetzen",
     "challenge_give_up": "Aufgeben",
-    "challenge_pick_note": "Deine Tagesmarke zählt — hast du den Modus heute noch nicht gespielt, spielst du ihn zuerst."
+    "challenge_pick_note": "Deine Tagesmarke zählt — hast du den Modus heute noch nicht gespielt, spielst du ihn zuerst.",
+    "gift_chocolate": "Schokolade schenken",
+    "gift_white_day": "Geschenk erwidern",
+    "gift_sent": "🎁 An {{name}} geschickt! +{{xp}} Social-Link-EP",
+    "gift_done": "Schon geschickt",
+    "gift_closed": "Dieses Geschenk gibt es nur während des Fests.",
+    "gift_failed": "Das Geschenk konnte nicht verschickt werden.",
+    "gift_msg_chocolate": "🍫 hat dir zum Valentinstag Schokolade geschenkt.",
+    "gift_msg_white_day": "🎁 hat sich zum White Day für deine Schokolade bedankt.",
+    "gift_to_chocolate": "🍫 Du hast Schokolade geschenkt.",
+    "gift_to_white_day": "🎁 Du hast das Geschenk erwidert."
   },
   "challenge": {
     "challenge_friend": "Freund herausfordern",
@@ -1094,7 +1182,8 @@
       "wallpapers": "Hintergründe",
       "bonds": "Bande",
       "challenges": "Herausforderungen",
-      "feats": "Taten"
+      "feats": "Taten",
+      "holidays": "Feste"
     },
     "chapter_desc": {
       "badges": "Jedes verdiente Abzeichen, mit dem Tag, an dem es an deine Jacke geheftet wurde.",
@@ -1102,7 +1191,8 @@
       "wallpapers": "Die Orte, die du freigeschaltet hast, um dein Zimmer zu schmücken.",
       "bonds": "Geknüpfte Freundschaften und gestiegene Social Links — die Menschen deiner Geschichte.",
       "challenges": "Geworfene und aufgehobene Fehdehandschuhe: deine Herausforderungen unter Freunden.",
-      "feats": "Erste Male, makellose Läufe, Rekorde — die Meilensteine deiner Reise."
+      "feats": "Erste Male, makellose Läufe, Rekorde — die Meilensteine deiner Reise.",
+      "holidays": "Alle Feste im Kalender, was sie bringen und was du davon schon behalten hast."
     },
     "empty": {
       "default": "Hier ist noch nichts. Die Seiten warten.",
@@ -1111,7 +1201,8 @@
       "wallpapers": "Noch kein Hintergrund. Manche verdient man, manche findet man.",
       "bonds": "Noch kein Band. Füge einen Freund hinzu, um die erste Zeile zu schreiben.",
       "challenges": "Noch keine Herausforderung. Fordere einen Freund von seinem Profil aus heraus.",
-      "feats": "Noch keine Tat. Dein erstes Spiel wird der erste Eintrag sein."
+      "feats": "Noch keine Tat. Dein erstes Spiel wird der erste Eintrag sein.",
+      "holidays": "Kein Fest im Kalender."
     },
     "stat": {
       "games": "Spiele",
@@ -1192,6 +1283,7 @@
     "sound_volume": "Lautstärke",
     "animations": "Animationen",
     "anim_victory": "Siegesanimationen",
+    "anim_seasonal": "Feiertagsdeko",
     "anim_friend_request": "Freundschaftsanfrage-Animation",
     "anim_fr_style": "Stil",
     "anim_style_cc": "Visitenkarte",
@@ -1344,7 +1436,7 @@
     "collected_title": "Was wir erfassen",
     "collected_email": "Deine E-Mail-Adresse — zur Erstellung und Sicherung deines Kontos",
     "collected_pseudo": "Ein Benutzername deiner Wahl — auf deinem Profil angezeigt",
-    "collected_stats": "Deine Spielstatistiken — Siege, Serien, Versuche, Spielzeit",
+    "collected_stats": "Deine Spielstatistiken — Siege, Serien, Versuche, Spielzeit und was du auf deinem Profil trägst (Abzeichen, Titel, Rahmen)",
     "collected_avatar": "Ein Avatarbild — nur wenn du eines hochlädst",
     "collected_prefs": "Deine Einstellungen — Sprache, Dunkelmodus, Thema, Abzeichen",
     "never_title": "Was wir niemals tun",
@@ -1483,7 +1575,7 @@
     "q43": "Wie verdiene ich Social-Link-XP mit einem Freund?",
     "a43": "Sechs Aktionen geben XP: ein Duell senden (15), am selben Tag spielen (20), deine Serie teilen (15), Statistiken vergleichen (10), eine Wertung teilen (10) und sein Profil besuchen (5). Jede gibt ungefähr das Doppelte, wenn dein Freund am selben Tag dasselbe tut. Ein Experten-Duell ist mehr wert — 25, oder 50 beidseitig — weil ihr beide diesen Modus freigeschaltet haben musstet, damit es überhaupt existiert.",
     "q44": "Was ist das Kompendium?",
-    "a44": "Dein Sammelbuch. Auf deinem Profil öffnet es der Pentakel-Button unter dem Dunkelmodus: sechs Kapitel — Abzeichen, Titel, Hintergründe, Bande, Herausforderungen und Taten — jeder Eintrag datiert, mit wem, und einer kurzen Notiz. Es schreibt sich aus dem, was du schon getan hast: nichts auszufüllen.",
+    "a44": "Dein Sammelbuch. Auf deinem Profil öffnet es der Pentakel-Button unter dem Dunkelmodus: sieben Kapitel — Abzeichen, Titel, Hintergründe, Bande, Herausforderungen, Taten und Feste — jeder Eintrag datiert, mit wem, und einer kurzen Notiz. Es schreibt sich aus dem, was du schon getan hast: nichts auszufüllen.",
     "q45": "Können andere mein Kompendium lesen, und warum steht bei manchen Einträgen « Vor dem Kompendium »?",
     "a45": "Es ist öffentlich, wie dein Profil — vom Profil eines Freundes öffnet derselbe Button seines. Einträge, deren genaues Datum vor Einführung der Funktion nicht erfasst wurde (ältere Social-Link-Ränge, Serienrekord), tragen « Vor dem Kompendium » statt eines erfundenen Datums."
   },
@@ -1565,6 +1657,160 @@
   "notice": {
     "from_team": "Nachricht vom Team",
     "ack": "Verstanden"
+  },
+  "frames": {
+    "holly_wreath": "Stechpalmenkranz",
+    "fairy_lights": "Lichterkette",
+    "fireworks": "Feuerwerk",
+    "santa_hat": "Weihnachtsmütze",
+    "jack_frost": "Jack Frost, hee-ho",
+    "midnight_clock": "Dunkle Stunde",
+    "shimenawa": "Schreinseil",
+    "lanterns": "Glückslaternen",
+    "valentine": "Schlagende Herzen",
+    "easter": "Eiersuche",
+    "sakura": "Kirschblüten",
+    "tanabata": "Sternenwünsche",
+    "blue_flame": "Blaue Flamme",
+    "velvet_wings": "Samtflügel",
+    "full_moon": "Vollmond",
+    "midnight_channel": "Midnight Channel",
+    "arcana": "Große Arkana",
+    "golden_seal": "Goldenes Siegel",
+    "equalizer": "Equalizer",
+    "phantom_stars": "Phantomsterne",
+    "shadow_eyes": "Blick des Schattens",
+    "daruma": "Glücks-Daruma",
+    "white_ribbon": "Weiße Schleife",
+    "pumpkins": "Kürbiswache",
+    "bond_threads": "Fäden der Bande"
+  },
+  "holidays": {
+    "card_title": "Gerade läuft",
+    "days_left": "noch {{n}} Tage",
+    "last_day": "Letzter Tag!",
+    "badge_todo": "Spiele einmal, um das Abzeichen zu erhalten",
+    "badge_done": "Abzeichen freigeschaltet",
+    "badge_frame_todo": "Spiele einmal, um das Abzeichen und seinen Rahmen zu erhalten",
+    "badge_frame_done": "Abzeichen und Rahmen freigeschaltet",
+    "title_todo": "Titel „{{name}}“: {{won}} von {{need}} Modi gewonnen",
+    "title_done": "Titel „{{name}}“ freigeschaltet",
+    "goal_progress": "{{count}} von {{target}} Spielen, alle zusammen",
+    "goal_join": "spiele einmal, um mitzumachen",
+    "goal_joined": "du bist dabei",
+    "status_active": "Läuft gerade.",
+    "status_upcoming": "Kommt bald.",
+    "status_past": "Vorbei, aber die Erinnerung bleibt.",
+    "pill_badge": "Abzeichen",
+    "pill_title": "Titel",
+    "name": {
+      "christmas": "Weihnachten",
+      "silent_night": "Heiligabend",
+      "first_dawn": "Erster Sonnenaufgang",
+      "new_year": "Neujahr",
+      "community_goal": "Gemeinsames Ziel",
+      "lunar_new_year": "Mondneujahr",
+      "valentine": "Valentinstag",
+      "white_day": "White Day",
+      "easter": "Ostern",
+      "golden_week": "Golden Week",
+      "tanabata": "Tanabata",
+      "halloween": "Halloween"
+    }
+  },
+  "recap": {
+    "card_title": "Dein {{year}}",
+    "card_desc": "Dein PersonaDLE-Jahr, ein Persona-Spiel auf jeder Seite.",
+    "card_btn": "Öffnen",
+    "empty": "Noch keine Partie {{year}} gespeichert",
+    "error": "Dein Jahr konnte nicht geladen werden. Versuch es noch einmal.",
+    "intro_kicker": "Willkommen im Velvet Room",
+    "intro_label": "{{pseudo}}, das war dein Jahr.",
+    "since": "In deinem Konto gespeicherte Partien seit dem {{date}}",
+    "days_kicker": "Du bist wiedergekommen",
+    "days_label_one": "gespielter Tag",
+    "days_label_many": "gespielte Tage",
+    "days_note": "Bis zu {{count}} Tage in Folge",
+    "time_kicker": "Es geht das Gerücht…",
+    "time_label": "mit Raten verbracht",
+    "time_note": "Dein aktivster Monat: {{month}}",
+    "char_kicker": "Auf dem Midnight Channel",
+    "char_label_one": "{{count}} Mal gefunden",
+    "char_label_many": "{{count}} Mal gefunden",
+    "char_note": "Von {{count}} gefundenen Figuren",
+    "mode_note": "{{rate}} % gewonnen",
+    "loot_kicker": "Endstation",
+    "loot_label_one": "Abzeichen oder Titel freigeschaltet",
+    "loot_label_many": "Abzeichen und Titel freigeschaltet",
+    "rank_note": "Unter den {{top}} % der treuesten Spieler",
+    "final_kicker": "Mein {{year}}",
+    "final_label": "Figur des Jahres: {{name}}",
+    "stat_days": "Spieltage",
+    "stat_wins": "Siege",
+    "stat_perfects": "beim ersten Versuch",
+    "stat_time": "Spielzeit",
+    "stat_run": "Tage in Folge",
+    "stat_mode": "Lieblingsmodus",
+    "tab_days": "Tage",
+    "tab_character": "Figur",
+    "tab_time": "Zeit",
+    "tab_loot": "Belohnungen",
+    "tab_final": "Meine Karte",
+    "tabs": "Seiten deines Jahres",
+    "mode_wins_one": "Sieg in {{games}} Partien",
+    "mode_wins_many": "Siege in {{games}} Partien",
+    "song_note": "Dein Song: {{title}}",
+    "video": "Video erstellen",
+    "video_progress": "Aufnahme… {{percent}} %. Lass diese Seite offen.",
+    "video_ready": "Dein Video ist fertig.",
+    "video_download": "Video herunterladen",
+    "video_share": "Video teilen",
+    "video_error": "Das Video konnte in diesem Browser nicht erstellt werden.",
+    "cancel": "Abbrechen",
+    "download": "Bild herunterladen",
+    "copy": "Bild kopieren",
+    "share": "Bild teilen",
+    "copied": "Bild kopiert. Füge es ein, wo du willst.",
+    "copy_failed": "Dieser Browser kann keine Bilder kopieren: Es wurde heruntergeladen.",
+    "tab_friends": "Freunde",
+    "friends_kicker": "Social Link",
+    "friends_bond": "Deine stärkste Bindung, Rang {{rank}}",
+    "friends_label_one": "Freundschaft",
+    "friends_label_many": "Freundschaften",
+    "friends_made_one": "{{count}} in diesem Jahr",
+    "friends_made_many": "{{count}} in diesem Jahr",
+    "tab_challenges": "Duelle",
+    "challenges_kicker": "Visitenkarte",
+    "challenges_won_one": "Duell gewonnen",
+    "challenges_won_many": "Duelle gewonnen",
+    "challenges_sent_one": "Duell verschickt",
+    "challenges_sent_many": "Duelle verschickt",
+    "challenges_note": "Dein Revier: {{mode}}",
+    "tab_expert": "Experte",
+    "expert_kicker": "Expertenmodus",
+    "expert_note": "Bester Modus: {{mode}}. {{count}} von 6 Modi gewonnen",
+    "tab_ranking": "Rangliste",
+    "ranking_kicker": "An der Tafel",
+    "ranking_label": "von {{total}} Spielern, nach Siegen im Jahr",
+    "ranking_week": "dein bester Wochenrang",
+    "ranking_podiums_one": "{{count}} Woche in den Top 3",
+    "ranking_podiums_many": "{{count}} Wochen in den Top 3",
+    "loot_split": "Abzeichen: {{badges}} · Titel: {{titles}}",
+    "tab_rare": "Seltenheit",
+    "rare_kicker": "Aus dem Compendium",
+    "rare_label": "Dein seltenstes Abzeichen: {{pct}} % der Spieler haben es",
+    "rare_title": "Seltenster Titel: {{name}} ({{pct}} %)",
+    "tab_style": "Stil",
+    "style_kicker": "Dein Stil",
+    "style_label": "deines Profils sind angepasst",
+    "style_title": "Getragener Titel: {{name}}",
+    "style_low": "Öffne Anpassen in deinem Profil, da geht noch mehr.",
+    "social": "In einem Netzwerk posten",
+    "social_text": "Mein {{year}} auf PersonaDLE: {{wins}} Siege, {{days}} Spieltage. Und deins?",
+    "social_paste": "Bild kopiert: Füge es in deinen Beitrag ein (Strg+V).",
+    "close": "Schließen",
+    "prev": "Vorherige Seite",
+    "next": "Nächste Seite"
   },
   "nav": {
     "home": "Start",

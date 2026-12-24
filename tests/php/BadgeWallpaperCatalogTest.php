@@ -139,6 +139,22 @@ final class BadgeWallpaperCatalogTest extends TestCase
             'chord_progression'       => ['mode_challenge_wins', 'music', 10],
             // Secret : accordé UNIQUEMENT par /redeem (code dévoilé à la sortie).
             'her_own_orpheus'         => ['manual', null, null],
+            // Lot du 2026-12-23 (migration 059) — badges de fêtes
+            'silent_night'            => ['played_in_period', '12-24:12-26', null],
+            'first_dawn'              => ['played_in_period', '01-01:01-03', null],
+            'christmas_2026'          => ['played_between', '2026-12-20:2026-12-31', null],
+            'new_year_2027'           => ['played_between', '2027-01-01:2027-01-10', null],
+            'lunar_new_year_2027'     => ['played_between', '2027-02-06:2027-02-20', null],
+            'white_day'               => ['played_on_date', '03-14', null],
+            'halloween'               => ['played_in_period', '10-25:10-31', null],
+            'velvet_memories'         => ['recap_opened', null, null],
+            'power_of_bonds'          => ['community_goal', '2027-01-15:2027-02-14', 3000],
+            // Lot du 2026-12-24 (migration 059) — badges de jeu
+            'red_string'              => ['social_link_min_rank', null, 7],
+            'calling_card'            => ['challenge_wins_total', null, 10],
+            'top_of_the_ranks'        => ['weekly_podium', null, null],
+            'awakening'               => ['expert_modes_mastered', null, 1],
+            'wild_card'               => ['modes_won_same_day', null, 6],
             'easter_2026'    => ['played_on_easter', null, null],
         ];
 
@@ -157,6 +173,8 @@ final class BadgeWallpaperCatalogTest extends TestCase
             // Lot du 2026-09-25 : pendant Ko-fi de github_contributor, même régime `manual`.
             'cafe_leblanc',
             'lobster', 'hifumi_archives', 'report',
+            // Dix clics sur la mascotte (js/season.js) : invérifiable, donc déclaratif
+            'hee_ho_friend',
         ];
 
         $expected = $structured;
@@ -169,12 +187,12 @@ final class BadgeWallpaperCatalogTest extends TestCase
     public function testEveryBadgeHasExpectedConditionColumns(): void
     {
         $expected = self::expectedBadgeConditions();
-        $this->assertCount(74, $expected, 'Le catalogue de référence de ce test doit lister les 74 badges');
+        $this->assertCount(89, $expected, 'Le catalogue de référence de ce test doit lister les 89 badges');
 
         $rows = self::$pdo->query(
             'SELECT slug, condition_type, condition_mode, condition_value FROM badges'
         )->fetchAll(PDO::FETCH_ASSOC);
-        $this->assertCount(74, $rows, 'La table badges doit contenir exactement 74 lignes (seed bdd_mysql.sql)');
+        $this->assertCount(89, $rows, 'La table badges doit contenir exactement 89 lignes (seed bdd_mysql.sql)');
 
         $bySlug = [];
         foreach ($rows as $r) {
@@ -271,6 +289,16 @@ final class BadgeWallpaperCatalogTest extends TestCase
             'wonder_go_beyond'            => ['targets_found', 'wonder_go_beyond', null],
             // Lot du 2026-09-23 (migration 054)
             'tatsuya_maya_deja_vu'        => ['targets_found', 'p2_deja_vu', null],
+            // Titres de fêtes (migration 059)
+            'jack_ho_ho_hee_ho'           => ['modes_won_in_period', '2026-12-20:2026-12-31', 6],
+            'joker_new_game_plus'         => ['modes_won_in_period', '2027-01-01:2027-01-10', 6],
+            'wonder_the_goat'             => ['modes_won_in_period', '2027-02-06:2027-02-20', 6],
+            'panther_heartbreaker'        => ['modes_won_in_period', '02-14:02-14', 3],
+            'akihiko_three_times_over'    => ['modes_won_in_period', '03-14:03-14', 3],
+            'teddie_egg_hunter'           => ['modes_won_in_period', 'easter', 3],
+            'ryuji_off_duty'              => ['modes_won_in_period', '04-29:05-05', 6],
+            'yukari_make_a_wish'          => ['modes_won_in_period', '07-07:07-07', 3],
+            'trick_or_hee_ho'            => ['modes_won_in_period', '10-25:10-31', 6],
         ];
     }
 
@@ -450,6 +478,8 @@ final class BadgeWallpaperCatalogTest extends TestCase
         'mode_wins_under_attempts', 'mode_wins_single_day', 'mode_consecutive_perfects',
         // Badge dont_waste_your_breath (046) : victoires Expert au premier essai.
         'mode_expert_perfect_wins',
+        // Badges Calling Card et Wild Card, titres de fêtes (059).
+        'challenge_wins_total', 'modes_won_same_day', 'modes_won_in_period',
     ];
 
     /**
@@ -579,7 +609,7 @@ final class BadgeWallpaperCatalogTest extends TestCase
         foreach (['badges' => 'slug', 'titles' => 'slug'] as $table => $idCol) {
             $stmt = self::$pdo->query(
                 "SELECT $idCol AS slug, condition_type, condition_mode FROM $table
-                 WHERE condition_type IN ('played_on_date', 'played_in_period', 'played_on_all_dates', 'played_on_easter', 'targets_found', 'all_modes_won')"
+                 WHERE condition_type IN ('played_on_date', 'played_in_period', 'played_on_all_dates', 'played_on_easter', 'played_between', 'targets_found', 'all_modes_won')"
             );
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) $rows[] = [$table, $r['slug'], $r['condition_type'], $r['condition_mode']];
         }
@@ -607,6 +637,13 @@ final class BadgeWallpaperCatalogTest extends TestCase
                         // Une seule journée dans la fenêtre suffit — le dernier jour, une autre année.
                         [, $to] = explode(':', (string) $mode);
                         $sess->execute([$uid, 'music', 0, self::uuid(), "2024-$to", 'x', 'win']);
+                        break;
+                    case 'played_between':
+                        // Le même jour l'année d'avant ne vaut rien ; le dernier jour de la fête, si.
+                        [, $to] = explode(':', (string) $mode);
+                        $sess->execute([$uid, 'music', 0, self::uuid(), (new DateTime($to))->modify('-1 year')->format('Y-m-d'), 'x', 'win']);
+                        $this->assertNotContains($slug, $reconcile(), "$table:$slug : souvenir d'une seule année");
+                        $sess->execute([$uid, 'music', 0, self::uuid(), $to, 'x', 'giveup']);
                         break;
                     case 'played_on_all_dates':
                         // Chaque date, pas forcément la même année.
@@ -772,6 +809,33 @@ final class BadgeWallpaperCatalogTest extends TestCase
                 break;
             case 'mode_expert_perfect_wins':
                 $this->setExpertPerfectWins($userId, (string) $mode, $value);
+                break;
+            case 'challenge_wins_total':
+                self::$pdo->prepare('DELETE FROM challenge_wins WHERE user_id = ?')->execute([$userId]);
+                $cw = self::$pdo->prepare('INSERT INTO challenge_wins (user_id, mode, message_id) VALUES (?, ?, ?)');
+                for ($i = 0; $i < $value; $i++) {
+                    $cw->execute([$userId, PERSONADLE_MODES[$i % 6], 900000 + $i]);
+                }
+                break;
+            case 'modes_won_same_day':
+                $this->clearSessions($userId);
+                foreach (PERSONADLE_MODES as $i => $m) {
+                    // Les modes en trop sont gagnés la veille : ils ne doivent pas compter
+                    $this->insertSession($userId, $m, 'win', 3, 0, $i < $value ? 5 : 6);
+                }
+                break;
+            case 'modes_won_in_period':
+                $this->clearSessions($userId);
+                [$from, $to] = personadle_period_in_year($mode, 2025);
+                $before = (new DateTime($from))->modify('-1 day')->format('Y-m-d');
+                $win = self::$pdo->prepare(
+                    "INSERT INTO game_sessions (user_id, mode, is_expert, client_session_id, played_date, target_name, result, attempts)
+                     VALUES (?, ?, 0, ?, ?, 'x', 'win', 2)"
+                );
+                foreach (PERSONADLE_MODES as $i => $m) {
+                    // Les modes en trop sont gagnés la veille de la fête : ils ne comptent pas
+                    $win->execute([$userId, $m, self::uuid(), $i < $value ? ($i % 2 ? $from : $to) : $before]);
+                }
                 break;
             default:
                 throw new InvalidArgumentException("Type non géré par ce test: $type");

@@ -16,7 +16,13 @@ export const THEME_COLORS = {
   demon_palace: { accent: "#9333EA", hover: "#7E22CE", light: "#D8B4FE", rgb: "147, 51, 234" },
   eternal_punishment: { accent: "#4F46E5", hover: "#4338CA", light: "#A5B4FC", rgb: "79, 70, 229" },
   golden_labyrinth: { accent: "#F97316", hover: "#EA6C12", light: "#FDBA74", rgb: "249, 115, 22" },
+  // Thèmes de fêtes (2026-12) : une couleur ET un fond animé (THEME_AMBIENCE).
+  silent_night: { accent: "#2F6BD8", hover: "#2354B0", light: "#9CC8FF", rgb: "47, 107, 216" },
+  first_dawn: { accent: "#D8432F", hover: "#B53322", light: "#FFC27A", rgb: "216, 67, 47" },
 };
+
+/** Fond animé d'un thème (profile/ambience.js). Absent = fond habituel du site. */
+export const THEME_AMBIENCE = { silent_night: "snow", first_dawn: "petals" };
 
 /** Convertit un hex en "r, g, b" pour rgba(). */
 export function hexToRgb(hex) {

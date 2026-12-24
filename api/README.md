@@ -68,6 +68,7 @@ api/
 │   ├── recover-streak.php  ← POST /api/user/recover-streak
 │   ├── list.php            ← GET /api/user/list (browse players)
 │   ├── search.php          ← GET /api/user/search?q=
+│   ├── holidays.php        ← GET /api/user/holidays
 │   └── public.php          ← GET /api/user/public?code=|pseudo=|id=
 │
 ├── friends/                ← Système d'amis
@@ -77,7 +78,7 @@ api/
 │   └── index.php           ← GET / POST / PATCH / DELETE /api/messages
 │
 ├── social-links/           ← Social Link XP & rangs
-│   └── index.php           ← GET /api/social-links/:linkId, GET /by-friend/:id, GET /rankup-notifs, POST /by-friend/:id/interact
+│   └── index.php           ← GET /api/social-links/:linkId, GET /by-friend/:id, GET /rankup-notifs, GET /gifts, POST /by-friend/:id/interact
 │
 ├── leaderboard/            ← Classements
 │   └── index.php           ← GET /api/leaderboard
@@ -160,6 +161,7 @@ api/
 | `POST`   | `/api/user/migrate`            | Importer localStorage → BDD (idempotent)              |
 | `GET`    | `/api/user/compare?friend_id=` | Comparaison stats + XP Social Link avec un ami (cooldown 72h) |
 | `POST`   | `/api/user/recover-streak`     | Restaurer une streak perdue (cooldown 60 jours enforced serveur) |
+| `GET`    | `/api/user/holidays`           | Fêtes en cours et à venir, avec l'avancement du joueur |
 | `GET`    | `/api/user/list`               | Liste paginée de tous les joueurs                     |
 | `GET`    | `/api/user/search?q=`          | Recherche par pseudo ou code ami                      |
 | `GET`    | `/api/user/public?code=\|pseudo=\|id=` | Profil public (pseudo, avatar, border, badges, titre) |
@@ -191,6 +193,7 @@ api/
 | `GET`   | `/api/social-links/:linkId`            | Détail d'un Social Link par son id (numérique)  |
 | `GET`   | `/api/social-links/by-friend/:friendId`| Récupère (ou crée) le Social Link avec un ami   |
 | `GET`   | `/api/social-links/rankup-notifs`      | Notifications de montée de rang en attente      |
+| `GET`   | `/api/social-links/gifts`              | Cadeau ouvert aujourd'hui, amis déjà servis, amis qui m'en ont offert un |
 | `POST`  | `/api/social-links/by-friend/:friendId/interact` | Gagner de l'XP (action type, mutuel ×2) — l'ancienne route `POST /:linkId/interact` a été retirée |
 
 ### Leaderboard

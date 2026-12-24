@@ -14,6 +14,7 @@
 
 import { siteRootPrefix } from "../../js/gameCore.js";
 import { getBadgeById } from "../badges/badgesData.js";
+import { holidayRange } from "../holidays.js";
 import {
   buildChapters,
   chapterSummary,
@@ -31,6 +32,7 @@ const CHAPTER_META = {
   bonds: { icon: "💙" },
   challenges: { icon: "⚔" },
   feats: { icon: "🌟" },
+  holidays: { icon: "🎉" },
 };
 
 const state = {
@@ -118,7 +120,7 @@ function entryFlavor(e) {
 
 function entryVisual(e) {
   const root = siteRootPrefix();
-  if (e.kind === "badge") {
+  if (e.kind === "badge" || e.kind === "holiday") {
     const img = getBadgeById(e.badgeId)?.img;
     return img
       ? `<span class="cp-entry__visual"><img src="${esc(img)}" alt="" loading="lazy"></span>`
@@ -142,7 +144,8 @@ function entryVisual(e) {
 }
 
 function renderEntry(e, idx) {
-  const date = formatDate(e.date);
+  const h = e.holiday;
+  const date = h ? holidayRange(h, state.lang) : formatDate(e.date);
   const dateHtml = date
     ? `<p class="cp-entry__date">${esc(date)}</p>`
     : `<p class="cp-entry__date cp-entry__date--undated">${esc(t("compendium.undated", "Before the Compendium"))}</p>`;
@@ -155,6 +158,18 @@ function renderEntry(e, idx) {
   }
   if (e.mode && e.chapter === "challenges")
     pills.push(`<span class="cp-pill">${MODE_ICON[e.mode] ?? ""} ${esc(modeName(e.mode))}</span>`);
+  if (h) {
+    const pill = (label, owned, extra = "") =>
+      pills.push(
+        `<span class="cp-pill${owned ? " cp-pill--rank" : ""}">${owned ? "✓ " : ""}${esc(label)}${extra}</span>`
+      );
+    pill(t("holidays.pill_badge", "Badge"), h.badge.owned);
+    if (h.title) {
+      const { owned, modes_won: won, modes_needed: need } = h.title;
+      const progress = !owned && h.status === "active" ? ` ${won}/${need}` : "";
+      pill(t("holidays.pill_title", "Title"), owned, progress);
+    }
+  }
   let cls = e.chapter === "challenges" ? (e.won ? " cp-entry--won" : " cp-entry--lost") : "";
   if (e.kind === "title") cls += " cp-entry--banner";
   return `
@@ -191,6 +206,11 @@ function renderLeft() {
       [sum.count, t("compendium.stat.challenges", "Challenges")],
       [sum.won, t("compendium.stat.won", "Won")],
     ];
+  } else if (c === "holidays") {
+    stats = [
+      [sum.count, t("compendium.chapter.holidays", "Holidays")],
+      [sum.kept, t("compendium.chapter.badges", "Badges")],
+    ];
   } else {
     stats = [[sum.count, t(`compendium.chapter.${c}`, c)]];
   }
@@ -211,7 +231,7 @@ function renderLeft() {
     <p class="cp-folio cp-folio--left" aria-hidden="true">${ROMAN[CHAPTERS.indexOf(c)]}</p>`;
 }
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
 function renderRight() {
   const entries = state.chapters[state.chapter] ?? [];
@@ -405,7 +425,9 @@ export async function initCompendium() {
   // Libellés d'accessibilité (data-i18n ne couvre que text/title/placeholder)
   prev.setAttribute("aria-label", t("compendium.page_prev", "Previous page"));
   next.setAttribute("aria-label", t("compendium.page_next", "Next page"));
-  document.getElementById("cpTabs").setAttribute("aria-label", t("compendium.chapters_label", "Chapters"));
+  document
+    .getElementById("cpTabs")
+    .setAttribute("aria-label", t("compendium.chapters_label", "Chapters"));
   document.addEventListener("keydown", (e) => {
     if (document.getElementById("cpBook").classList.contains("hidden")) return;
     if (e.key === "ArrowRight") goPage(1);
