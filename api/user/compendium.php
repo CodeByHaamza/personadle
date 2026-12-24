@@ -26,6 +26,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../lib/holidays.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     jsonError('Method Not Allowed', 405);
@@ -274,6 +275,8 @@ jsonSuccess([
     'wallpapers' => $wallpapers,
     'friends'    => $friends,
     'challenges' => $challenges,
+    // Le calendrier : en cours, à venir, puis les fêtes passées dont il garde un souvenir
+    'holidays'   => personadle_holidays($pdo, $uid, new DateTimeImmutable('now', new DateTimeZone('Europe/Paris'))),
     'feats'      => [
         'first_game'     => $agg['first_game'] ?? null,
         'total_games'    => (int) ($agg['games'] ?? 0),

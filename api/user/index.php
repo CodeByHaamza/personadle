@@ -311,7 +311,8 @@ if ($method === 'PATCH') {
         $wid = $data['wallpaper_id'] ? substr(trim($data['wallpaper_id']), 0, 100) : null;
         if ($wid !== null) {
             $uiThemeSlugs = ['all_out','velvet_room','dark_hour','pink_ribbon',
-                             'midnight_channel','demon_palace','eternal_punishment','golden_labyrinth'];
+                             'midnight_channel','demon_palace','eternal_punishment','golden_labyrinth',
+                             'silent_night','first_dawn'];
             $isUiTheme = in_array($wid, $uiThemeSlugs, true) || str_starts_with($wid, 'custom:');
             if (!$isUiTheme) {
                 $owns = $pdo->prepare('SELECT 1 FROM user_wallpapers WHERE user_id = ? AND wallpaper_id = ? LIMIT 1');
