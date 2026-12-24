@@ -9,7 +9,7 @@
  *
  * Deux sources, toutes deux déjà gérées dans l'admin :
  *   - les badges/titres à condition de DATE (played_on_date, played_in_period,
- *     played_on_all_dates, played_on_easter) → « joue aujourd'hui, c'est à toi » ;
+ *     played_on_all_dates, played_on_easter, played_between, modes_won_in_period) → « joue aujourd'hui, c'est à toi » ;
  *   - la table event_codes : un code actif dont start_date = aujourd'hui est annoncé
  *     avec le code ; son dernier jour (end_date) est rappelé.
  * Créer un code dans l'admin avec une date de début suffit pour qu'il soit annoncé.
@@ -18,10 +18,11 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/condition_check.php'; // personadle_easter_sunday()
+require_once __DIR__ . '/validation.php';      // PERSONADLE_AVATAR_FRAMES
 
 /**
  * @return list<array{kind:'badge'|'title', slug:string, name_en:string, name_fr:string,
- *               how:'play'|'code', code:?string, phase:'today'|'first_day'|'last_day'|'ongoing'|'ends_today',
+ *               how:'play'|'code', wins:?int, code:?string, phase:'today'|'first_day'|'last_day'|'ongoing'|'ends_today',
  *               until:?string}>
  */
 function personadle_rewards_for_date(PDO $pdo, DateTimeImmutable $day): array
@@ -33,11 +34,12 @@ function personadle_rewards_for_date(PDO $pdo, DateTimeImmutable $day): array
     $out   = [];
 
     // ── Badges et titres à condition de date ────────────────────────────────
-    $sql = "SELECT 'badge' AS kind, slug, name_en, condition_type, condition_mode FROM badges
-            WHERE condition_type IN ('played_on_date','played_in_period','played_on_all_dates','played_on_easter')
+    $types = "'played_on_date','played_in_period','played_on_all_dates','played_on_easter','played_between','modes_won_in_period'";
+    $sql = "SELECT 'badge' AS kind, slug, name_en, name_fr, condition_type, condition_mode, condition_value FROM badges
+            WHERE condition_type IN ($types)
             UNION ALL
-            SELECT 'title', slug, name_en, condition_type, condition_mode FROM titles
-            WHERE condition_type IN ('played_on_date','played_in_period','played_on_all_dates','played_on_easter')";
+            SELECT 'title', slug, name_en, name_fr, condition_type, condition_mode, condition_value FROM titles
+            WHERE condition_type IN ($types)";
     foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $phase = null;
         $until = null;
@@ -63,14 +65,24 @@ function personadle_rewards_for_date(PDO $pdo, DateTimeImmutable $day): array
                     $until = $to;
                 }
                 break;
+            case 'played_between':
+            case 'modes_won_in_period':
+                [$from, $to] = personadle_period_in_year($r['condition_mode'], $year) ?? ['', ''];
+                if ($from !== '' && $ymd >= $from && $ymd <= $to) {
+                    $phase = $from === $to ? 'today' : ($ymd === $from ? 'first_day' : ($ymd === $to ? 'last_day' : 'ongoing'));
+                    $until = $from === $to ? null : substr($to, 5);
+                }
+                break;
         }
         if ($phase === null) continue;
         $out[] = [
             'kind'    => $r['kind'],
             'slug'    => $r['slug'],
             'name_en' => $names[$r['kind']][$r['slug']]['en'] ?? (string) $r['name_en'],
-            'name_fr' => $names[$r['kind']][$r['slug']]['fr'] ?? (string) $r['name_en'],
+            // Les titres n'ont pas de nom dans lang/ : le leur est en base
+            'name_fr' => $names[$r['kind']][$r['slug']]['fr'] ?? (string) ($r['name_fr'] ?: $r['name_en']),
             'how'     => 'play',
+            'wins'    => $r['condition_type'] === 'modes_won_in_period' ? (int) $r['condition_value'] : null,
             'code'    => null,
             'phase'   => $phase,
             'until'   => $until,
@@ -92,6 +104,7 @@ function personadle_rewards_for_date(PDO $pdo, DateTimeImmutable $day): array
             'name_en' => $names['badge'][$c['badge_id']]['en'] ?? (string) $c['name_en'],
             'name_fr' => $names['badge'][$c['badge_id']]['fr'] ?? (string) $c['name_en'],
             'how'     => 'code',
+            'wins'    => null,
             'code'    => (string) $c['code'],
             'phase'   => $c['start_date'] === $ymd ? 'first_day' : 'ends_today',
             'until'   => $c['end_date'] ? (new DateTimeImmutable($c['end_date']))->format('m-d') : null,
@@ -104,13 +117,13 @@ function personadle_rewards_for_date(PDO $pdo, DateTimeImmutable $day): array
  * Noms EN/FR depuis lang/*.json (les badges n'ont que name_en en base ; les titres ont
  * leurs colonnes mais lang/ reste la référence côté joueur).
  *
- * @return array{badge: array<string, array{en:string, fr:string}>, title: array<string, array{en:string, fr:string}>}
+ * @return array{badge: array<string, array{en:string, fr:string}>, title: array<string, array{en:string, fr:string}>, frame: array<string, array{en:string, fr:string}>}
  */
 function personadle_reward_names(): array
 {
     static $cache = null;
     if ($cache !== null) return $cache;
-    $cache = ['badge' => [], 'title' => []];
+    $cache = ['badge' => [], 'title' => [], 'frame' => []];
     foreach (['en', 'fr'] as $lang) {
         $file = __DIR__ . "/../../lang/{$lang}.json";
         if (!is_file($file)) continue;
@@ -118,6 +131,7 @@ function personadle_reward_names(): array
         foreach (($json['badges'] ?? []) as $slug => $b) {
             if (isset($b['name'])) $cache['badge'][$slug][$lang] = (string) $b['name'];
         }
+        foreach (($json['frames'] ?? []) as $id => $name) $cache['frame'][$id][$lang] = (string) $name;
         foreach (($json['titles'] ?? []) as $slug => $t) {
             if (isset($t['name'])) $cache['title'][$slug][$lang] = (string) $t['name'];
         }
@@ -138,6 +152,13 @@ function personadle_rewards_announcement(array $rewards): string
         $what = $r['kind'] === 'title' ? 'le titre' : 'le badge';
         $whatEn = $r['kind'] === 'title' ? 'the title' : 'the badge';
         $nf = '**' . $r['name_fr'] . '**'; $ne = '**' . $r['name_en'] . '**';
+        // Le contour d'avatar offert avec le badge s'annonce sur la même ligne
+        $frame = $r['kind'] === 'badge' ? array_search($r['slug'], PERSONADLE_AVATAR_FRAMES, true) : false;
+        if ($frame !== false) {
+            $names = personadle_reward_names()['frame'][$frame] ?? [];
+            $ne   .= ' (+ avatar frame **' . ($names['en'] ?? $frame) . '**)';
+            $nf   .= " (+ contour d'avatar **" . ($names['fr'] ?? $names['en'] ?? $frame) . '**)';
+        }
         if ($r['how'] === 'code') {
             $code = '`' . $r['code'] . '`';
             if ($r['phase'] === 'first_day') {
@@ -149,6 +170,16 @@ function personadle_rewards_announcement(array $rewards): string
                 $fr[] = "⏳ Dernier jour pour $what $nf — code $code.";
                 $en[] = "⏳ Last day for $whatEn $ne — code $code.";
             }
+            continue;
+        }
+        // Un titre de fête demande des victoires dans plusieurs modes, pas seulement de jouer
+        if (($r['wins'] ?? null) !== null) {
+            $n  = $r['wins'];
+            $by = $r['until'] ? "d'ici le " . personadle_fr_date($r['until']) : "aujourd'hui";
+            $byEn = $r['until'] ? 'by ' . personadle_en_date($r['until']) : 'today';
+            if ($r['phase'] === 'last_day') { $by = "avant ce soir"; $byEn = 'before tonight'; }
+            $fr[] = "🎖️ $what $nf — gagne dans $n modes $by.";
+            $en[] = "🎖️ $whatEn $ne — win in $n modes $byEn.";
             continue;
         }
         switch ($r['phase']) {
@@ -170,6 +201,26 @@ function personadle_rewards_announcement(array $rewards): string
         }
     }
     return "🇫🇷 " . implode("\n", $fr) . "\n🇬🇧 " . implode("\n", $en);
+}
+
+/**
+ * Les champs d'embed Discord de l'annonce. Un champ plafonne à 1024 caractères : le 1er janvier
+ * et ses quatre récompenses en deux langues s'en approchent. Au-delà, une langue par champ.
+ *
+ * @param list<array<string,mixed>> $rewards
+ * @return list<array{name:string, value:string, inline:bool}>
+ */
+function personadle_rewards_fields(array $rewards): array
+{
+    $text = personadle_rewards_announcement($rewards);
+    if ($text === '') return [];
+    $name  = "🎁 Récompense du jour / Today's reward";
+    $parts = mb_strlen($text) <= 1024 ? [$text] : explode("\n🇬🇧 ", $text, 2);
+    $out   = [];
+    foreach ($parts as $i => $part) {
+        $out[] = ['name' => $i === 0 ? $name : "🎁 Today's reward", 'value' => mb_substr(($i === 0 ? '' : '🇬🇧 ') . $part, 0, 1024), 'inline' => false];
+    }
+    return $out;
 }
 
 /** '05-05' → '5 mai' */

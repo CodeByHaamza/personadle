@@ -17,6 +17,11 @@
  * Déploiement Hostinger à venir — les appels vers personadle.net échoueront jusqu'à la mise en prod.
  */
 
+// Remontée des erreurs JS non rattrapées (js/error_reporter.js) : api.js est
+// chargé par toutes les pages, c'est le point d'installation unique.
+import { installErrorReporter } from "./error_reporter.js";
+installErrorReporter();
+
 // ─────────────────────────────────────────────────────────
 // CONFIGURATION
 // ─────────────────────────────────────────────────────────
@@ -216,6 +221,16 @@ export const api = {
       const qs = q.toString();
       return get(`/user/compendium${qs ? `?${qs}` : ""}`);
     },
+
+    /**
+     * « Ton année » : le bilan annuel du joueur connecté (api/lib/year_recap.php).
+     * @param {number} year
+     * @returns {Promise<{user: object, recap: object}>}
+     */
+    yearRecap: (year) => get(`/user/year_recap?year=${encodeURIComponent(year)}`),
+
+    /** Fêtes en cours et à venir, avec l'avancement du joueur (api/lib/holidays.php). */
+    holidays: () => get("/user/holidays"),
   },
 
   // ── Statistiques & sessions de jeu ───────────────────
@@ -569,6 +584,9 @@ export const api = {
      */
     interactByFriend: (friendId, actionType) =>
       post(`/social-links/by-friend/${friendId}/interact`, { action_type: actionType }),
+
+    /** Cadeau de fête du jour : { action, sent: ids, received: ids } (api/lib/friend_gifts.php). */
+    gifts: () => get("/social-links/gifts"),
 
     /** Récupère les rank-up notifs en attente pour l'utilisateur connecté. */
     getRankUpNotifs: (lang = "en") => get(`/social-links/rankup-notifs?lang=${lang}`),

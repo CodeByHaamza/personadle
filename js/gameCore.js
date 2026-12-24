@@ -317,6 +317,13 @@ export function isGameLogged(scope) {
 export function markGameLogged(scope) {
   const id = currentGameId(scope);
   localStorage.setItem(_gameLoggedKey(scope), id);
+  // Trace « mode joué aujourd'hui », lue par js/daily_status.js (pastilles ✓ de
+  // l'accueil et de la feuille « Jouer »). Elle survit au Replay, contrairement
+  // à gameLogged_* que startGame() efface. Datée du jour de JEU de la partie.
+  localStorage.setItem(`dailyDone_${scope}`, currentGameDay(scope));
+  // « storage » ne se déclenche que dans les AUTRES onglets : la pastille Jouer de cette
+  // page a besoin de son propre signal (js/bottomNav.js).
+  window.dispatchEvent(new Event("personadle:game-logged"));
   return id;
 }
 
@@ -890,6 +897,9 @@ export function showConfettiExplosion({
   // Play victory sound (path resolved relative to the HTML page)
   new Audio("../assets/sound_effect/Victory_sound.mp3").play().catch(() => {});
 
+  // Pendant une fête, les confettis sont les siens (js/season.js)
+  emojiList = document.body.dataset.confetti?.split(" ") ?? emojiList;
+
   for (let i = 0; i < count; i++) {
     const emoji = document.createElement("span");
     emoji.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
@@ -953,6 +963,9 @@ export function revealNextLink({ nextHref = "", prevHref = null } = {}) {
 
   if (nav) {
     nav.style.display = "flex";
+    // Bouton « Partager mon résultat » : la fin de partie des six modes passe ici,
+    // rechargement compris. Import dynamique (cycle évité, voir buildGameSession).
+    import("./share_result.js").then((m) => m.mountShareButton()).catch(() => {});
     // Delay the scroll so the layout has time to update
     setTimeout(() => {
       nav.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1175,6 +1188,28 @@ export function buildGameSession({
   isExpert = false,
   clientSessionId = "",
 }) {
+  const id = clientSessionId || newId();
+  // « Partager mon résultat » (js/share_result.js, clé LAST_RESULT_KEY) : le
+  // résultat de la partie qui se termine, rattaché à son identifiant. Écrit ici,
+  // en synchrone, pour être là avant que revealNextLink() monte le bouton.
+  if (_currentScope && clientSessionId) {
+    try {
+      localStorage.setItem(
+        "lastGameResult",
+        JSON.stringify({
+          scope: _currentScope,
+          id,
+          mode,
+          result,
+          attempts,
+          isExpert,
+          day: currentGameDay(),
+        })
+      );
+    } catch {
+      /* stockage plein ou bloqué : pas de bouton de partage, rien de cassé */
+    }
+  }
   return {
     // Clé backend canonique, quelle que soit la graphie passée par le mode
     // ("AllOutAttack", "All Out Attack", "Classic"…). Voir normalizeModeKey().
@@ -1197,7 +1232,7 @@ export function buildGameSession({
     // Passer markGameLogged() ici plutôt que de laisser le défaut : l'identifiant
     // est alors stable pour toute la partie, donc un ré-enregistrement après perte
     // du flag local (autre onglet, nettoyage navigateur) est refusé côté base.
-    client_session_id: clientSessionId || newId(),
+    client_session_id: id,
     // Suite ordonnée des essais, le bon en dernier si gagné (migration 041) —
     // c'est ce que « comparer nos parties » montre aux amis.
     guesses: _guessesForSession(result, targetName),

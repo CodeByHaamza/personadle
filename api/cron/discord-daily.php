@@ -24,6 +24,8 @@
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../lib/event_calendar.php';
 require_once __DIR__ . '/../lib/discord_webhook.php';
+require_once __DIR__ . '/../lib/holiday_voices.php';
+require_once __DIR__ . '/../lib/holidays.php';
 
 requireCronSecret();
 
@@ -936,13 +938,26 @@ $v       = $voix[$iVoix];
 $iPhrase = intdiv($z, count($voix)) % count($v['phrases']);
 $ph      = $v['phrases'][$iPhrase];
 
+// Les fêtes ont leur réplique à elles (api/lib/holiday_voices.php). La rotation, elle,
+// ne se décale pas : c'est toujours le jour de l'année qui la commande.
+$fete = personadle_holiday_line($now);
+if ($fete !== null) {
+    $trouvee = array_search($fete['nom'], array_column($voix, 'nom'), true);
+    if ($trouvee !== false) {
+        $iVoix = $trouvee;
+        $v     = $voix[$iVoix];
+        $ph    = $fete;
+    }
+}
+
 $avatar = SITE . $v['image'];
 
 $corps = sprintf(
-    "🇫🇷 %s\n🇬🇧 *%s*\n\n**[Jouer / Play →](%s)**\n\n-# %s",
+    "🇫🇷 %s\n🇬🇧 *%s*\n\n**[Jouer / Play →](%s)**%s\n\n-# %s",
     $ph['fr'],
     $ph['en'],
     JEU_URL,
+    isset($ph['recap']) ? "\n**[📖 Mon année / My year →](" . personadle_recap_url(SITE, $ph['recap']) . ')**' : '',
     $ph['relance']
 );
 
@@ -958,13 +973,12 @@ $mention = defined('DISCORD_DAILY_MENTION_ROLE')
 // finissent aujourd'hui, lus dans le catalogue (api/lib/event_calendar.php). Plus rien
 // à écrire à la main : créer le code dans l'admin suffit (demande Hamza, 2026-09-20).
 $rewards = personadle_rewards_for_date(pdo(), DateTimeImmutable::createFromMutable($now));
-$fields  = [];
-if ($rewards !== []) {
-    $fields[] = [
-        'name'   => "🎁 Récompense du jour / Today's reward",
-        'value'  => mb_substr(personadle_rewards_announcement($rewards), 0, 1024),
-        'inline' => false,
-    ];
+$fields  = personadle_rewards_fields($rewards);
+
+// 🤝 Avancement de l'objectif commun, quand il y en a un (api/lib/holidays.php).
+$objectif = personadle_goal_announcement(pdo(), DateTimeImmutable::createFromMutable($now));
+if ($objectif !== null) {
+    $fields[] = ['name' => '🤝 Objectif commun / Community goal', 'value' => $objectif, 'inline' => false];
 }
 
 $payload = [

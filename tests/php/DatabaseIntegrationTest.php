@@ -8,6 +8,7 @@ require_once __DIR__ . '/../../api/lib/game_session.php';
 require_once __DIR__ . '/../../api/lib/streak_recovery.php';
 require_once __DIR__ . '/../../api/lib/social_link_interaction.php';
 require_once __DIR__ . '/../../api/lib/error_log.php';
+require_once __DIR__ . '/../../api/lib/client_errors.php';
 require_once __DIR__ . '/../../api/lib/admin_audit.php';
 require_once __DIR__ . '/../../api/lib/deletion_requests.php';
 require_once __DIR__ . '/../../api/lib/moderation.php';
@@ -622,7 +623,24 @@ final class DatabaseIntegrationTest extends TestCase
         $this->insertSession($uid, 'emoji', '2022-12-31', 'X', 'win', 2, 500, false);
         $this->assertTrue(personadle_verify_condition(self::$pdo, $uid, 'played_on_all_dates', '12-31,01-01', null));
 
+        // Titres de fêtes : trois modes pendant la MÊME fête, pas un par an
+        $v = $this->makeUser('ti');
+        $title = fn(string $mode, int $n) => personadle_verify_condition(self::$pdo, $v, 'modes_won_in_period', $mode, $n);
+        $this->insertSession($v, 'classic', '2025-02-14', 'X', 'win', 1, 500, false);
+        $this->insertSession($v, 'emoji', '2026-02-14', 'X', 'win', 1, 500, false);
+        $this->insertSession($v, 'music', '2026-02-14', 'X', 'win', 1, 500, true); // l'Expert compte
+        $this->insertSession($v, 'personae', '2026-02-14', 'X', 'giveup', 8, 500, false);
+        $this->assertTrue($title('02-14:02-14', 2));
+        $this->assertFalse($title('02-14:02-14', 3), 'ni les autres années, ni les abandons');
+        $this->assertFalse($title('easter', 1));
+        $this->insertSession($v, 'music', '2026-04-06', 'X', 'win', 1, 500, false);
+        $this->assertTrue($title('easter', 1));
+        $this->assertTrue($title('2026-02-10:2026-02-14', 2));
+        $this->assertFalse($title('2027-02-10:2027-02-14', 1));
+        foreach (['', '12-24:01-02', 'noel', '2026-12-31:2026-12-20'] as $bad) $this->assertFalse($title($bad, 1), $bad);
+
         // Formats refusés (jamais true par accident)
+        $this->assertFalse(personadle_verify_condition(self::$pdo, $uid, 'played_between', '12-20:12-31', null));
         $this->assertFalse(personadle_verify_condition(self::$pdo, $uid, 'played_in_period', 'avril', null));
         $this->assertFalse(personadle_verify_condition(self::$pdo, $uid, 'played_on_all_dates', '', null));
     }
@@ -669,6 +687,28 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertContains('easter_2026:first_day:play', $slugs(personadle_rewards_for_date(self::$pdo, $day('2026-04-05'))), 'dimanche de Pâques 2026');
         $this->assertContains('easter_2026:last_day:play', $slugs(personadle_rewards_for_date(self::$pdo, $day('2026-04-06'))), 'lundi de Pâques');
         $this->assertSame([], personadle_rewards_for_date(self::$pdo, $day('2026-09-23')), 'un jour ordinaire : rien');
+
+        // Fêtes 2026-2027 (059) : badge et titre annoncés, et seulement leur année
+        $this->assertContains('christmas_2026:first_day:play', $slugs(personadle_rewards_for_date(self::$pdo, $day('2026-12-20'))));
+        $this->assertContains('jack_ho_ho_hee_ho:last_day:play', $slugs(personadle_rewards_for_date(self::$pdo, $day('2026-12-31'))));
+        $this->assertNotContains('christmas_2026:first_day:play', $slugs(personadle_rewards_for_date(self::$pdo, $day('2027-12-20'))));
+        $this->assertContains('teddie_egg_hunter:first_day:play', $slugs(personadle_rewards_for_date(self::$pdo, $day('2027-03-28'))));
+        $this->assertContains('panther_heartbreaker:today:play', $slugs(personadle_rewards_for_date(self::$pdo, $day('2028-02-14'))));
+        $love = personadle_rewards_announcement(personadle_rewards_for_date(self::$pdo, $day('2027-02-14')));
+        $this->assertStringContainsString("**Bourreau des cœurs** — gagne dans 3 modes aujourd'hui.", $love);
+        $this->assertStringContainsString('**Heartbreaker** — win in 3 modes today.', $love);
+        // Aucun jour de l'année ne dépasse la limite de Discord, et aucun texte n'est coupé
+        for ($d = $day('2026-12-01'); $d < $day('2028-01-10'); $d = $d->modify('+1 day')) {
+            foreach (personadle_rewards_fields(personadle_rewards_for_date(self::$pdo, $d)) as $field) {
+                $this->assertLessThan(1024, mb_strlen($field['value']), $d->format('Y-m-d'));
+            }
+        }
+        // Au-delà : une langue par champ
+        $newYear = personadle_rewards_for_date(self::$pdo, $day('2027-01-01'));
+        $fields  = personadle_rewards_fields([...$newYear, ...$newYear]);
+        $this->assertCount(2, $fields);
+        $this->assertStringStartsWith('🇫🇷', $fields[0]['value']);
+        $this->assertStringStartsWith('🇬🇧', $fields[1]['value']);
 
         // Un code événement créé dans l'admin avec une date de début : annoncé ce jour-là avec
         // le code, rappelé le dernier jour, ignoré s'il est inactif ou permanent.
@@ -1458,6 +1498,172 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertSame([[$pseudo($e), 2, 2]], array_map(fn($p) => [$p['pseudo'], $p['wins'], $p['games']], $expert));
 
         $this->assertSame([], personadle_weekly_podium(self::$pdo, '2100-02-01', false), 'semaine vide → rien à poster');
+
+        // Le badge du podium : aux trois de chaque tableau, à personne d'autre, rejouable
+        $holders = fn(): array => array_map('intval', self::$pdo->query(
+            "SELECT user_id FROM badges_unlocked WHERE badge_id = 'top_of_the_ranks' AND user_id >= {$a} ORDER BY user_id"
+        )->fetchAll(PDO::FETCH_COLUMN));
+        personadle_grant_podium_badge(self::$pdo, [...$normal, ...$expert]);
+        $this->assertSame([$a, $b, $e, $h], $holders());
+        personadle_grant_podium_badge(self::$pdo, [...$normal, ...$expert]);
+        $this->assertSame([$a, $b, $e, $h], $holders());
+        personadle_grant_podium_badge(self::$pdo, []);
+    }
+
+    public function testYearRecapSocialAndRankingPages(): void
+    {
+        require_once __DIR__ . '/../../api/lib/year_recap.php';
+        [$me, $close, $far, $gone] = array_map(fn($s) => $this->makeUser('rc' . $s), ['a', 'b', 'c', 'd']);
+        $link = self::$pdo->prepare("INSERT INTO friendships (requester_id, addressee_id, status, accepted_at) VALUES (?, ?, 'accepted', ?)");
+        $link->execute([$me, $close, '2037-03-01 10:00:00']);
+        $link->execute([$far, $me, '2036-03-01 10:00:00']);
+        $link->execute([$me, $gone, '2037-04-01 10:00:00']);
+        $bond = self::$pdo->prepare('INSERT INTO social_links (user_a_id, user_b_id, `rank`, xp) VALUES (?, ?, ?, ?)');
+        $bond->execute([$me, $close, 7, 900]);
+        $bond->execute([$me, $far, 3, 200]);
+        $bond->execute([$me, $gone, 10, 5000]); // le plus fort, mais le compte est supprimé
+        self::$pdo->exec("UPDATE users SET is_deleted = 1 WHERE id = {$gone}");
+        $win = self::$pdo->prepare('INSERT INTO challenge_wins (user_id, mode, message_id, won_at) VALUES (?, ?, ?, ?)');
+        foreach (['music', 'music', 'emoji'] as $i => $mode) $win->execute([$me, $mode, 900000 + $i, '2037-05-01 10:00:00']);
+        $win->execute([$me, 'classic', 900009, '2036-12-31 10:00:00']);
+
+        $pseudo = (string) self::$pdo->query("SELECT pseudo FROM users WHERE id = {$close}")->fetchColumn();
+        $social = personadle_recap_social(self::$pdo, $me, '2037-01-01', '2037-12-31');
+        $this->assertSame(2, $social['friends']);
+        $this->assertSame(1, $social['friends_made']);
+        $this->assertSame($pseudo, $social['best_friend']['pseudo']);
+        $this->assertSame(7, $social['best_friend']['rank']);
+        $this->assertSame([3, 'music', 0], [$social['challenges_won'], $social['challenge_mode'], $social['challenges_sent']]);
+        // Lien toujours là, amitié rompue : on ne le montre plus
+        self::$pdo->exec("DELETE FROM friendships WHERE requester_id = {$me} AND addressee_id = {$close}");
+        $this->assertSame(3, personadle_recap_social(self::$pdo, $me, '2037-01-01', '2037-12-31')['best_friend']['rank']);
+
+        // Classement : 2020 est passée, ses semaines comptent. $me 1er une semaine, 2e l'autre.
+        foreach (['2020-03-02', '2020-03-03'] as $i => $day) $this->insertSession($me, 'classic', $day, "M{$i}", 'win', 1, 1000, false);
+        foreach (['2020-03-02', '2020-03-09', '2020-03-10'] as $i => $day) $this->insertSession($close, 'classic', $day, "C{$i}", 'win', 1, 1000, false);
+        $this->insertSession($me, 'classic', '2020-03-09', 'M9', 'win', 1, 1000, true); // Expert : à part
+        $this->insertSession($gone, 'classic', '2020-03-02', 'G1', 'win', 1, 1000, false);
+        $rank = fn(int $id) => personadle_recap_ranking(self::$pdo, $id, '2020-01-01', '2020-12-31');
+        $this->assertSame(['position' => 2, 'total' => 2, 'best_week' => 1, 'podiums' => 1], $rank($me));
+        $this->assertSame(['position' => 1, 'total' => 2, 'best_week' => 1, 'podiums' => 2], $rank($close));
+        $this->assertNull($rank($far));
+    }
+
+    public function testYearRecapUsesParisYearsAndPortugueseTitles(): void
+    {
+        require_once __DIR__ . '/../../api/lib/year_recap.php';
+        $this->assertSame(['2037-12-31 23:00:00', '2038-12-31 22:59:59'], personadle_recap_bounds_utc('2038-01-01', '2038-12-31'));
+
+        $me    = $this->makeUser('rcy');
+        $title = self::$pdo->query("SELECT id, name_en, name_pt FROM titles WHERE slug = 'yukari_make_a_wish'")->fetch(PDO::FETCH_ASSOC);
+        // 0 h 20 à Paris le 1er janvier 2038 : encore le 31 décembre en UTC
+        self::$pdo->exec("INSERT INTO badges_unlocked (user_id, badge_id, unlocked_at) VALUES ({$me}, 'new_year_2027', '2037-12-31 23:20:00')");
+        self::$pdo->exec("INSERT INTO user_titles (user_id, title_id, unlocked_at) VALUES ({$me}, {$title['id']}, '2037-12-31 23:20:00')");
+
+        $old = personadle_year_recap(self::$pdo, $me, 2037, 'pt');
+        $new = personadle_year_recap(self::$pdo, $me, 2038, 'pt');
+        $this->assertSame([0, 0, null], [$old['badges'], $old['titles'], $old['style']['rare_badge']]);
+        $this->assertSame([1, 1, 'new_year_2027'], [$new['badges'], $new['titles'], $new['style']['rare_badge']['id']]);
+        $this->assertNotSame($title['name_en'], $title['name_pt']);
+        $this->assertSame($title['name_pt'], $new['style']['rare_title']['name']);
+    }
+
+    // ── Fêtes : calendrier, objectif commun, cadeaux, tenue portée (2.3.5) ───
+
+    public function testHolidayCalendarFollowsThePlayer(): void
+    {
+        require_once __DIR__ . '/../../api/lib/holidays.php';
+        $me  = $this->makeUser('hol');
+        $at  = fn(string $d) => personadle_holidays(self::$pdo, $me, new DateTimeImmutable("$d 15:00:00", new DateTimeZone('Europe/Paris')));
+        $get = fn(array $list, string $id) => array_column($list, null, 'id')[$id] ?? null;
+
+        foreach (['classic', 'emoji', 'music'] as $i => $mode) $this->insertSession($me, $mode, '2026-12-22', "T{$i}", 'win', 1, 1000, false);
+        $this->insertSession($me, 'personae', '2026-12-22', 'T9', 'giveup', 3, 1000, false);
+        $this->insertSession($me, 'silhouette', '2026-12-19', 'T8', 'win', 1, 1000, false); // la veille
+
+        $list = $at('2026-12-24');
+        $this->assertSame(['christmas', 'silent_night'], array_values(array_intersect(array_column($list, 'id'), ['silent_night', 'christmas'])));
+        $xmas = $get($list, 'christmas');
+        $this->assertSame(['active', 8, 'jack_frost'], [$xmas['status'], $xmas['days_left'], $xmas['frame']]);
+        $this->assertSame([3, 6, false], [$xmas['title']['modes_won'], $xmas['title']['modes_needed'], $xmas['title']['owned']]);
+        $this->assertSame(1, $get($at('2026-12-31'), 'christmas')['days_left']);
+
+        // Les fêtes annuelles passent à l'année suivante, Pâques comprise
+        $this->assertSame(['2027-10-25', '2027-10-31', 'upcoming'], array_slice(array_values($get($list, 'halloween')), 1, 3));
+        $this->assertSame('2027-03-28', $get($list, 'easter')['from']);
+        // Une fête datée finie : visible seulement si on en a gardé quelque chose
+        $this->assertNull($get($at('2027-01-20'), 'christmas'));
+        self::$pdo->exec("INSERT INTO badges_unlocked (user_id, badge_id) VALUES ({$me}, 'christmas_2026')");
+        $late = $at('2027-01-20');
+        $this->assertSame('past', end($late)['status']);
+    }
+
+    public function testCommunityGoalCountsOneGamePerModeAndDayAndRewardsPlayers(): void
+    {
+        require_once __DIR__ . '/../../api/lib/holidays.php';
+        [$a, $b, $idle] = array_map(fn($s) => $this->makeUser('goal' . $s), ['a', 'b', 'c']);
+        $mode = '2091-01-01:2091-01-31';
+        $met  = fn(int $id, int $target) => personadle_condition_allows_unlock(self::$pdo, $id, 'community_goal', $mode, $target);
+
+        for ($i = 0; $i < 5; $i++) $this->insertSession($a, 'classic', '2091-01-10', "R{$i}", 'win', 1, 1000, false); // 5 replays = 1
+        $this->insertSession($a, 'classic', '2091-01-10', 'X', 'win', 1, 1000, true); // Expert : à part
+        $this->insertSession($b, 'emoji', '2091-01-31', 'Y', 'giveup', 4, 1000, false);
+        $this->insertSession($b, 'emoji', '2091-02-01', 'Z', 'win', 1, 1000, false); // trop tard
+
+        $this->assertSame(3, personadle_community_games(self::$pdo, ['2091-01-01', '2091-01-31']));
+        $this->assertSame([true, true, false], [$met($a, 3), $met($b, 3), $met($idle, 3)]);
+        $this->assertFalse($met($a, 4));
+    }
+
+    public function testCommunityGoalIsAnnouncedOnItsDays(): void
+    {
+        require_once __DIR__ . '/../../api/lib/holidays.php';
+        $say = fn(string $d) => personadle_goal_announcement(self::$pdo, new DateTimeImmutable($d));
+        foreach (['2027-01-14', '2027-01-16', '2027-02-16'] as $quiet) $this->assertNull($say($quiet), $quiet);
+        foreach (['2027-01-15', '2027-01-18', '2027-02-12', '2027-02-14'] as $day) $this->assertStringContainsString('/ 9 000', (string) $say($day), $day);
+        $this->assertStringContainsString("s'arrête là", (string) $say('2027-02-15'));
+    }
+
+    public function testFriendGiftsOpenOncePerYearAndWhiteDayOnlyAnswers(): void
+    {
+        require_once __DIR__ . '/../../api/lib/friend_gifts.php';
+        require_once __DIR__ . '/../../api/lib/social_link_interaction.php';
+        [$a, $b] = [$this->makeUser('gfa'), $this->makeUser('gfb')];
+        $on   = fn(string $d) => new DateTimeImmutable("$d 12:00:00", new DateTimeZone('Europe/Paris'));
+        $code = fn(int $from, int $to, string $action, string $d) => personadle_gift_refusal(self::$pdo, $from, $to, $action, $on($d))[0] ?? null;
+
+        $this->assertSame(403, $code($a, $b, 'gift_chocolate', '2030-02-12'));
+        $this->assertNull($code($a, $b, 'gift_chocolate', '2030-02-13'));
+        $sent = personadle_perform_social_link_interaction(self::$pdo, $a, $b, 'gift_chocolate');
+        $this->assertSame(25, $sent['xp_gained']);
+        self::$pdo->exec("UPDATE social_link_interactions SET created_at = '2030-02-13 11:00:00' WHERE social_link_id = {$sent['link_id']}");
+
+        $this->assertSame(409, $code($a, $b, 'gift_chocolate', '2030-02-14'), 'une fois par an, pas une fois par jour');
+        $this->assertNull($code($b, $a, 'gift_chocolate', '2030-02-14'), 'l’autre peut offrir aussi');
+        $this->assertNull($code($a, $b, 'gift_chocolate', '2031-02-14'));
+        $this->assertNull($code($b, $a, 'gift_white_day', '2030-03-14'));
+        $this->assertSame(403, $code($a, $b, 'gift_white_day', '2030-03-14'), 'rien reçu, rien à rendre');
+        $this->assertSame(403, $code($b, $a, 'gift_white_day', '2030-02-14'));
+    }
+
+    public function testWornItemsCountDaysNotGames(): void
+    {
+        require_once __DIR__ . '/../../api/lib/worn_items.php';
+        $me = $this->makeUser('worn');
+        $title = (int) self::$pdo->query('SELECT id FROM titles ORDER BY id LIMIT 1')->fetchColumn();
+        self::$pdo->prepare('INSERT INTO profiles (user_id, equipped_title_id, selected_badges, settings) VALUES (?, ?, ?, ?)
+                             ON DUPLICATE KEY UPDATE equipped_title_id = VALUES(equipped_title_id), selected_badges = VALUES(selected_badges), settings = VALUES(settings)')
+            ->execute([$me, $title, '["halloween","night_owl"]', '{"avatar_frame":"fireworks"}']);
+        foreach (['2090-05-01', '2090-05-01', '2090-05-02', '2090-05-01'] as $day) personadle_log_worn_items(self::$pdo, $me, $day);
+        self::$pdo->exec("UPDATE profiles SET settings = '{\"avatar_frame\":\"<script>\"}', equipped_title_id = NULL WHERE user_id = {$me}");
+        personadle_log_worn_items(self::$pdo, $me, '2091-01-01');
+
+        $rows = self::$pdo->query("SELECT year, kind, item, days FROM worn_items WHERE user_id = {$me} ORDER BY year, kind, item")->fetchAll(PDO::FETCH_NUM);
+        $slug = (string) self::$pdo->query("SELECT slug FROM titles WHERE id = {$title}")->fetchColumn();
+        $this->assertEquals([
+            [2090, 'badge', 'halloween', 2], [2090, 'badge', 'night_owl', 2], [2090, 'frame', 'fireworks', 2], [2090, 'title', $slug, 2],
+            [2091, 'badge', 'halloween', 1], [2091, 'badge', 'night_owl', 1],
+        ], $rows);
     }
 
     // ── Migration 032 : toutes les parties comptent ─────────────────────────
@@ -1660,5 +1866,27 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertNotContains('Passée', $msgs);
         $this->assertSame('maintenance', $list[0]['level'], 'la maintenance passe devant');
         self::$pdo->exec("DELETE FROM announcements");
+    }
+
+    /**
+     * Erreurs JS des joueurs (api/client_errors.php) : une même empreinte n'est
+     * « nouvelle » qu'une fois par fenêtre — c'est ce qui borne les écritures en
+     * base et les alertes Discord quand 200 joueurs tombent sur le même bug.
+     */
+    public function testClientErrorFingerprintIsNewOncePerWindow(): void
+    {
+        $fp = 'test' . bin2hex(random_bytes(6));
+        self::$pdo->prepare('DELETE FROM rate_limits WHERE rl_key = ?')->execute(['client-error-fp:' . $fp]);
+
+        $this->assertTrue(personadle_client_error_is_new(self::$pdo, $fp, 3600));
+        $this->assertFalse(personadle_client_error_is_new(self::$pdo, $fp, 3600), 'second joueur, même bug : pas nouveau');
+        $this->assertFalse(personadle_client_error_is_new(self::$pdo, $fp, 3600));
+
+        // Fenêtre écoulée : on la recule d'une heure, l'erreur redevient signalable.
+        self::$pdo->prepare('UPDATE rate_limits SET window_start = window_start - 7200 WHERE rl_key = ?')
+            ->execute(['client-error-fp:' . $fp]);
+        $this->assertTrue(personadle_client_error_is_new(self::$pdo, $fp, 3600));
+
+        self::$pdo->prepare('DELETE FROM rate_limits WHERE rl_key = ?')->execute(['client-error-fp:' . $fp]);
     }
 }
