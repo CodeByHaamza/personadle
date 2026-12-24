@@ -123,6 +123,7 @@ the Persona's real myth with its name masked. Expert keeps its own targets, stat
 - 2.3.2: on phones, Hint and Give Up sit side by side again in Classic — the answer field moved 170 px up — the duplicate "Delete my account" button left the profile page, and the empty notification dot left the Friends icon. On Discord, the daily is announced by 39 voices instead of 8 and the Sunday recap shows the podium's portraits.
 - 2.3.3: the Replay button is back at the end of a Classic round — it had vanished in 2.3.2, in both normal and Expert, leaving no way to start over without reloading the page.
 - 2.3.4: the Expert quest tooltip shows your current streak and your record (it looked stuck), a game restarted by a filter change in All-Out Attack is recorded again, each device keeps its own login instead of logging the others out, and the profile shows "First played" again with a statistics grid free of half-empty slots.
+- 2.3.5: _Your year_, an animated recap to share as an image or a video; 15 badges, 9 titles and 25 animated avatar frames for the holidays, with seasonal decorations, a community goal and gifts between friends. Also: share your result as emojis, install the site as an app, and play on a phone without scrolling.
 
 <details>
 <summary>2.2 — Profile showcase &amp; Compendium</summary>

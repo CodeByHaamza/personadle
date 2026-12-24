@@ -995,7 +995,7 @@ export const badgesList = [
     img: BADGE_IMG_BASE + "Badge_Power_Of_Bonds.webp",
     condition: "Play between January 15 and February 14, 2027, and reach the community goal together",
     description:
-      "Alone, a thread snaps. Three thousand of them hold up the sky. Yours is in there somewhere.",
+      "Alone, a thread snaps. Nine thousand of them hold up the sky. Yours is in there somewhere.",
     secret: false,
     check: () => false, // vérifié et accordé côté serveur
   },

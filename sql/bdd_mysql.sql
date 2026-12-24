@@ -1499,7 +1499,7 @@ INSERT IGNORE INTO badges (slug, name_en, category, rarity, image_path, conditio
 ('lunar_new_year_2027', 'Year of the Goat', 'event', 'rare', 'profile/badges/images/Badge_Lunar_New_Year_2027.webp', 'Play between February 6 and 20, 2027', 'played_between', '2027-02-06:2027-02-20', NULL, 0),
 ('white_day', 'White Day', 'event', 'common', 'profile/badges/images/Badge_White_Day.webp', 'Play on March 14', 'played_on_date', '03-14', NULL, 0),
 ('halloween', 'Halloween', 'event', 'common', 'profile/badges/images/Badge_Halloween.webp', 'Play between October 25 and 31', 'played_in_period', '10-25:10-31', NULL, 0),
-('power_of_bonds', 'Power of Bonds', 'event', 'rare', 'profile/badges/images/Badge_Power_Of_Bonds.webp', 'Play between January 15 and February 14, 2027, and reach the community goal together', 'community_goal', '2027-01-15:2027-02-14', 3000, 0),
+('power_of_bonds', 'Power of Bonds', 'event', 'rare', 'profile/badges/images/Badge_Power_Of_Bonds.webp', 'Play between January 15 and February 14, 2027, and reach the community goal together', 'community_goal', '2027-01-15:2027-02-14', 9000, 0),
 ('hee_ho_friend', 'Hee-Ho, Friend!', 'secret', 'common', 'profile/badges/images/Badge_Hee_Ho_Friend.webp', '???', 'manual', NULL, NULL, 1);
 
 INSERT IGNORE INTO wallpapers (id, game, is_default, unlock_condition, condition_type, condition_mode, condition_value, name, image_path) VALUES

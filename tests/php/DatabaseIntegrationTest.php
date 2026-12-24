@@ -1620,7 +1620,7 @@ final class DatabaseIntegrationTest extends TestCase
         require_once __DIR__ . '/../../api/lib/holidays.php';
         $say = fn(string $d) => personadle_goal_announcement(self::$pdo, new DateTimeImmutable($d));
         foreach (['2027-01-14', '2027-01-16', '2027-02-16'] as $quiet) $this->assertNull($say($quiet), $quiet);
-        foreach (['2027-01-15', '2027-01-18', '2027-02-12', '2027-02-14'] as $day) $this->assertStringContainsString('/ 3 000', (string) $say($day), $day);
+        foreach (['2027-01-15', '2027-01-18', '2027-02-12', '2027-02-14'] as $day) $this->assertStringContainsString('/ 9 000', (string) $say($day), $day);
         $this->assertStringContainsString("s'arrête là", (string) $say('2027-02-15'));
     }
 

@@ -189,12 +189,13 @@ l'accueil. Neuf saisons, aux dates des badges, la veille en plus pour les fêtes
   coûtaient 300 Ko à chaque visite du profil.
 - **Calendrier des fêtes** : septième chapitre du Compendium, avec les mêmes données. Une fête datée
   et finie n'y reste que si le joueur en a gardé quelque chose.
-- **Objectif commun** (`power_of_bonds`, type `community_goal`) : 3 000 parties à tous entre le
+- **Objectif commun** (`power_of_bonds`, type `community_goal`) : 9 000 parties à tous entre le
   15 janvier et le 14 février 2027. Une partie par joueur, par mode et par jour compte (normal et
   Expert à part), sinon un seul joueur le remplirait en rejouant. Badge et contour `bond_threads`
   pour tous ceux qui ont joué. L'annonce Discord du matin donne l'avancement le premier jour, chaque
-  lundi, les trois derniers jours et le lendemain. L'objectif se règle en base :
-  `UPDATE badges SET condition_value = 2000 WHERE slug = 'power_of_bonds';`
+  lundi, les trois derniers jours et le lendemain. La prod fait 277 parties par jour en décembre 2026,
+  soit 8 600 sur la même durée : il faut un petit effort. L'objectif se règle en base :
+  `UPDATE badges SET condition_value = 8000 WHERE slug = 'power_of_bonds';`
 - **Cadeaux entre amis** (`api/lib/friend_gifts.php`, `GET /api/social-links/gifts`) : un chocolat les
   13 et 14 février (25 XP de Social Link, 50 si c'est réciproque), à rendre les 13 et 14 mars (40, puis 60). Une fois
   par ami et par an ; le White Day n'est ouvert qu'à qui a reçu un chocolat. Le serveur refuse hors
