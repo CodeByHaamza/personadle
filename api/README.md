@@ -44,6 +44,7 @@ api/
 ├── sessions.php            ← POST /api/sessions
 ├── sessions_today.php      ← GET /api/sessions_today (première partie du jour de mes amis)
 ├── community-stats.php     ← GET /api/community-stats
+├── metrics.php             ← GET /api/metrics (totaux au format Prometheus, clé X-Metrics-Key)
 ├── .htaccess               ← Routing Apache
 │
 ├── lib/                    ← Logique pure/testable sans BDD, extraite des endpoints
@@ -149,6 +150,7 @@ api/
 | `POST`  | `/api/sessions`        | Enregistrer une partie — calcule streaks, incrémente user_stats ; `guesses[]` optionnel (migration 041) |
 | `GET`   | `/api/sessions_today`  | `?mode=&expert=` — première partie du jour de chaque ami (résultat, essais, suite des essais) ; 403 `play_first` tant que la sienne n'est pas finie |
 | `GET`   | `/api/community-stats` | % joueurs ayant trouvé le personnage du jour                    |
+| `GET`   | `/api/metrics`         | Totaux du site (parties, joueurs, journal, crons) en texte Prometheus — header `X-Metrics-Key` ; 403 tant que `METRICS_KEY` est vide |
 
 ### Utilisateur
 
@@ -265,7 +267,7 @@ Sécurité activée automatiquement :
 
 - **CORS** : whitelist d'origines exactes (pas de wildcard quand `credentials: include`)
 - **Headers** : `Content-Security-Policy`, `Strict-Transport-Security` (prod), `X-Frame-Options`, `X-Content-Type-Options`
-- **Maintenance** : `personadle_maintenance_gate()` (lib/moderation.php, appelé en fin de bootstrap) répond **503 `{"error":"maintenance"}`** à tout endpoint quand `site_settings.maintenance_enabled = 1` — sauf `auth/(me|login|logout)`, `admin/`, `cron/`, CLI, et les admins connectés (flag mis en cache 60 s en session)
+- **Maintenance** : `personadle_maintenance_gate()` (lib/moderation.php, appelé en fin de bootstrap) répond **503 `{"error":"maintenance"}`** à tout endpoint quand `site_settings.maintenance_enabled = 1` — sauf `auth/(me|login|logout)`, `metrics`, `admin/`, `cron/`, CLI, et les admins connectés (flag mis en cache 60 s en session)
 - **Rate limiting** : table SQL `rate_limits` (helper `rateLimit()`, partagé entre instances) — login 5/15 min (50 hors prod), register 5/15 min (50 hors prod), sessions 15/15 min, friends-add 10/15 min, social-link-interact 30/15 min, messages-send 20/15 min
   - La clé par IP vient de `getClientIp()` → `REMOTE_ADDR`. **`X-Forwarded-For` n'est jamais lu** tant que `REMOTE_ADDR` n'est pas listé dans `TRUSTED_PROXIES` (`api/config.php`, vide par défaut) : un header client validé sur sa forme ne prouve rien sur sa provenance, et le faire varier suffisait à repartir d'un compteur neuf (corrigé le 2026-09-09, cf. `api/lib/client_ip.php`)
 - **Erreurs** : `display_errors` coupé en prod (`log_errors` seul) — pas de fuite de stack trace
@@ -282,6 +284,7 @@ define('DB_NAME',  'personadle');
 define('DB_USER',  'personadle_user');
 define('DB_PASS',  'your_password');
 define('CRON_SECRET', 'your_cron_secret'); // vérifié via le header X-Cron-Key
+define('METRICS_KEY', '');                 // vérifié via X-Metrics-Key ; vide = /api/metrics fermé
 ```
 
 > `ALLOWED_ORIGINS` n'est **pas** une constante de config — la liste des origines CORS

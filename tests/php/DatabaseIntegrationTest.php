@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/../../api/lib/metrics.php';
 require_once __DIR__ . '/../../api/lib/game_session.php';
 require_once __DIR__ . '/../../api/lib/streak_recovery.php';
 require_once __DIR__ . '/../../api/lib/social_link_interaction.php';
@@ -1888,5 +1889,62 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertTrue(personadle_client_error_is_new(self::$pdo, $fp, 3600));
 
         self::$pdo->prepare('DELETE FROM rate_limits WHERE rl_key = ?')->execute(['client-error-fp:' . $fp]);
+    }
+
+    /** @return array<string,int|float> « nom{étiquettes} » => valeur */
+    private function metrics(string $day): array
+    {
+        $flat = [];
+        foreach (personadle_metrics_collect(self::$pdo, $day) as $name => $m) {
+            foreach ($m['values'] as [$labels, $value]) {
+                $flat[$name . '{' . implode(',', $labels) . '}'] = $value;
+            }
+        }
+        return $flat;
+    }
+
+    public function testMetricsCountGamesAndPlayersPerParisDay(): void
+    {
+        $day    = '2031-05-10'; // loin de toute donnée réelle : la base de dev n'est pas vide
+        $before = $this->metrics($day);
+        $this->assertSame(0, $before['personadle_games{today,classic,normal}']);
+
+        [$a, $b] = [$this->makeUser('ma'), $this->makeUser('mb')];
+        $add = self::$pdo->prepare(
+            'INSERT INTO game_sessions (user_id, mode, is_expert, played_date, target_name, result, attempts) VALUES (?, ?, ?, ?, ?, ?, 3)'
+        );
+        $add->execute([$a, 'classic', 0, $day, 'X', 'win']);
+        $add->execute([$a, 'classic', 0, $day, 'X', 'giveup']);
+        $add->execute([$a, 'music', 1, $day, 'X', 'win']);
+        $add->execute([$b, 'classic', 0, '2031-05-09', 'X', 'win']);
+        $add->execute([$b, 'classic', 0, '2031-05-04', 'X', 'win']);
+
+        $m = $this->metrics($day);
+        $this->assertSame(2, $m['personadle_games{today,classic,normal}']);
+        $this->assertSame(1, $m['personadle_wins{today,classic,normal}']);
+        $this->assertSame(1, $m['personadle_games{today,music,expert}']);
+        $this->assertSame(0, $m['personadle_games{today,emoji,normal}']);
+        $this->assertSame(1, $m['personadle_games{yesterday,classic,normal}']);
+        $this->assertSame(1, $m['personadle_players{today}']);
+        $this->assertSame(1, $m['personadle_players{yesterday}']);
+        $this->assertSame(2, $m['personadle_players{7d}']);
+        $this->assertSame($before['personadle_accounts{}'] + 2, $m['personadle_accounts{}']);
+    }
+
+    public function testMetricsLeaveOutACronThatNeverRan(): void
+    {
+        self::$pdo->exec('DELETE FROM error_log');
+        $this->assertArrayNotHasKey('personadle_cron_age_seconds{discord_daily}', $this->metrics('2031-05-10'));
+
+        $log = self::$pdo->prepare('INSERT INTO error_log (level, message, context) VALUES (?, ?, ?)');
+        $log->execute(['info', 'Daily posted', '{"source":"cron-discord-daily"}']);
+        $log->execute(['warning', 'Client JS: x is null', '{"source":"client"}']);
+        $log->execute(['warning', 'Autre chose', null]);
+
+        $m = $this->metrics('2031-05-10');
+        $this->assertLessThan(60, $m['personadle_cron_age_seconds{discord_daily}']);
+        $this->assertSame(1, $m['personadle_log_24h{client_js}']);
+        $this->assertSame(1, $m['personadle_log_24h{warning}']);
+        $this->assertSame(0, $m['personadle_log_24h{error}']);
     }
 }
