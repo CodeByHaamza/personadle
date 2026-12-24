@@ -15,6 +15,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/social_link.php'; // personadle_paris_day_bounds_utc()
 
 /** Première année où le jeu a eu des comptes. */
 const PERSONADLE_RECAP_FIRST_YEAR = 2026;
@@ -76,6 +77,19 @@ function personadle_profile_touches(array $p, array $badges): array
 const PERSONADLE_PROFILE_TOUCHES = 7;
 
 /**
+ * Première et dernière seconde de la période, en UTC comme les horodatages de la base. Les
+ * années du bilan sont celles de Paris : un badge gagné le 1er janvier à 0 h 20 est déjà de
+ * la nouvelle année, alors que la base le date du 31 décembre.
+ *
+ * @return array{0:string, 1:string} à comparer avec BETWEEN
+ */
+function personadle_recap_bounds_utc(string $from, string $to): array
+{
+    $after = new DateTimeImmutable(personadle_paris_day_bounds_utc($to)[1]);
+    return [personadle_paris_day_bounds_utc($from)[0], $after->modify('-1 second')->format('Y-m-d H:i:s')];
+}
+
+/**
  * Collection et style : le badge et le titre les plus rares gagnés dans l'année, ce que le
  * joueur porte aujourd'hui, et la part de son profil qu'il a personnalisée.
  *
@@ -91,8 +105,10 @@ function personadle_recap_style(PDO $pdo, int $userId, string $lang, string $fro
         return $s->fetch(PDO::FETCH_ASSOC) ?: null;
     };
     $name    = in_array($lang, ['fr', 'es', 'de', 'it'], true) ? "name_$lang" : 'name_en';
+    // `badges` n'a pas de colonne portugaise, `titles` si
+    $titleName = $lang === 'pt' ? 'name_pt' : $name;
     $players = max(1, (int) ($one('SELECT COUNT(*) AS n FROM users WHERE is_deleted = 0', [])['n'] ?? 1));
-    $bounds  = [$userId, "$from 00:00:00", "$to 23:59:59"];
+    $bounds  = [$userId, ...personadle_recap_bounds_utc($from, $to)];
 
     $badge = $one(
         "SELECT b.slug, COALESCE(NULLIF(b.$name, ''), b.name_en) AS name, COUNT(*) AS holders
@@ -105,7 +121,7 @@ function personadle_recap_style(PDO $pdo, int $userId, string $lang, string $fro
         [...$bounds, PERSONADLE_RECAP_BADGE]
     );
     $title = $one(
-        "SELECT COALESCE(NULLIF(t.$name, ''), t.name_en) AS name, COUNT(*) AS holders
+        "SELECT COALESCE(NULLIF(t.$titleName, ''), t.name_en) AS name, COUNT(*) AS holders
          FROM user_titles mine
          JOIN titles t ON t.id = mine.title_id
          JOIN user_titles ut ON ut.title_id = mine.title_id
@@ -117,7 +133,7 @@ function personadle_recap_style(PDO $pdo, int $userId, string $lang, string $fro
     $profile = $one(
         "SELECT p.avatar_src, p.avatar_data IS NOT NULL AS has_avatar, p.avatar_border_color, p.wallpaper_id,
                 p.profile_music_id, p.selected_badges, p.equipped_title_id, p.settings,
-                COALESCE(NULLIF(t.$name, ''), t.name_en) AS title_name, t.image_path AS title_image
+                COALESCE(NULLIF(t.$titleName, ''), t.name_en) AS title_name, t.image_path AS title_image
          FROM profiles p LEFT JOIN titles t ON t.id = p.equipped_title_id WHERE p.user_id = ?",
         [$userId]
     ) ?? [];
@@ -148,8 +164,7 @@ function personadle_recap_social(PDO $pdo, int $userId, string $from, string $to
         $s->execute($params);
         return $s->fetch(PDO::FETCH_ASSOC) ?: null;
     };
-    $start = "$from 00:00:00";
-    $end   = "$to 23:59:59";
+    [$start, $end] = personadle_recap_bounds_utc($from, $to);
 
     $friends = $one(
         "SELECT COUNT(*) AS total, COALESCE(SUM(f.accepted_at BETWEEN ? AND ?), 0) AS made
@@ -296,7 +311,7 @@ function personadle_year_recap(PDO $pdo, int $userId, int $year, string $lang = 
         $mine
     );
 
-    $bounds = [$userId, "$from 00:00:00", "$to 23:59:59"];
+    $bounds = [$userId, ...personadle_recap_bounds_utc($from, $to)];
     $badges = $rows('SELECT COUNT(*) AS n FROM badges_unlocked WHERE user_id = ? AND unlocked_at BETWEEN ? AND ?', $bounds);
     $titles = $rows('SELECT COUNT(*) AS n FROM user_titles WHERE user_id = ? AND unlocked_at BETWEEN ? AND ?', $bounds);
 
