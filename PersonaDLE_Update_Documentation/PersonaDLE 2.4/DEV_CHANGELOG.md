@@ -11,6 +11,14 @@
 
 ---
 
+## 2026-12-25 — La 2.4 est dans `develop`, pas en prod
+
+#253 (lots 8 à 18) et #255 (défis extraits dans `js/challenge_core.js`, actions CI épinglées) sont
+fusionnées. Rien n'est déployé : la sortie attend les tests de Hamza et les migrations 057 et 058.
+D'ici là, un correctif de prod passe par `hotfix/*`, tiré de `main`.
+
+---
+
 ## 2026-12-25 — Release 2.3.6
 
 Correctifs sortis avant la 2.4 : images en WebP, Personae Expert, Futaba PQ2 et pastille Jazz,
