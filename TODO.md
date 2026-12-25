@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1764 tests Vitest (101 suites), 449 méthodes PHPUnit, 349 tests E2E,
+> Vérifié le 2026-08-26 : 1773 tests Vitest (102 suites), 449 méthodes PHPUnit, 353 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -34,9 +34,12 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       rejouable), avant la PR `develop → main` et **avant le 1er janvier** : `worn_items` ne compte rien
       tant qu'elle n'existe pas. Puis
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('059_badges_festive')`.
-- [ ] **Mesures (`GET /api/metrics`)** : après la mise en ligne, ajouter `define('METRICS_KEY', '…');` au
-      `config.php` de prod, avec la même valeur que `~/.secrets/personadle_metrics` sur le serveur
-      maison. Sans elle l'endpoint répond 403 et le tableau Grafana reste vide. Aucune migration.
+- [x] **Mesures (`GET /api/metrics`)** : `METRICS_KEY` posée en prod le 2026-12-25, tableau Grafana
+      en service.
+- [ ] **Jouer `sql/migrations/060_badges_images_webp.sql`** juste **après** le `git pull` (les PNG de
+      badges sont devenus des `.webp`). Sans elle, seules l'admin et l'écran des cadeaux ont des
+      images de badges manquantes. Rejouable. Puis
+      `INSERT IGNORE INTO schema_migrations (version) VALUES ('060_badges_images_webp')`.
 - [ ] *(optionnel, 2.4)* **Erreurs JS des joueurs** : créer un salon Discord **privé** (staff),
       un webhook dedans, et ajouter `define('DISCORD_ERRORS_WEBHOOK', '…');` au `config.php` de
       prod (cf. `api/config.example.php`). Sans lui, `api/client_errors.php` range quand même

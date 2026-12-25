@@ -52,3 +52,26 @@ export function expertLoreEntries(loreKey, personae) {
 export function expertWielders(loreKey, personae) {
   return [...new Set(expertLoreEntries(loreKey, personae).flatMap((p) => p.user))];
 }
+
+/**
+ * Entrée à révéler pour une réponse donnée : la persona du personnage répondu.
+ *
+ * La fiche accepte plusieurs manieurs, mais chacun a son propre dessin : répondre
+ * Yosuke sur « Susano-o » doit montrer le sien, même si l'entrée tirée au sort est
+ * celle de Masao Inaba. L'entrée tirée garde la priorité si la réponse la porte ;
+ * ensuite la forme de base, puis ses variantes (`Picaro`, `Telos`).
+ *
+ * @template {{persona: string, user: string[]}} T
+ * @param {T} target  entrée tirée au sort
+ * @param {T[]} personae  personaeCharacters
+ * @param {string|null} answer  personnage répondu ; vide sur un abandon
+ * @returns {T}
+ */
+export function answerEntry(target, personae, answer) {
+  const nom = answer?.toLowerCase();
+  const porte = (p) => [p.user].flat().some((u) => u.toLowerCase() === nom);
+  if (!nom || porte(target)) return target;
+  const base = baseName(target.persona);
+  const candidates = expertLoreEntries(target.persona, personae).filter(porte);
+  return candidates.find((p) => baseName(p.persona) === base) ?? candidates[0] ?? target;
+}

@@ -737,6 +737,7 @@ export const ROSTERS = {
     { nom: "Morgana", role: "principal", fichiers: ["morgana_pq.jpg"] },
     { nom: "Yusuke Kitagawa", role: "principal", fichiers: ["yusuke_pq.jpg"] },
     { nom: "Makoto Niijima", role: "principal", fichiers: ["makoto_nijima_pq.jpg"] },
+    { nom: "Futaba Sakura", role: "principal", fichiers: ["futaba_pq2.jpg"] },
     { nom: "Haru Okumura", role: "principal", fichiers: ["haru_pq.jpg"] },
     { nom: "Goro Akechi (Crow)", role: "principal", fichiers: ["crow_pq2.jpg"] },
   ],
