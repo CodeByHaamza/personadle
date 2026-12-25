@@ -11,6 +11,23 @@
 
 ---
 
+## 2026-12-25 — Personae Expert : la persona du personnage répondu
+
+Signalé par Maskou : répondre Yosuke sur « Susano-o » affichait le dessin de celui de Masao
+Inaba. Une fiche Expert accepte tous les manieurs de la figure, mais la révélation montrait
+toujours l'entrée tirée au sort.
+
+### Détails techniques
+
+- `answerEntry()` (`expert_lore/wielders.js`) choisit l'entrée du personnage répondu. Sept cas
+  touchés : Susano-o, Hermes et Prometheus dans les deux sens, et Kotone sur Orpheus.
+- La réponse est mémorisée (`personaeAnswer`) : un rechargement affichait le premier manieur.
+- `foundYosuke` (badge Twin Blade) vérifie maintenant le manieur : gagner sur le Susano-o de
+  Masao le débloquait à tort, y compris en mode normal.
+- La session envoyée au serveur garde la cible tirée au sort : l'anti-triche ne change pas.
+
+---
+
 ## 2026-12-25 — README : un jeu par section
 
 Le README précédent n'avait que le style de Persona 5. Chaque section prend maintenant l'univers d'un jeu, de P1 à P5X, P3P et Kotone compris.
