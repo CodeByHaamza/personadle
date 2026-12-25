@@ -35,6 +35,7 @@ Premier coût du site sur téléphone : des badges PNG de 2048 px et jusqu'à 8 
 
 - `scripts/optimize_images.py` : badges en 512 px, fonds d'écran en 1440 px de large, et les
   illustrations de la page 2.0. À relancer après l'ajout d'une image.
+- Bannières de titres dans le même script : 30 Mo → 1 Mo, mêmes noms de fichiers.
 - `tests/image_weight.test.js` refuse un PNG ou une image trop lourde dans ces dossiers, et
   vérifie que chaque chemin (badges, fonds, `bdd_mysql.sql`) mène à un fichier.
 - Migration `060_badges_images_webp.sql` : `badges.image_path` (30 lignes), lu par l'admin et
