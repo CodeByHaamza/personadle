@@ -90,12 +90,12 @@
     <link rel="stylesheet" href="./css/fonts.css?v=96e4b1b0" />
 
     <!-- Styles & Icon -->
-    <link rel="stylesheet" href="./css/global.css?v=a69dec42" />
+    <link rel="stylesheet" href="./css/global.css?v=0df0106f" />
     <link rel="stylesheet" href="./css/settings-modal.css?v=4df04369" />
-    <link rel="stylesheet" href="./css/index.css?v=4b6a6c11" />
+    <link rel="stylesheet" href="./css/index.css?v=d89ad067" />
     <link rel="stylesheet" href="./css/season.css?v=205d016b" />
     <link rel="stylesheet" href="./css/langSelector.css?v=0389c3aa" />
-    <link rel="stylesheet" href="./css/bottomNav.css?v=8cd8145d" />
+    <link rel="stylesheet" href="./css/bottomNav.css?v=308f8771" />
     <link rel="stylesheet" href="./css/calling-card.css?v=ded88be5" />
     <link rel="stylesheet" href="./css/challenge-notif.css?v=45b99cee" />
     <link rel="stylesheet" href="./css/challenge-result.css?v=1da08d72" />
@@ -336,7 +336,7 @@
     <!-- Titre principal -->
     <section class="title-wrapper">
       <h1 class="gamemode-title" data-i18n="index.main_title">
-        Try to guess the Persona character (Persona 1 to Persona 5)
+        Guess the Persona character of the day, from Persona 1 to Persona 5X
       </h1>
     </section>
 
@@ -668,7 +668,8 @@
     <!-- =====================================================
      💬 Modale Discord — collab PersonaDLE × Le Grimoire du Cœur
      Ouverte par le bouton Discord des liens sociaux (#discordBtn).
-     Deux serveurs côte à côte : Grimoire (FR, +actif) / PersonaDLE (international).
+     Deux serveurs côte à côte : PersonaDLE (officiel, international) en premier depuis la
+     2.4, puis le Grimoire (partenaire FR, le plus actif).
      Icônes servies en statique depuis assets/discord/ (CSP img-src 'self').
      ===================================================== -->
     <div
@@ -699,6 +700,34 @@
         </div>
 
         <div class="discord-servers">
+          <!-- PersonaDLE — serveur officiel, en tête depuis la 2.4 (lot 8) : c'est lui qu'on
+               veut faire grandir ; le Grimoire reste la porte d'entrée francophone. -->
+          <a
+            class="discord-server-card discord-server-card--official"
+            href="https://discord.gg/wpMdGGDp3y"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              class="discord-server-icon"
+              src="./assets/discord/personadle_server.png"
+              alt="PersonaDLE"
+              width="76"
+              height="76"
+              loading="lazy"
+            />
+            <span
+              class="discord-server-tag discord-tag-intl"
+              data-i18n="index.discord_personadle_tag"
+              >⭐ Official · 🌍 International</span
+            >
+            <span class="discord-server-name">PersonaDLE</span>
+            <span class="discord-server-desc" data-i18n="index.discord_personadle_desc">
+              The official PersonaDLE server: post your grids, report bugs, share feedback — and
+              we're recruiting!
+            </span>
+            <span class="discord-join-btn" data-i18n="index.discord_join">Join</span>
+          </a>
           <!-- Le Grimoire du Cœur — serveur FR partenaire, le plus actif -->
           <a
             class="discord-server-card"
@@ -725,33 +754,6 @@
             <span class="discord-join-btn" data-i18n="index.discord_join">Join</span>
           </a>
 
-          <!-- PersonaDLE — serveur officiel, international -->
-          <a
-            class="discord-server-card"
-            href="https://discord.gg/wpMdGGDp3y"
-            target="_blank"
-            rel="noopener"
-          >
-            <img
-              class="discord-server-icon"
-              src="./assets/discord/personadle_server.png"
-              alt="PersonaDLE"
-              width="76"
-              height="76"
-              loading="lazy"
-            />
-            <span
-              class="discord-server-tag discord-tag-intl"
-              data-i18n="index.discord_personadle_tag"
-              >🌍 International</span
-            >
-            <span class="discord-server-name">PersonaDLE</span>
-            <span class="discord-server-desc" data-i18n="index.discord_personadle_desc">
-              The official PersonaDLE server — always active, English-friendly. Bug reports,
-              feedback, and we're recruiting!
-            </span>
-            <span class="discord-join-btn" data-i18n="index.discord_join">Join</span>
-          </a>
         </div>
       </div>
     </div>

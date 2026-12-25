@@ -45,12 +45,12 @@
     <meta name="theme-color" content="#e63946" />
 
     <!-- Styles & Icon -->
-    <link rel="stylesheet" href="../css/global.css?v=a69dec42" />
+    <link rel="stylesheet" href="../css/global.css?v=0df0106f" />
     <link rel="stylesheet" href="../css/settings-modal.css?v=4df04369" />
     <link rel="stylesheet" href="../css/season.css?v=205d016b" />
-    <link rel="stylesheet" href="./classique.css?v=0b1c330c" />
-    <link rel="stylesheet" href="../css/filterMenu.css?v=7b6aad6d" />
-    <link rel="stylesheet" href="../css/bottomNav.css?v=8cd8145d" />
+    <link rel="stylesheet" href="./classique.css?v=997122d3" />
+    <link rel="stylesheet" href="../css/filterMenu.css?v=8db5154f" />
+    <link rel="stylesheet" href="../css/bottomNav.css?v=308f8771" />
     <link rel="stylesheet" href="../css/calling-card.css?v=ded88be5" />
     <link rel="stylesheet" href="../css/challenge-banner.css?v=a1f9b905" />
     <link rel="stylesheet" href="../css/challenge-result.css?v=1da08d72" />
@@ -92,7 +92,11 @@
         aria-expanded="false"
         aria-controls="filterDropdown"
       >
-        <span class="filter-toggle-icon">⚙</span>
+        <!-- Entonnoir et non ⚙ : le bouton Paramètres (en haut à droite) porte déjà
+             l'engrenage — deux ⚙ par page pour deux choses différentes (2.4, lot 14). -->
+        <svg class="filter-toggle-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z" fill="currentColor" />
+        </svg>
         <span class="filter-toggle-text" data-i18n="ui.filters">FILTERS</span>
         <span class="filter-toggle-arrow">▼</span>
       </button>
@@ -740,7 +744,7 @@
       import { initLang } from "../js/i18n.js";
       window.__i18nReady = initLang();
     </script>
-    <script type="module" src="./modeClassique.js?v=b63dca89"></script>
+    <script type="module" src="./modeClassique.js?v=1ec568a3"></script>
 
     <!-- Bouton Mode Sombre -->
     <div class="darkmode-toggle">
