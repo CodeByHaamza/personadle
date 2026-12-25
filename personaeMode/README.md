@@ -2,7 +2,7 @@
 
 # 🃏 Mode Personae
 
-<img src="../img/preview/preview_personae.png" alt="Aperçu du mode Personae" width="700">
+<img src="../.github/readme/mode_personae.webp" alt="Aperçu du mode Personae" width="700">
 
 > **Ce n'est pas le joueur qu'on cherche — c'est l'entité qu'il invoque.**
 

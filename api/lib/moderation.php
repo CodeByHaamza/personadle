@@ -124,8 +124,9 @@ function personadle_maintenance_gate(PDO $pdo): void
     if (PHP_SAPI === 'cli') return;
     $path = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
     // Toujours ouverts : constater la maintenance (me), se connecter / déconnecter
-    // (l'admin), tout l'admin, et les crons appelés en HTTP.
-    if (preg_match('#/api/(auth/(me|login|logout)\.php|admin/|cron/)#', $path)) return;
+    // (l'admin), tout l'admin, les crons appelés en HTTP, et les mesures (metrics.php
+    // a sa propre clé) : un tableau vide pendant la maintenance dirait « site en panne ».
+    if (preg_match('#/api/(auth/(me|login|logout)\.php|metrics\.php|admin/|cron/)#', $path)) return;
 
     if (!empty($_SESSION['user_id'])) {
         // Admin ? vérifié en base, mis en cache 60 s dans la session
