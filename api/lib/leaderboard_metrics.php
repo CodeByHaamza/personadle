@@ -250,11 +250,12 @@ function personadle_period_streak_scores_sql(
 }
 
 /**
- * Même série, mais enrichie du profil affiché par le classement.
+ * Même série, sous la forme attendue par personadle_leaderboard_page_sql() :
+ * id, pseudo, score, total_games, dans l'ordre du classement.
  *
  * Séparée du calcul brut ci-dessus pour que le cron (qui ne stocke que
- * `user_id` + `score`) et l'endpoint (qui affiche pseudo, avatar, badges)
- * partagent exactement la même définition de « série ».
+ * `user_id` + `score`) et l'endpoint partagent exactement la même définition de
+ * « série ».
  */
 function personadle_period_streak_sql(string $modeFilter, string $friendsFilter, bool $expertOnly = false): string
 {
@@ -264,15 +265,40 @@ function personadle_period_streak_sql(string $modeFilter, string $friendsFilter,
         SELECT
             u.id,
             u.pseudo,
-            u.friend_code,
-            p.avatar_data,
-            p.avatar_border_color,
-            p.selected_badges,
             streaks.score,
             streaks.total_games
         FROM ({$core}) streaks
         JOIN users u ON u.id = streaks.user_id
-        LEFT JOIN profiles p ON p.user_id = u.id
         ORDER BY streaks.score DESC, u.pseudo ASC
+    ";
+}
+
+/**
+ * Une page de classement : les scores d'abord, les profils ensuite.
+ *
+ * `$scoresSql` renvoie (id, pseudo, score, total_games), déjà trié. Le profil
+ * n'est joint qu'aux joueurs de la page. Avant, `avatar_data` (157 Ko en moyenne,
+ * une image en base64) était dans le GROUP BY : la base recopiait l'avatar pour
+ * CHAQUE partie du joueur, et « depuis toujours » mettait 40 s sur une copie de
+ * la prod (85 000 parties, 2026-12-25).
+ *
+ * $limit et $offset sont des entiers déjà bornés, jamais des chaînes de $_GET.
+ */
+function personadle_leaderboard_page_sql(string $scoresSql, int $limit, int $offset): string
+{
+    return "
+        SELECT
+            page.id,
+            page.pseudo,
+            pu.friend_code,
+            pp.avatar_data,
+            pp.avatar_border_color,
+            pp.selected_badges,
+            page.score,
+            page.total_games
+        FROM ({$scoresSql} LIMIT {$limit} OFFSET {$offset}) page
+        JOIN users pu ON pu.id = page.id
+        LEFT JOIN profiles pp ON pp.user_id = page.id
+        ORDER BY page.score DESC, page.pseudo ASC
     ";
 }

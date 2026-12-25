@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1814 tests Vitest (108 suites), 467 méthodes PHPUnit, 355 tests E2E,
+> Vérifié le 2026-08-26 : 1814 tests Vitest (108 suites), 469 méthodes PHPUnit, 355 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -481,10 +481,10 @@ vulnérabilité. Le risque vit dans les 61 fichiers PHP écrits à la main.
 ## Dépôt git — purge de l'historique (décision Hamza)
 
 - [x] **1re passe, 2026-11-10** : anciens `.gif` et `.webp` All-Out Attack retirés (4 Go → 1,2 Go).
-- [ ] **2e passe** : les gros fichiers morts, surtout les PNG passés en WebP (1,22 Go → 753 Mo).
-      Répétée le 2026-12-25, contenu de `main` et `develop` identique. À lancer sans PR ouverte.
-      Ensuite : re-verrouiller `main`, recaler Hostinger et la préprod, re-cloner (Léo, Damien,
-      fork de Picsou06), et demander au Support GitHub d'effacer les `refs/pull/*`.
+- [x] **2e passe, 2026-12-25** : les gros fichiers morts, surtout les PNG passés en WebP
+      (1,22 Go → 753 Mo). `main` reverrouillée, Hostinger et préprod recalés, CI verte.
+- [ ] **Après coup (Hamza)** : prévenir Léo, Damien et Picsou06 de re-cloner ; demander au Support
+      GitHub d'effacer les `refs/pull/*` ; garder la sauvegarde jusqu'au 2027-01-25.
 
 ---
 

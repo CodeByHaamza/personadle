@@ -291,24 +291,19 @@ function buildEverLeaderboard(PDO $pdo, string $mode, string $metric, int $limit
         SELECT
             u.id,
             u.pseudo,
-            u.friend_code,
-            p.avatar_data,
-            p.avatar_border_color,
-            p.selected_badges,
             ({$scoreExpr}) AS score,
             SUM(us.games)  AS total_games
         FROM users u
         JOIN user_stats us ON us.user_id = u.id
-        LEFT JOIN profiles p ON p.user_id = u.id
         WHERE u.is_deleted = 0
         {$modeFilter}
         {$friendsFilter}
-        GROUP BY u.id, u.pseudo, u.friend_code, p.avatar_data, p.avatar_border_color, p.selected_badges
+        GROUP BY u.id, u.pseudo
         HAVING score IS NOT NULL AND score > 0 {$participation}
         ORDER BY score {$orderDir}, u.pseudo ASC
     ";
 
-    $stmt = $pdo->query($sql . " LIMIT {$limit} OFFSET {$offset}");
+    $stmt = $pdo->query(personadle_leaderboard_page_sql($sql, $limit, $offset));
     $rows = $stmt->fetchAll();
 
     // Count total matching rows (without LIMIT) for correct pagination
@@ -375,25 +370,20 @@ function buildEverExpertLeaderboard(PDO $pdo, string $mode, string $metric, int 
         SELECT
             u.id,
             u.pseudo,
-            u.friend_code,
-            p.avatar_data,
-            p.avatar_border_color,
-            p.selected_badges,
             ({$scoreExpr}) AS score,
             COUNT(*)       AS total_games
         FROM game_sessions gs
         JOIN users u ON u.id = gs.user_id
-        LEFT JOIN profiles p ON p.user_id = u.id
         WHERE u.is_deleted = 0
           {$dimension}
           {$dailyFilter}
         {$modeFilter}
         {$friendsFilter}
-        GROUP BY u.id, u.pseudo, u.friend_code, p.avatar_data, p.avatar_border_color, p.selected_badges
+        GROUP BY u.id, u.pseudo
         HAVING score IS NOT NULL AND score > 0 {$participation}
         ORDER BY score DESC, u.pseudo ASC
     ";
-    $rows = $pdo->query($sql . " LIMIT {$limit} OFFSET {$offset}")->fetchAll();
+    $rows = $pdo->query(personadle_leaderboard_page_sql($sql, $limit, $offset))->fetchAll();
 
     $countSql = "
         SELECT COUNT(*) FROM (
@@ -547,7 +537,7 @@ function buildPeriodLeaderboardLive(PDO $pdo, string $mode, string $period, stri
     // approximatif — la colonne annonçait une métrique et en montrait une autre.
     if ($metric === 'streak') {
         $sql       = personadle_period_streak_sql($modeFilter, $friendsFilter, $expertOnly);
-        $pagedStmt = $pdo->prepare($sql . " LIMIT {$limit} OFFSET {$offset}");
+        $pagedStmt = $pdo->prepare(personadle_leaderboard_page_sql($sql, $limit, $offset));
         $pagedStmt->execute([$startDate]);
         $rows = $pagedStmt->fetchAll();
 
@@ -574,27 +564,22 @@ function buildPeriodLeaderboardLive(PDO $pdo, string $mode, string $period, stri
         SELECT
             u.id,
             u.pseudo,
-            u.friend_code,
-            p.avatar_data,
-            p.avatar_border_color,
-            p.selected_badges,
             ({$scoreExpr}) AS score,
             COUNT(*)       AS total_games
         FROM game_sessions gs
         JOIN users u ON u.id = gs.user_id
-        LEFT JOIN profiles p ON p.user_id = u.id
         WHERE gs.played_date >= ?
           AND u.is_deleted = 0
           {$expertFilter}
           {$dailyFilter}
           {$modeFilter}
           {$friendsFilter}
-        GROUP BY u.id, u.pseudo, u.friend_code, p.avatar_data, p.avatar_border_color, p.selected_badges
+        GROUP BY u.id, u.pseudo
         HAVING score IS NOT NULL AND score > 0 {$participation}
         ORDER BY score DESC, u.pseudo ASC
     ";
 
-    $stmt = $pdo->prepare($sql . " LIMIT {$limit} OFFSET {$offset}");
+    $stmt = $pdo->prepare(personadle_leaderboard_page_sql($sql, $limit, $offset));
     $stmt->execute([$startDate]);
     $rows = $stmt->fetchAll();
 

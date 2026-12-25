@@ -182,16 +182,26 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
             updated_at    = NOW()
     ");
 
-    foreach ($rows as $i => $row) {
-        $upsert->execute([
-            ':user_id'      => $row['user_id'],
-            ':mode'         => $mode,
-            ':period'       => $period,
-            ':metric'       => $metric,
-            ':expert'       => $expertOnly ? 1 : 0,
-            ':score'        => $row['score'],
-            ':rank'         => $i + 1,
-            ':period_start' => $periodStartDt,
-        ]);
+    // Une transaction par classement : sans elle, chaque ligne attend le disque
+    // (4 min 15 pour 9 400 lignes sur la préprod), et un joueur qui ouvre la page
+    // pendant le calcul lit un classement à moitié réécrit.
+    $pdo->beginTransaction();
+    try {
+        foreach ($rows as $i => $row) {
+            $upsert->execute([
+                ':user_id'      => $row['user_id'],
+                ':mode'         => $mode,
+                ':period'       => $period,
+                ':metric'       => $metric,
+                ':expert'       => $expertOnly ? 1 : 0,
+                ':score'        => $row['score'],
+                ':rank'         => $i + 1,
+                ':period_start' => $periodStartDt,
+            ]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
     }
 }
