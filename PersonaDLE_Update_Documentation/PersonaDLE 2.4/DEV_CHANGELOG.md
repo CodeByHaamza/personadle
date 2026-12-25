@@ -11,6 +11,18 @@
 
 ---
 
+## 2026-12-25 — README : un jeu par section
+
+Le README précédent n'avait que le style de Persona 5. Chaque section prend maintenant l'univers d'un jeu, de P1 à P5X, P3P et Kotone compris.
+
+### Détails techniques
+
+- Images dans `.github/readme/` et non dans `img/` : `scripts/stamp_assets.js` calcule `CACHE_VERSION` à partir des médias de `img/`, donc changer une image du README vidait le cache de tous les joueurs.
+- `mode_*.webp` : de vraies parties, enregistrées sur la pile locale (site en anglais, joueur invité). Les menus sont masqués et le fond habillé aux couleurs du jeu ; le jeu lui-même n'est pas retouché.
+- `screen_*.webp` et `recap.webp` : compte de démo « Ren ». Les comptes créés par les tests E2E sont retirés du classement affiché.
+- `*.svg` : polices et images embarquées, animations coupées si le système demande moins de mouvement.
+- `img/preview/` (8 Mo de PNG) et `img/readme/` supprimés. Les README des six modes utilisent les nouvelles animations.
+
 ## Périmètre de la version
 
 La 2.4 est la mise à jour **« mobile, partage, Discord »**, ouverte le 2026-11-11. Son
