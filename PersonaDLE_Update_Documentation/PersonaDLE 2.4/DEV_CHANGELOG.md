@@ -11,6 +11,14 @@
 
 ---
 
+## 2026-12-25 — Release 2.3.6
+
+Correctifs sortis avant la 2.4 : images en WebP, Personae Expert, Futaba PQ2 et pastille Jazz,
+débordement du profil sur téléphone, CI en Node 24. Migration 060 à jouer juste après le
+déploiement. La 2.4 (lots 8 à 18) n'en fait pas partie.
+
+---
+
 ## 2026-12-25 — Futaba en PQ2, et la pastille Jazz
 
 Demande de Hamza : il manquait la Futaba de Persona Q2, et son portrait jazz n'avait pas la
