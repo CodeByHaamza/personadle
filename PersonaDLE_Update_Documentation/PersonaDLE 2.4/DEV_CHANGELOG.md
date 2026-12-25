@@ -11,6 +11,22 @@
 
 ---
 
+## 2026-12-25 — Futaba en PQ2, et la pastille Jazz
+
+Demande de Hamza : il manquait la Futaba de Persona Q2, et son portrait jazz n'avait pas la
+pastille.
+
+### Détails techniques
+
+- `img/avatar/futaba_pq2.jpg` : détourée, puis posée sur le fond commun du groupe P5 (anneau
+  rouge, taches orange et bordeaux, liseré clair). L'original avait un fond à pois.
+- La pastille se lisait dans le nom du fichier ; celui de Futaba est `futaba_persona5.jpg`.
+  Liste `JAZZ_AVATARS` à la place : renommer le fichier aurait cassé le profil de qui le porte.
+- Pastille refaite : plaque noire, italique dorée, note qui se balance (fixe si l'appareil
+  demande moins d'animations).
+
+---
+
 ## 2026-12-25 — Personae Expert : la persona du personnage répondu
 
 Signalé par Maskou : répondre Yosuke sur « Susano-o » affichait le dessin de celui de Masao
