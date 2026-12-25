@@ -22,6 +22,7 @@ describe("poids des images du profil", () => {
   for (const [dir, maxKo] of [
     [BADGES, 250],
     [WALLPAPERS, 900],
+    ["profile/titles", 300],
   ]) {
     it(`${dir} : aucun PNG, rien au-dessus de ${maxKo} Ko`, () => {
       const fautifs = files(dir).filter(
