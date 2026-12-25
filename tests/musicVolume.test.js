@@ -19,6 +19,10 @@ const mount = () => {
   const track = document.getElementById("p5Volume");
   // jsdom rend tout en 0×0 — on fixe la géométrie pour pouvoir viser une position.
   track.getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, height: 4 });
+  // Nos événements sont fabriqués : aucun pointeur n'est actif, et la capture (présente
+  // depuis jsdom 31) le refuserait comme le ferait un navigateur.
+  track.setPointerCapture = vi.fn();
+  track.releasePointerCapture = vi.fn();
   return {
     track,
     fill: document.getElementById("p5VolumeFill"),

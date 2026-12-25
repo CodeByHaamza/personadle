@@ -41,7 +41,7 @@ import { openModal, closeModal } from "../js/modal.js";
 import { pullProfileFromCloud, pushLangToCloud } from "../js/cloud-sync.js";
 import { formatPlayTime } from "./formatPlayTime.js";
 import { MODES, modeLabel, normalizeModeKey, parisDateKey } from "../js/gameCore.js";
-import { AVATAR_GROUPS, ANIMATED_AVATARS, isAnimatedAvatar } from "./avatars_data.js";
+import { AVATAR_GROUPS, ANIMATED_AVATARS, JAZZ_AVATARS, isAnimatedAvatar } from "./avatars_data.js";
 import {
   getStreakTier,
   getRecoverableStreak,
@@ -1337,8 +1337,8 @@ function initAvatarGrid() {
   // WebP animés de Kotone et n'aurait rien dit d'un .gif fixe.
   const themeBadge = (name) => {
     if (ANIMATED_AVATARS.has(name)) return `<span class="avatar-tag avatar-tag--gif">ANIM</span>`;
-    if (name.toLowerCase().includes("jazz"))
-      return `<span class="avatar-tag avatar-tag--jazz">JAZZ</span>`;
+    if (JAZZ_AVATARS.has(name))
+      return `<span class="avatar-tag avatar-tag--jazz"><i aria-hidden="true">♪</i>Jazz</span>`;
     return "";
   };
 

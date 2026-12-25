@@ -111,7 +111,7 @@ user_id │ avatar_border_color │ wallpaper_id                    │ profile_
 **Champs importants :**
 
 - `avatar_data` : image base64 générée par le canvas crop de `profile-page.js`. Même format que l'export JSON localStorage actuel — la migration est directe.
-- `wallpaper_id` : slug du fichier dans `/profile/Wallpaper/`. Ex: `'P3_Tartarus_Wallpaper'` correspond à `/profile/Wallpaper/P3_Tartarus_Wallpaper.png`.
+- `wallpaper_id` : slug du fichier dans `/profile/Wallpaper/`. Ex: `'P3_Tartarus_Wallpaper'` correspond à `/profile/Wallpaper/P3_Tartarus_Wallpaper.webp`.
 - `profile_music_id` : identifiant d'une musique dans la BDD songs. Jouée uniquement sur la page profil (style Dokkan Battle).
 - `selected_badges` : tableau JSON de max 4 badge IDs — même format que `profile.selectedBadges` dans localStorage.
 - `equipped_title_id` : FK vers `titles`. Un seul titre affiché sous le pseudo.

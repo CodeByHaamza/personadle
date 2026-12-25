@@ -74,7 +74,7 @@ const shareBackgrounds = [
 export const shareWallpapers = {
   none: [{ id: "none", name: "None", src: null }],
   persona1: [
-    { id: "p1_prota", name: "Protagonist", src: "../profile/Wallpaper/P1_Prota_Wallpaper.png" },
+    { id: "p1_prota", name: "Protagonist", src: "../profile/Wallpaper/P1_Prota_Wallpaper.webp" },
     { id: "p1_naoya", name: "Naoya Toudou", src: "../profile/Wallpaper/P1_Naoya.jpeg" },
     {
       id: "p1_maki",
@@ -85,20 +85,20 @@ export const shareWallpapers = {
   ],
   persona2: [
     { id: "p2_tatsuya", name: "Tatsuya Suou (IS)", src: "../profile/Wallpaper/P2_Tatsuya_IS.jpeg" },
-    { id: "p2_maya", name: "Maya Amano (EP)", src: "../profile/Wallpaper/Persona_2_EP_maya.png" },
+    { id: "p2_maya", name: "Maya Amano (EP)", src: "../profile/Wallpaper/Persona_2_EP_maya.webp" },
     { id: "p2_joker", name: "Joker", src: "../profile/Wallpaper/p2_Joker.jpg" },
     {
       id: "p2_prota_legacy",
       name: "Protagonists (Legacy)",
-      src: "../profile/Wallpaper/P2_Prota_Wallpaper.png",
+      src: "../profile/Wallpaper/P2_Prota_Wallpaper.webp",
     },
   ],
   persona3: [
-    { id: "p3_tartarus", name: "Tartarus", src: "../profile/Wallpaper/P3_Tartarus_Wallpaper.png" },
+    { id: "p3_tartarus", name: "Tartarus", src: "../profile/Wallpaper/P3_Tartarus_Wallpaper.webp" },
     {
       id: "p3_water",
       name: "The Answer — Water",
-      src: "../profile/Wallpaper/P3_Water_Wallapaper.png",
+      src: "../profile/Wallpaper/P3_Water_Wallapaper.webp",
     },
     {
       id: "p3_portable",
@@ -128,7 +128,7 @@ export const shareWallpapers = {
   ],
   persona4: [
     { id: "p4_golden", name: "Golden Edition", src: "../profile/Wallpaper/P4_Golden_Style.jpg" },
-    { id: "p4_tv", name: "TV World", src: "../profile/Wallpaper/P4_TV_World_Wallpaper.png" },
+    { id: "p4_tv", name: "TV World", src: "../profile/Wallpaper/P4_TV_World_Wallpaper.webp" },
     { id: "p4_izanagi", name: "Izanagi", src: "../profile/Wallpaper/P4G_Izanagi.jpg" },
     { id: "p4_yu", name: "Yu Narukami", src: "../profile/Wallpaper/Yu_Narukami.jpg" },
     { id: "p4_friends", name: "Friends Group", src: "../profile/Wallpaper/Friends_groupe.jpg" },
@@ -155,23 +155,23 @@ export const shareWallpapers = {
     {
       id: "p5_clinic",
       name: "Takemi Clinic",
-      src: "../profile/Wallpaper/P5_Clinique_Wallpaper.png",
+      src: "../profile/Wallpaper/P5_Clinique_Wallpaper.webp",
     },
     {
       id: "p5_clinic_tae",
       name: "Takemi Clinic (with Tae)",
-      src: "../profile/Wallpaper/P5_Clinique_vTae_Wallpaper.png",
+      src: "../profile/Wallpaper/P5_Clinique_vTae_Wallpaper.webp",
     },
-    { id: "p5_mementos", name: "Mementos", src: "../profile/Wallpaper/P5_Memento_Wallpaper.png" },
+    { id: "p5_mementos", name: "Mementos", src: "../profile/Wallpaper/P5_Memento_Wallpaper.webp" },
     {
       id: "p5_leblanc",
       name: "Café Leblanc",
-      src: "../profile/Wallpaper/P5_Leblanc_Cafe_Wallapaper.png",
+      src: "../profile/Wallpaper/P5_Leblanc_Cafe_Wallapaper.webp",
     },
     {
       id: "p5_phantom",
       name: "Phantom Thieves",
-      src: "../profile/Wallpaper/P5_Phantom_Thieves_Wallpaper.png",
+      src: "../profile/Wallpaper/P5_Phantom_Thieves_Wallpaper.webp",
     },
     {
       id: "p5_sophia",
@@ -180,7 +180,7 @@ export const shareWallpapers = {
     },
   ],
   personaq: [
-    { id: "pq_three", name: "Three Protagonists", src: "../profile/Wallpaper/Pq_3_prota.png" },
+    { id: "pq_three", name: "Three Protagonists", src: "../profile/Wallpaper/Pq_3_prota.webp" },
     { id: "pq2", name: "Persona Q2", src: "../profile/Wallpaper/PQ2.jpg" },
   ],
   festive: [
@@ -210,14 +210,14 @@ export const shareWallpapers = {
     {
       id: "velvet_room",
       name: "Velvet Room",
-      src: "../profile/Wallpaper/Velvet_Room_Wallpaper.png",
+      src: "../profile/Wallpaper/Velvet_Room_Wallpaper.webp",
     },
     { id: "jack_frost", name: "Jack Frost", src: "../profile/Wallpaper/Jack_frost.jpeg" },
     { id: "black_frost", name: "Black Frost", src: "../profile/Wallpaper/Black_frost.jpeg" },
     {
       id: "christmas",
       name: "Christmas Special",
-      src: "../profile/Wallpaper/Christmas_Wallpaper.png",
+      src: "../profile/Wallpaper/Christmas_Wallpaper.webp",
     },
     { id: "cny", name: "Chinese New Year", src: "../profile/Wallpaper/Wallpaper_chinesse.webp" },
   ],
