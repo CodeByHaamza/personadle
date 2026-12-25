@@ -35,7 +35,7 @@ ouverte par défaut, mettait 40 s en « parties du jour ». Invisible en local, 
 
 - Le classement s'ouvre sur « parties du jour » : décision de Hamza, le réglage ne change pas.
 - `LICENSE.txt` et le texte de repli de `pages/privacy.html` ne citent plus que « Hamza ». Les
-  traductions l'étaient déjà. L'adresse de contact ne change pas tant qu'il n'y en a pas d'autre.
+  traductions l'étaient déjà. L'adresse de contact reste la même (décision Hamza).
 - Notés dans `TODO.md` pour la 2.4 : pop-up du récap sur l'accueil, et sections 2.3.5 à sortir de
   la page joueur de la 2.3.
 
