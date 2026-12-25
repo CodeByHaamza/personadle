@@ -538,6 +538,8 @@ export const AVATAR_GROUPS = [
       "yusuke_pq.jpg",
       // Makoto Niijima
       "makoto_nijima_pq.jpg",
+      // Futaba Sakura
+      "futaba_pq2.jpg",
       // Haru Okumura
       "haru_pq.jpg",
       // Goro Akechi (Crow)
@@ -592,6 +594,23 @@ export const ANIMATED_AVATARS = new Set([
   "pfp_makoto.gif",
   "theodore_p3_anim_elevator.webp",
   "theodore_p3_anim_look_back.webp",
+]);
+
+/**
+ * Portraits de la série jazz (« Jazz Night » de P5) : pastille JAZZ dans la galerie.
+ * Une liste et non « le nom contient jazz » : celui de Futaba s'appelle
+ * `futaba_persona5.jpg`, et le renommer effacerait le portrait de qui le porte.
+ */
+export const JAZZ_AVATARS = new Set([
+  "ren_jazz.jpg",
+  "ryuji_jazz.jpg",
+  "ann_jazz.jpg",
+  "yusukekitagawa_jazz.jpg",
+  "makotoniijima_jazz.jpg",
+  "futaba_persona5.jpg",
+  "haru_jazz.jpg",
+  "akechi_jazz.jpg",
+  "sumire_jazz.jpg",
 ]);
 
 /**
