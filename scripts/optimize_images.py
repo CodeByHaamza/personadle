@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scripts/optimize_images.py — Badges et fonds d'écran en WebP, à la taille utile.
+scripts/optimize_images.py — Badges, titres et fonds d'écran en WebP, à la taille utile.
 
 Les badges livrés en PNG 2048 px pesaient jusqu'à 8 Mo pour un affichage de 80 px, les
 fonds d'écran 6 Mo. Ce script convertit tout ce qui dépasse, et laisse le reste intact.
@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 RULES = {
     "profile/badges/images": (512, 88, 250_000),
     "profile/Wallpaper": (1440, 82, 900_000),
+    "profile/titles": (1400, 88, 300_000),
     "PersonaDLE_Update_Documentation/PersonaDLE 2.0": (1600, 85, 900_000),
 }
 
