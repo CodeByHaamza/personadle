@@ -182,7 +182,7 @@ AddType application/manifest+json .webmanifest
 # robots.txt (lu par les moteurs) et LICENSE.txt (public par nature).
 # Test : tests/htaccess_fichiers_internes.test.js.
 <IfModule mod_authz_core.c>
-    <FilesMatch "(?i)\.(md|sh)$|^nom$|^(?!robots\.txt$|license\.txt$).*\.txt$">
+    <FilesMatch "(?i)\.(md|sh)$|^(?!robots\.txt$|license\.txt$).*\.txt$">
         Require all denied
     </FilesMatch>
 </IfModule>

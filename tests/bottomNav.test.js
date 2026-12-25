@@ -151,7 +151,8 @@ describe("getProfileAvatar", () => {
 // Feuille « Jouer » (2026-10-20)
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { buildPlaySheetHTML, updatePlayBadge } from "../js/bottomNav.js";
+import { buildPlaySheetHTML, initBottomNav, updatePlayBadge } from "../js/bottomNav.js";
+import { markGameLogged } from "../js/gameCore.js";
 
 describe("buildPlaySheetHTML", () => {
   const progress = {
@@ -220,5 +221,28 @@ describe("updatePlayBadge", () => {
     updatePlayBadge({ done: 6, total: 6, modes: [] });
     expect(badge.textContent).toBe("✓");
     expect(badge.classList.contains("nav-badge--done")).toBe(true);
+  });
+});
+
+describe("feuille Jouer et pastille, sur la page", () => {
+  it("la pastille descend dès qu'une partie est enregistrée ici", () => {
+    localStorage.clear();
+    document.body.innerHTML = "";
+    initBottomNav();
+    const badge = document.getElementById("navPlayBadge");
+    const before = Number(badge.textContent);
+    markGameLogged("Classic");
+    expect(Number(badge.textContent)).toBe(before - 1);
+  });
+
+  it("fermée, elle sort du parcours au clavier", () => {
+    document.body.innerHTML = "";
+    initBottomNav();
+    const btn = document.getElementById("navPlayBtn");
+    btn.click();
+    const sheet = document.getElementById("navPlaySheet");
+    expect(sheet.inert).toBe(false);
+    btn.click();
+    expect(sheet.inert).toBe(true);
   });
 });
