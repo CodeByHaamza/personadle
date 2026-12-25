@@ -103,6 +103,8 @@ Also: progress synced across devices, dark mode, a colour-blind palette, and an 
 
 **2.3.5, December 2026.** _Your year_, an animated recap to share as an image or a video; 15 badges, 9 titles and 25 animated avatar frames for the holidays, with seasonal decorations, a community goal and gifts between friends. Also: share your result as emojis, install the site as an app, and play on a phone without scrolling.
 
+**2.3.6, December 2026.** Badges, wallpapers and title banners weigh 13 MB instead of 301 MB. In Personae Expert, the picture now follows your answer (Yosuke shows his Susano-o, Masao shows his). Futaba joins the Persona Q portraits, and the profile no longer scrolls sideways on phones.
+
 **2.3, September 2026.** The Kotone Shiomi update.
 
 - **Kotone Shiomi** joins All-Out Attack with her _Persona 5: The Phantom X_ animation, and her P5X portrait replaces the old one everywhere.

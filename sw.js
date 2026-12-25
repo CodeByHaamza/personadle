@@ -22,7 +22,7 @@
 // Sans changement de valeur, `activate` ne purge rien et les assets servis en
 // cache-first (images, sons) restent ceux de la version précédente — invisible
 // en test, puisque c'est justement le cache des joueurs DÉJÀ venus qui est concerné.
-const CACHE_VERSION = "personadle-5dd4301b5e";
+const CACHE_VERSION = "personadle-26f43ec66e";
 
 // Préfixe du sous-dossier : '/personadle' en dev local, '' en production (racine).
 // Calculé depuis l'URL du SW lui-même (ex: /personadle/sw.js → /personadle).
