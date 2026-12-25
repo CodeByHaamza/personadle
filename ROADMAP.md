@@ -256,9 +256,9 @@ restant celui de l'opérationnel.
       correspond pas — aujourd'hui détection seule (`Daily target mismatch`). Préalable :
       mesurer les faux positifs dans l'admin (panneau Anti-triche + « comptes hors norme »,
       lot 16). *(audit 09-13 §4, 10-20 §C)*
-- [ ] **Poids des images du profil** : badges en PNG de 6 à 8 Mo (111 Mo au total, affichés
-      en 80 px), bannières de titres jusqu'à 4,4 Mo, fonds d'écran ~115 Mo → webp
-      redimensionnés. Premier coût mobile du site. *(09-13 §1, 10-20 §C)*
+- [x] **Poids des images du profil** — fait le 2026-12-25 pour les badges et les fonds d'écran
+      (271 Mo → 12 Mo, `scripts/optimize_images.py`). Restent les bannières de titres, jusqu'à
+      4,4 Mo. *(09-13 §1, 10-20 §C)*
 - [ ] **`index.html` à 186 Ko** : la modale Nouveautés embarque toutes les versions × 6
       langues — ne charger les anciennes qu'à l'ouverture. *(10-20 §C)*
 - [ ] **Cémantix & Pédantix version Persona**, en « salle à part » et non en 7ᵉ/8ᵉ mode —
@@ -531,7 +531,7 @@ Nouveau jeu — cas A (roster inédit)
 > Synthèse : backend PHP/MariaDB complet (auth, sessions, social, leaderboard, admin, RGPD),
 > profil personnalisable (avatars groupés, musique, couleurs, badges, titres, wallpapers),
 > Social Link rangs 1-10, défis, streak globale + Jack Frost, FAQ, i18n 6 langues,
-> **1807 tests JS · 467 PHPUnit · 355 E2E · PHPStan niveau 5 · CI/CD GitHub Actions**.
+> **1813 tests JS · 467 PHPUnit · 355 E2E · PHPStan niveau 5 · CI/CD GitHub Actions**.
 
 ### Backend & Infrastructure
 
@@ -587,7 +587,7 @@ Nouveau jeu — cas A (roster inédit)
 
 | #   | Élément                                       | Notes                                             |
 | --- | --------------------------------------------- | ------------------------------------------------- |
-| Q1  | Tests : 1807 Vitest · 467 PHPUnit · 355 E2E   | `npm test` · `make test-php` · `npm run test:e2e` |
+| Q1  | Tests : 1813 Vitest · 467 PHPUnit · 355 E2E   | `npm test` · `make test-php` · `npm run test:e2e` |
 | Q2  | i18n EN/FR/ES/DE/IT/PT (1574 clés)            | `npm run i18n:check`                              |
 | Q3  | PHPStan niveau 5 + ESLint + Prettier          | Dans la CI                                        |
 | Q4  | Seuils de couverture en CI                    | `npm run test:coverage` (~77 %)                   |
