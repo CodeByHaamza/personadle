@@ -2,7 +2,7 @@
 
 # 🌑 Silhouette Mode
 
-<img src="../img/preview/preview_shadow.png" alt="Aperçu du mode Silhouette" width="700">
+<img src="../.github/readme/mode_silhouette.webp" alt="Aperçu du mode Silhouette" width="700">
 
 > **Un personnage se cache dans l'ombre. Sauras-tu le reconnaître avant qu'il soit trop tard ?**
 
