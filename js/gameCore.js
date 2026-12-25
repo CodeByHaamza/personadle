@@ -1824,7 +1824,13 @@ export const MODE_STATE_KEYS = {
     "silhouetteForceReveal",
   ],
   alloutattack: ["aoaTarget", "aoaAttempts", "aoaGameOver", "aoaForceReveal"],
-  personae: ["personaeTarget", "personaeAttempts", "personaeGameOver", "personaeForceReveal"],
+  personae: [
+    "personaeTarget",
+    "personaeAttempts",
+    "personaeGameOver",
+    "personaeForceReveal",
+    "personaeAnswer",
+  ],
   music: ["musicTarget", "musicAttempts", "musicGameOver", "musicTriedTitles", "musicForceReveal"],
 };
 
@@ -1879,6 +1885,7 @@ export const MODE_STATE_KEYS_EXPERT = {
     "personaeExpert_personaeAttempts",
     "personaeExpert_personaeGameOver",
     "personaeExpert_personaeForceReveal",
+    "personaeExpert_personaeAnswer",
   ],
   music: [
     "musicExpertTarget",

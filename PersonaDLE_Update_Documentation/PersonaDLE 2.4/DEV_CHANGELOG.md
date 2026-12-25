@@ -11,6 +11,23 @@
 
 ---
 
+## 2026-12-25 — Personae Expert : la persona du personnage répondu
+
+Signalé par Maskou : répondre Yosuke sur « Susano-o » affichait le dessin de celui de Masao
+Inaba. Une fiche Expert accepte tous les manieurs de la figure, mais la révélation montrait
+toujours l'entrée tirée au sort.
+
+### Détails techniques
+
+- `answerEntry()` (`expert_lore/wielders.js`) choisit l'entrée du personnage répondu. Sept cas
+  touchés : Susano-o, Hermes et Prometheus dans les deux sens, et Kotone sur Orpheus.
+- La réponse est mémorisée (`personaeAnswer`) : un rechargement affichait le premier manieur.
+- `foundYosuke` (badge Twin Blade) vérifie maintenant le manieur : gagner sur le Susano-o de
+  Masao le débloquait à tort, y compris en mode normal.
+- La session envoyée au serveur garde la cible tirée au sort : l'anti-triche ne change pas.
+
+---
+
 ## 2026-12-25 — README : un jeu par section
 
 Le README précédent n'avait que le style de Persona 5. Chaque section prend maintenant l'univers d'un jeu, de P1 à P5X, P3P et Kotone compris.
@@ -106,6 +123,40 @@ toutes les deux minutes, et le Grafana déjà en place qui l'affiche.
 - `hard-delete.php` et `purge-rate-limits.php` ne laissent pas de trace de succès : pas d'âge pour
   eux. Un retard RGPD se voit par `personadle_deletions_overdue`.
 - La clé est à poser à la main dans le `config.php` de prod (voir `TODO.md`).
+
+---
+
+## 2026-11-11 — Lot 7 : le profil ne déborde plus sur téléphone
+
+Le test de fumée de la prod (serveur maison) signalait **chaque nuit depuis au moins le
+2026-10-12** : « profil @390px — débordement horizontal +14px », « @480px +12px ». C'était
+l'alerte récurrente du salon 🤖┃bot.
+
+### La cause
+
+Les cartes du profil entrent en glissant depuis la droite (`.animate-right`,
+`translateX(28px)` → 0). À la première image, elles finissent à 403 px sur un écran de 390.
+Sur mobile, le navigateur élargit alors la **zone de mise en page** (404 px) et la **garde**
+après la fin de l'animation. La barre du bas, fixée de bord à bord (`left: 0; right: 0`),
+suit cette largeur et la page défile de côté. Le moindre recalcul de mise en page fait
+revenir la largeur à 390, d'où un bug difficile à voir à la main.
+
+### Pourquoi les tests ne le voyaient pas
+
+`tests-e2e/mobile_streak_usecases.spec.js` comparait `scrollWidth` à `window.innerWidth`.
+Or avec ce bug, `innerWidth` gonfle lui aussi (404) : le test passait. Seul le test de fumée
+du serveur maison, qui compare à la largeur fixe de l'écran, levait l'alerte.
+
+### Le correctif
+
+`.profile-container { overflow-x: clip; }` (`profile/profile-page.css`). `clip` et non
+`hidden` : pas de conteneur de défilement, les éléments `sticky` continuent de fonctionner.
+Volontairement local : un `overflow-x` sur `html` masquerait aussi les vrais débordements
+que le test de fumée doit attraper. Les cartes ont une ombre très légère (opacité 0,05,
+flou 12 px) : la coupe sur les bords du conteneur ne se voit pas.
+
+`tests-e2e/profil_debordement_mobile.spec.js` : profil à 390 et 480 px en mode mobile,
+comparé à la largeur **demandée**. Rouge avant le correctif (404 et 493 px), vert après.
 
 ---
 
