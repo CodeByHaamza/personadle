@@ -6,6 +6,7 @@ import { personaeCharacters } from "../personaeMode/database/personaeCharacters.
 import dailyPools from "../api/data/daily_pools.json";
 import { getDailyTarget } from "../js/gameCore.js";
 import {
+  answerEntry,
   expertWielders,
   expertLoreEntries,
 } from "../personaeMode/database/expert_lore/wielders.js";
@@ -352,6 +353,41 @@ describe("expert_lore", () => {
       "Baofu",
       "Futaba Sakura",
     ]);
+  });
+
+  it("révèle la persona du personnage répondu, pas celle tirée au sort", () => {
+    // Signalé le 2026-12-25 : répondre Yosuke sur « Susano-o » affichait le dessin
+    // de celui de Masao Inaba, parce que l'entrée tirée était la sienne.
+    const image = (tiree, reponse) =>
+      answerEntry(
+        personaeCharacters.find((p) => p.image === tiree),
+        personaeCharacters,
+        reponse
+      ).image;
+    expect(image("Inaba_Susano-o", "Yosuke Hanamura")).toBe("Susano-o");
+    expect(image("Susano-o", "Masao Inaba")).toBe("Inaba_Susano-o");
+    expect(image("Hermes", "Jun Kurosu")).toBe("Jun_Hermes");
+    expect(image("Jun_Hermes", "junpei iori")).toBe("Hermes");
+    expect(image("Prometheus", "Baofu")).toBe("Baofu_Prometheus");
+    expect(image("Baofu_Prometheus", "Futaba Sakura")).toBe("Prometheus");
+    // La forme de base avant ses variantes (Picaro, Telos)
+    expect(image("Orpheus_M", "Kotone Shiomi")).toBe("Orpheus_F");
+    // L'entrée tirée reste prioritaire dès que la réponse la porte
+    expect(image("Orpheus_M", "Aigis")).toBe("Orpheus_M");
+    expect(image("Orpheus_Telos", "Kotone Shiomi")).toBe("Orpheus_Telos");
+    // Abandon : pas de réponse, on montre l'entrée tirée
+    expect(image("Inaba_Susano-o", null)).toBe("Inaba_Susano-o");
+  });
+
+  it("toute réponse acceptée révèle une persona que ce personnage porte vraiment", () => {
+    for (const tiree of personaeCharacters) {
+      for (const nom of expertWielders(tiree.persona, personaeCharacters)) {
+        expect(
+          answerEntry(tiree, personaeCharacters, nom).user,
+          `${tiree.image} / ${nom}`
+        ).toContain(nom);
+      }
+    }
   });
 
   it("ne ramasse pas une persona simplement homographe au début du nom", () => {
