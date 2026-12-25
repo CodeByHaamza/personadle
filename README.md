@@ -213,7 +213,7 @@ Where to read next: **[CONTRIBUTING.md](CONTRIBUTING.md)** (branches, convention
 
 <img src="./.github/readme/head_team.svg" width="100%" alt="Who makes it">
 
-<a href="https://github.com/CodeByHaamza"><img src="./.github/readme/hamza.svg" width="100%" alt="Hamza Karrouchi — founder and lead developer, sole maintainer since mid-2025. Game design, front end, back end, content, interface, servers."></a>
+<a href="https://github.com/CodeByHaamza"><img src="./.github/readme/hamza.svg" width="100%" alt="Hamza — founder and lead developer, sole maintainer since mid-2025. Game design, front end, back end, content, interface, servers."></a>
 
 ### Thanks
 
