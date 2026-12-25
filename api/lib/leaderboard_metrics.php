@@ -33,9 +33,9 @@ const PERSONADLE_RATIO_PRIOR_GAMES = 20;
  *
  *  - 'daily' : la première partie de chaque mode, chaque jour (game_sessions.is_daily)
  *    — tout le monde à armes égales, un Rejouer ne fait pas monter ;
- *  - 'all'   : toutes les parties, Rejouer compris — la règle d'avant, décision
- *    produit de Hamza (« 100 victoires dans la journée valent 100 », cf.
- *    api/cron/leaderboard.php).
+ *  - 'all'   : toutes les parties, Rejouer compris — la règle d'avant.
+ *
+ * 'daily' confirmé par Hamza le 2026-12-25.
  *
  * Les deux vues restent servies (`?scope=`) ; seul le choix par défaut se règle
  * ici. Le cron met en cache la vue 'daily' ; la vue 'all' par période est
