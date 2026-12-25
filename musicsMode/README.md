@@ -2,7 +2,7 @@
 
 # 🎵 Mode Musique
 
-<img src="../img/preview/preview_music.png" alt="Aperçu du mode Musique" width="700">
+<img src="../.github/readme/mode_music.webp" alt="Aperçu du mode Musique" width="700">
 
 > **Reconnais l'extrait. Les fans purs et durs seulement.**
 

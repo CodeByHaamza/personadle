@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1678 tests Vitest (96 suites), 429 méthodes PHPUnit, 344 tests E2E,
+> Vérifié le 2026-08-26 : 1766 tests Vitest (101 suites), 449 méthodes PHPUnit, 353 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -30,6 +30,13 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('056_remember_tokens')`.
 - [x] **2.3.4 — Bumper `CACHE_VERSION` dans `sw.js`** (v106 → v107, fait le 2026-11-09) : `js/gameCore.js`,
       `css/global.css`, `lang/*.json` et `allOutAttackMode/modeAllOutAttack.js` changent.
+- [x] **2.3.5 — Jouer `sql/migrations/059_badges_festive.sql`** (fait le 2026-12-24 ; quinze badges, neuf titres et la table `worn_items`,
+      rejouable), avant la PR `develop → main` et **avant le 1er janvier** : `worn_items` ne compte rien
+      tant qu'elle n'existe pas. Puis
+      `INSERT IGNORE INTO schema_migrations (version) VALUES ('059_badges_festive')`.
+- [ ] **Mesures (`GET /api/metrics`)** : après la mise en ligne, ajouter `define('METRICS_KEY', '…');` au
+      `config.php` de prod, avec la même valeur que `~/.secrets/personadle_metrics` sur le serveur
+      maison. Sans elle l'endpoint répond 403 et le tableau Grafana reste vide. Aucune migration.
 - [ ] *(optionnel, 2.4)* **Erreurs JS des joueurs** : créer un salon Discord **privé** (staff),
       un webhook dedans, et ajouter `define('DISCORD_ERRORS_WEBHOOK', '…');` au `config.php` de
       prod (cf. `api/config.example.php`). Sans lui, `api/client_errors.php` range quand même
@@ -482,6 +489,8 @@ Léo et Damien, `reset --hard` sur Hostinger, PR ouvertes à recréer**. À ne f
 
 ## Points ouverts pour Hamza
 
+- [ ] **Nouveaux personnages**, surtout les anciens épisodes (P1, P2) — repris de `iddée_demander.txt`.
+      Le mode façon Cemantix / Pédantix, dans la même note, est décrit dans `AMELIORATIONS.md` §A.
 - [ ] **4 dessins de personas P1 non détournés** (`Houri`, `Bres`, `Mot`, `Verdandi`) — fond
       blanc ou papier, visible en jeu. À arbitrer avec Léo.
 - [ ] **`Orpheus ( Male )` porte la fiche de la famille Orpheus** — c'était la seule entrée du

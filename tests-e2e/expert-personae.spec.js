@@ -133,7 +133,10 @@ test.describe("Personae Expert — le lore", () => {
 
     const t = await cible(page);
     const texte = (await page.locator("#expertLoreText").textContent()).toLowerCase();
-    const base = t.persona.replace(/\s*\(.*?\)\s*/g, " ").trim().toLowerCase();
+    const base = t.persona
+      .replace(/\s*\(.*?\)\s*/g, " ")
+      .trim()
+      .toLowerCase();
     if (base.length >= 4) {
       // Le nom fuit s'il apparaît à une position qui n'est PAS précédée d'une
       // lettre : c'est ce qui distingue un mot DÉRIVÉ (terpsichore|an, le nom
@@ -165,6 +168,38 @@ test.describe("Personae Expert — le lore", () => {
     const texte = await page.locator("#expertLoreText").textContent();
     expect(texte.trim().length).toBeGreaterThan(0);
   });
+});
+
+test.describe("Personae Expert — la persona du personnage répondu", () => {
+  // Signalé le 2026-12-25 : « Susano-o » accepte Yosuke ET Masao, mais montrait
+  // toujours le dessin de l'entrée tirée au sort.
+  for (const [reponse, image] of [
+    ["Yosuke Hanamura", "Susano-o"],
+    ["Masao Inaba", "Inaba_Susano-o"],
+  ]) {
+    test(`répondre ${reponse} montre ${image}, même après rechargement`, async ({ page }) => {
+      await page.goto(EXPERT);
+      await attendrePret(page);
+      const masao = personaeCharacters.find((c) => c.image === "Inaba_Susano-o");
+      await page.evaluate(
+        (t) => localStorage.setItem("personaeExpert_personaeTarget", JSON.stringify(t)),
+        masao
+      );
+      await page.reload();
+      await attendrePret(page);
+      await page.waitForLoadState("networkidle");
+
+      await page.locator("#textbar").fill(reponse);
+      await page.locator("#guessButton").click();
+      const illustration = page.locator("#personaImage");
+      await expect(illustration).toHaveAttribute("src", `./database/img/${image}.webp`);
+      await expect(page.locator("#victoryText")).toContainText(reponse);
+
+      await page.reload();
+      await expect(illustration).toHaveAttribute("src", `./database/img/${image}.webp`);
+      await expect(page.locator("#victoryText")).toContainText(reponse);
+    });
+  }
 });
 
 test.describe("Personae Expert — abandon", () => {

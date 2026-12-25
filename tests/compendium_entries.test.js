@@ -139,9 +139,40 @@ const FIXTURE = {
 describe("buildChapters", () => {
   const chapters = buildChapters(FIXTURE, { lang: "fr" });
 
-  it("produit exactement les six chapitres, dans l'ordre du livre", () => {
+  it("produit exactement les sept chapitres, dans l'ordre du livre", () => {
     expect(Object.keys(chapters)).toEqual(CHAPTERS);
-    expect(CHAPTERS).toEqual(["badges", "titles", "wallpapers", "bonds", "challenges", "feats"]);
+    expect(CHAPTERS).toEqual([
+      "badges",
+      "titles",
+      "wallpapers",
+      "bonds",
+      "challenges",
+      "feats",
+      "holidays",
+    ]);
+  });
+
+  it("fêtes : l'ordre du serveur est gardé, et on compte celles dont il reste un badge", () => {
+    const fete = (id, status, from, owned) => ({
+      id,
+      status,
+      from,
+      to: from,
+      badge: { slug: id, owned },
+      title: null,
+    });
+    const data = {
+      holidays: [
+        fete("christmas", "active", "2026-12-20", true),
+        fete("new_year", "upcoming", "2027-01-01", false),
+      ],
+    };
+    const c = buildChapters(data);
+    expect(c.holidays.map((e) => [e.title, e.flavor])).toEqual([
+      ["key:holidays.name.christmas", "holidays.status_active"],
+      ["key:holidays.name.new_year", "holidays.status_upcoming"],
+    ]);
+    expect(chapterSummary(data, c).holidays).toEqual({ count: 2, kept: 1 });
   });
 
   it("badges : une entrée par badge, nom via clé i18n, triée du plus récent au plus ancien", () => {

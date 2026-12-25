@@ -43,8 +43,7 @@ describe(".htaccess — notes internes", () => {
     "expert_mode_content.md",
     "version-all.sh",
     "setup.sh",
-    "nom",
-    "iddée_demander.txt",
+    "idées en vrac.txt",
   ])("%s n'est pas servi", (file) => {
     expect(isDenied(file)).toBe(true);
   });

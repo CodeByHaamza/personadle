@@ -2,7 +2,7 @@
 
 # 🔍 Mode Classique
 
-<img src="../img/preview/preview_classic.png" alt="Aperçu du mode Classique" width="700">
+<img src="../.github/readme/mode_classic.webp" alt="Aperçu du mode Classique" width="700">
 
 > **Devine le personnage en 7 attributs. Vert, jaune ou rouge — chaque réponse est un indice.**
 
@@ -20,13 +20,6 @@
    - 🟥 **Rouge** : attribut différent
 4. Un bouton **Indice** se déverrouille après plusieurs essais.
 5. Un bouton **Abandonner** se déverrouille après 5 mauvaises réponses.
-
-<div align="center">
-<img src="../img/preview/preview_classic_victory.png" alt="Écran de victoire" width="600">
-
-_Écran de victoire — le personnage est révélé avec sa citation officielle_
-
-</div>
 
 ---
 
