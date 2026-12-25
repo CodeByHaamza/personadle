@@ -30,6 +30,10 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('056_remember_tokens')`.
 - [x] **2.3.4 — Bumper `CACHE_VERSION` dans `sw.js`** (v106 → v107, fait le 2026-11-09) : `js/gameCore.js`,
       `css/global.css`, `lang/*.json` et `allOutAttackMode/modeAllOutAttack.js` changent.
+> ⚠️ **Depuis le 2026-12-25, `develop` contient toute la 2.4** (#253, #255), qui n'est pas en prod et
+> attend les tests de Hamza. Un correctif urgent part donc de `main`, sur une branche `hotfix/*` :
+> un `develop → main` emporterait la 2.4 sans ses migrations 057 et 058.
+
 - [ ] **2.4 — Jouer `sql/migrations/057_event_code_titles.sql`** (lot 9 : un code
       événement peut accorder un titre ; `event_codes.badge_id` devient NULL-able,
       `event_codes.title_slug` ajoutée). **À jouer AVANT le `git pull` Hostinger** : sans
@@ -64,7 +68,8 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('059_badges_festive')`.
 - [x] **Mesures (`GET /api/metrics`)** : `METRICS_KEY` posée en prod le 2026-12-25, tableau Grafana
       en service.
-- [ ] **Jouer `sql/migrations/060_badges_images_webp.sql`** juste **après** le `git pull` (les PNG de
+- [x] **2.3.6 — Jouer `sql/migrations/060_badges_images_webp.sql`** (fait le 2026-12-25 : 30 PNG → 0,
+      89 images sur 89 en WebP) juste **après** le `git pull` (les PNG de
       badges sont devenus des `.webp`). Sans elle, seules l'admin et l'écran des cadeaux ont des
       images de badges manquantes. Rejouable. Puis
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('060_badges_images_webp')`.
