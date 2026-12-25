@@ -18,7 +18,7 @@
 // === IMPORTS ===
 import { personaeCharacters as originalCharacters } from "./database/personaeCharacters.js";
 import { portraitsMapPersonae as portraitsMap } from "./database/portraitsMapPersonae.js";
-import { expertWielders } from "./database/expert_lore/wielders.js";
+import { answerEntry, expertWielders } from "./database/expert_lore/wielders.js";
 import { personas } from "./database/persona.js";
 import { updateProfileStats } from "../profile/profileStats.js";
 
@@ -489,9 +489,14 @@ function initializeAutocomplete(input, personasList) {
 function showVictory(force = false, name = null) {
   // Fin de partie : la censure tombe des deux côtés — l'image apparaît, la fiche
   // reprend son texte brut.
+  // `revealed` : la persona du personnage RÉPONDU, qui peut différer de celle tirée
+  // au sort en Expert (Susano-o de Yosuke ou de Masao). `target` reste la référence
+  // pour tout ce que le serveur recalcule : session enregistrée, characterModeMap.
+  const revealed = force ? target : answerEntry(target, originalCharacters, name);
   if (EXPERT.isExpert) {
     if (personaImg && target) {
-      personaImg.src = `./database/img/${target.image}.webp`;
+      personaImg.src = `./database/img/${revealed.image}.webp`;
+      personaImg.alt = revealed.persona;
       setPersonaBoxVisible(true);
     }
     renderExpertLore(true);
@@ -511,14 +516,21 @@ function showVictory(force = false, name = null) {
   if (!force && target) {
     // ── Badge: Twin Blade (Yosuke & Yusuke Personae) ──────────────────────
     const norm = (s) => s.toLowerCase().trim();
-    const targetName = norm(target.persona);
+    const targetName = norm(revealed.persona);
+    // Un nom de persona ne suffit pas : Susano-o est aussi à Masao Inaba, Prometheus
+    // aussi à Baofu. On vérifie donc le porteur en plus du nom.
+    const revealedUsers = [revealed.user].flat();
     const yosukePersonas = ["jiraiya", "susano-o", "takehaya susano-o"];
     const yusukePersonas = ["goemon", "kamu susano-o", "gorokichi"];
 
     const profile = JSON.parse(localStorage.getItem("personaUserProfile")) || {};
     let profileUpdated = false;
 
-    if (yosukePersonas.includes(targetName) && !profile.foundYosuke) {
+    if (
+      yosukePersonas.includes(targetName) &&
+      revealedUsers.includes("Yosuke Hanamura") &&
+      !profile.foundYosuke
+    ) {
       profile.foundYosuke = true;
       profileUpdated = true;
     }
@@ -528,35 +540,35 @@ function showVictory(force = false, name = null) {
     }
 
     // ── Badge: Crimson Legacy (Picaro variants) ────────────────────────────
-    if (target.persona.toLowerCase().includes("picaro")) {
+    if (revealed.persona.toLowerCase().includes("picaro")) {
       if (!profile.picarosFound) profile.picarosFound = [];
-      if (!profile.picarosFound.includes(target.persona)) {
-        profile.picarosFound.push(target.persona);
+      if (!profile.picarosFound.includes(revealed.persona)) {
+        profile.picarosFound.push(revealed.persona);
         profileUpdated = true;
       }
     }
 
     // ── Nouveaux flags badges v2.1 ────────────────────────────────────────
     // Strega personas
-    if (["Hypnos"].includes(target.persona) && !profile.foundHypnos) {
+    if (["Hypnos"].includes(revealed.persona) && !profile.foundHypnos) {
       profile.foundHypnos = true;
       profileUpdated = true;
     }
-    if (["Moros"].includes(target.persona) && !profile.foundMoros) {
+    if (["Moros"].includes(revealed.persona) && !profile.foundMoros) {
       profile.foundMoros = true;
       profileUpdated = true;
     }
-    if (["Medea"].includes(target.persona) && !profile.foundMedea) {
+    if (["Medea"].includes(revealed.persona) && !profile.foundMedea) {
       profile.foundMedea = true;
       profileUpdated = true;
     }
 
     // Twin Fist (Makoto Nijima = Johanna/Anat, Akihiko = Polydeuces/Caesar)
-    if (["Johanna", "Anat"].includes(target.persona) && !profile.foundMakotoNijima) {
+    if (["Johanna", "Anat"].includes(revealed.persona) && !profile.foundMakotoNijima) {
       profile.foundMakotoNijima = true;
       profileUpdated = true;
     }
-    if (["Polydeuces", "Caesar"].includes(target.persona) && !profile.foundAkihiko) {
+    if (["Polydeuces", "Caesar"].includes(revealed.persona) && !profile.foundAkihiko) {
       profile.foundAkihiko = true;
       profileUpdated = true;
     }
@@ -569,29 +581,28 @@ function showVictory(force = false, name = null) {
         "Orpheus Telos",
         "Thanatos",
         "Thanatos Picaro",
-      ].includes(target.persona) &&
+      ].includes(revealed.persona) &&
       !profile.foundKotone
     ) {
       profile.foundKotone = true;
       profileUpdated = true;
     }
-    if (["Kala-Nemi"].includes(target.persona) && !profile.foundKen) {
+    if (["Kala-Nemi"].includes(revealed.persona) && !profile.foundKen) {
       profile.foundKen = true;
       profileUpdated = true;
     }
 
     // Tradition & Modernité
-    if (["Sukuna-Hikona", "Yamato-Takeru"].includes(target.persona) && !profile.foundNaotoPersona) {
+    if (
+      ["Sukuna-Hikona", "Yamato-Takeru"].includes(revealed.persona) &&
+      !profile.foundNaotoPersona
+    ) {
       profile.foundNaotoPersona = true;
       profileUpdated = true;
     }
-    // "Prometheus" existe pour 2 personnages différents (Futaba P5/P5R et Baofu
-    // P2EP, cf. personaeCharacters.js) — vérifier target.user en plus du nom de
-    // persona, sinon gagner sur Baofu débloquait ce flag par erreur.
-    const targetUsers = Array.isArray(target.user) ? target.user : [target.user];
     if (
-      ["Necronomicon", "Prometheus"].includes(target.persona) &&
-      targetUsers.includes("Futaba Sakura") &&
+      ["Necronomicon", "Prometheus"].includes(revealed.persona) &&
+      revealedUsers.includes("Futaba Sakura") &&
       !profile.foundFutabaPersona
     ) {
       profile.foundFutabaPersona = true;
@@ -599,7 +610,10 @@ function showVictory(force = false, name = null) {
     }
 
     // For Real (Ryuji)
-    if (["Captain Kidd", "Seiten Taisei"].includes(target.persona) && !profile.foundRyujiPersona) {
+    if (
+      ["Captain Kidd", "Seiten Taisei"].includes(revealed.persona) &&
+      !profile.foundRyujiPersona
+    ) {
       profile.foundRyujiPersona = true;
       profileUpdated = true;
     }
@@ -638,7 +652,7 @@ function showVictory(force = false, name = null) {
     victoryText.className = "victory-message failure-text";
   } else {
     const i18n = window.i18n || { t: (k, v) => k };
-    victoryText.innerHTML = `<span class="success-text">${i18n.t("modes.personae.correct", { name, persona: target.persona })}</span>`;
+    victoryText.innerHTML = `<span class="success-text">${i18n.t("modes.personae.correct", { name, persona: revealed.persona })}</span>`;
     victoryText.className = "victory-message success-text";
     showConfettiExplosion({ count: 30, spreadFrom: "bottom" });
   }
@@ -738,7 +752,10 @@ function handleGuess() {
   const found = users.some((u) => u.toLowerCase() === guess.toLowerCase());
 
   if (found) {
-    showVictory(false, guess);
+    // Casse du dataset, et mémorisé : un rechargement doit remontrer CETTE réponse.
+    const name = users.find((u) => u.toLowerCase() === guess.toLowerCase());
+    localStorage.setItem(EXPERT.key("personaeAnswer"), name);
+    showVictory(false, name);
   } else {
     showWrong(guess);
   }
@@ -798,6 +815,7 @@ function resetGame(random = false) {
   localStorage.removeItem(EXPERT.key("personaeAttempts"));
   localStorage.removeItem(EXPERT.key("personaeGameOver"));
   localStorage.removeItem(EXPERT.key("personaeForceReveal"));
+  localStorage.removeItem(EXPERT.key("personaeAnswer"));
   startGame(STATS_SCOPE);
 
   const nav = document.getElementById("modeNavigationContainer");
@@ -956,7 +974,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         // laissait la zone image vide au refresh (bug remonté par Hamza), alors que
         // l'abandon EN DIRECT (l.534) passe bien le nom.
         const owner = Array.isArray(target.user) ? target.user[0] : target.user;
-        showVictory(force, owner);
+        const answer = force ? null : localStorage.getItem(EXPERT.key("personaeAnswer"));
+        showVictory(force, answer || owner);
       }
     } catch (e) {
       resetGame();

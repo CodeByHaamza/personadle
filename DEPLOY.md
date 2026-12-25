@@ -341,10 +341,6 @@ Dans hPanel → **PhpMyAdmin** → sélectionner ta base → onglet **Importer**
 Ce fichier contient : schéma complet (23 tables) + seeds badges (60) + seeds wallpapers (7) +
 Social Link ranks + titres.
 
-> ⚠️ Ne pas utiliser `sql/hostinger_full.sql` — c'est une archive figée au 2026-05-06,
-> explicitement dépréciée dans son propre en-tête (schéma déjà périmé de plusieurs migrations).
-> `bdd_mysql.sql` contient tout ce qu'il contenait, à jour.
-
 ### Créer le compte admin
 
 1. S'inscrire normalement sur `https://personadle.net` avec ton pseudo admin

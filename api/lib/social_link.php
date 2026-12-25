@@ -25,6 +25,9 @@ const PERSONADLE_SL_XP_TABLE = [
     // lien entre deux joueurs, pas la difficulté ; un gros bonus pousserait à ne
     // plus jouer que ça et déformerait ce que la jauge raconte.
     'challenge_expert' => ['solo' => 25, 'mutual' => 50],
+    // Cadeaux de fête, une fois par ami et par an (api/lib/friend_gifts.php)
+    'gift_chocolate'   => ['solo' => 25, 'mutual' => 50],
+    'gift_white_day'   => ['solo' => 40, 'mutual' => 60],
 ];
 
 /**

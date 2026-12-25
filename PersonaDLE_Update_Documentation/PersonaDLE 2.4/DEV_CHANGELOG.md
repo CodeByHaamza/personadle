@@ -11,6 +11,35 @@
 
 ---
 
+## 2026-12-25 — Personae Expert : la persona du personnage répondu
+
+Signalé par Maskou : répondre Yosuke sur « Susano-o » affichait le dessin de celui de Masao
+Inaba. Une fiche Expert accepte tous les manieurs de la figure, mais la révélation montrait
+toujours l'entrée tirée au sort.
+
+### Détails techniques
+
+- `answerEntry()` (`expert_lore/wielders.js`) choisit l'entrée du personnage répondu. Sept cas
+  touchés : Susano-o, Hermes et Prometheus dans les deux sens, et Kotone sur Orpheus.
+- La réponse est mémorisée (`personaeAnswer`) : un rechargement affichait le premier manieur.
+- `foundYosuke` (badge Twin Blade) vérifie maintenant le manieur : gagner sur le Susano-o de
+  Masao le débloquait à tort, y compris en mode normal.
+- La session envoyée au serveur garde la cible tirée au sort : l'anti-triche ne change pas.
+
+---
+
+## 2026-12-25 — README : un jeu par section
+
+Le README précédent n'avait que le style de Persona 5. Chaque section prend maintenant l'univers d'un jeu, de P1 à P5X, P3P et Kotone compris.
+
+### Détails techniques
+
+- Images dans `.github/readme/` et non dans `img/` : `scripts/stamp_assets.js` calcule `CACHE_VERSION` à partir des médias de `img/`, donc changer une image du README vidait le cache de tous les joueurs.
+- `mode_*.webp` : de vraies parties, enregistrées sur la pile locale (site en anglais, joueur invité). Les menus sont masqués et le fond habillé aux couleurs du jeu ; le jeu lui-même n'est pas retouché.
+- `screen_*.webp` et `recap.webp` : compte de démo « Ren ». Les comptes créés par les tests E2E sont retirés du classement affiché.
+- `*.svg` : polices et images embarquées, animations coupées si le système demande moins de mouvement.
+- `img/preview/` (8 Mo de PNG) et `img/readme/` supprimés. Les README des six modes utilisent les nouvelles animations.
+
 ## Périmètre de la version
 
 La 2.4 est la mise à jour **« mobile, partage, Discord »**, ouverte le 2026-11-11. Son
@@ -56,6 +85,49 @@ site, préprod accessible par Tailscale, page de statut publique.
 - **« Puzzle commun du jour »** (une cible identique pour tous) : idée validée sur le
   principe, à cadrer avant d'en faire un lot — reportée à la 2.5 avec la salle à part
   (Archives de Velvet, Cognition) et l'OAuth Discord.
+
+---
+
+## 2026-12-25 — README animé, et six vieux schémas SQL en moins
+
+Le README de la branche 2.4 (bannière, citations et bandeaux animés, `img/readme/`) sort avant
+la version : il ne dépend de rien d'autre. Sans la phrase sur le classement quotidien, qui
+n'est pas encore en ligne.
+
+Supprimés, tous dans l'historique git si besoin :
+
+- `sql/bdd.sql` (PostgreSQL d'origine), `bdd_mariadb.sql` et `hostinger_full.sql` (dépréciés),
+  `hostinger_current_schema.sql`, `migration_hostinger_full.sql` et `sync_local_to_hostinger.sql`
+  (mai à juillet 2026, dépassés par `sql/migrations/`). `bdd_mysql.sql` reste la seule référence.
+- `nom` (vide) et `iddée_demander.txt`, dont les idées passent dans `TODO.md`.
+
+---
+
+## 2026-12-25 — `GET /api/metrics` : les chiffres du site pour Grafana
+
+Pour voir la santé du site sans ouvrir l'admin ni la base. L'hébergement mutualisé ne fait
+tourner aucun service : c'est le Prometheus du serveur maison qui vient lire cette page
+toutes les deux minutes, et le Grafana déjà en place qui l'affiche.
+
+### Détails techniques
+
+- `api/metrics.php` + `api/lib/metrics.php` : parties, victoires et joueurs par jour de Paris,
+  comptes, badges du jour, journal d'erreurs sur 24 h, âge des crons, demandes RGPD en retard,
+  objectif commun, versions de PHP et MariaDB. Des totaux seulement, aucun pseudo.
+- Clé propre `METRICS_KEY` (header `X-Metrics-Key`), pas `CRON_SECRET` : la maison lit, elle ne
+  doit pas pouvoir déclencher `hard-delete.php`. Vide = 403.
+- La session ouverte par `bootstrap.php` est détruite aussitôt : à 720 lectures par jour, les
+  fichiers de session (30 jours) s'accumuleraient.
+- Reste ouvert pendant la maintenance, sinon le tableau dirait « site en panne ».
+- Requêtes relevées sur la vraie base (MariaDB 12.3.4) : environ 30 ms.
+
+### Angles morts connus
+
+- « Aujourd'hui » se remet à zéro à minuit, heure de Paris : pour l'historique, lire
+  `day="yesterday"`, qui donne chaque journée complète.
+- `hard-delete.php` et `purge-rate-limits.php` ne laissent pas de trace de succès : pas d'âge pour
+  eux. Un retard RGPD se voit par `personadle_deletions_overdue`.
+- La clé est à poser à la main dans le `config.php` de prod (voir `TODO.md`).
 
 ---
 

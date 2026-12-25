@@ -21,6 +21,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../lib/validation.php';
 
 $pdo = pdo();
 
@@ -145,6 +146,8 @@ jsonSuccess([
     'profile' => [
         'avatar_data'         => $profile['avatar_data']         ?? null,
         'avatar_border_color' => $profile['avatar_border_color']  ?? '#ffffff',
+        // Contour illustré : rangé dans les réglages, seul champ de `settings` à être public.
+        'avatar_frame'        => personadle_public_avatar_frame($profile['settings'] ?? null, array_column($badges, 'badge_id')),
         'wallpaper_id'        => $profile['wallpaper_id']         ?? null,
         'profile_music_id'    => $profile['profile_music_id']     ?? null,
         'selected_badges'     => json_decode($profile['selected_badges'] ?? 'null') ?? [],

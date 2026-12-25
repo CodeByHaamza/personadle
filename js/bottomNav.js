@@ -336,6 +336,7 @@ function _openPlaySheet() {
   const progress = dailyProgress();
   sheet.innerHTML = buildPlaySheetHTML(progress);
   updatePlayBadge(progress);
+  sheet.inert = false;
   sheet.classList.add("is-open");
   document.getElementById("navPlayBtn")?.setAttribute("aria-expanded", "true");
   (
@@ -363,6 +364,8 @@ function _closePlaySheet() {
   const sheet = document.getElementById("navPlaySheet");
   if (!sheet?.classList.contains("is-open")) return;
   sheet.classList.remove("is-open");
+  // Fermée, elle n'est que glissée hors de l'écran : sans ça, Tab y entrerait encore.
+  sheet.inert = true;
   document.removeEventListener("keydown", _onSheetKey);
   const btn = document.getElementById("navPlayBtn");
   btn?.setAttribute("aria-expanded", "false");
@@ -403,6 +406,7 @@ export function initBottomNav() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") updatePlayBadge();
   });
+  window.addEventListener("personadle:game-logged", () => updatePlayBadge());
   window.addEventListener("storage", (e) => {
     if (e.key?.startsWith("dailyDone_")) updatePlayBadge();
   });
