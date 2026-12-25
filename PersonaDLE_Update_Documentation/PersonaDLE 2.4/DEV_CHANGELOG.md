@@ -11,6 +11,39 @@
 
 ---
 
+## 2026-12-25 — Futaba en PQ2, et la pastille Jazz
+
+Demande de Hamza : il manquait la Futaba de Persona Q2, et son portrait jazz n'avait pas la
+pastille.
+
+### Détails techniques
+
+- `img/avatar/futaba_pq2.jpg` : image d'origine, sans retouche (décision Hamza). Son fond à pois
+  diffère de l'anneau rouge des autres Voleurs fantômes, c'est voulu.
+- La pastille se lisait dans le nom du fichier ; celui de Futaba est `futaba_persona5.jpg`.
+  Liste `JAZZ_AVATARS` à la place : renommer le fichier aurait cassé le profil de qui le porte.
+- Pastille refaite : plaque noire, italique dorée, note qui se balance (fixe si l'appareil
+  demande moins d'animations).
+
+---
+
+## 2026-12-25 — Badges et fonds d'écran en WebP : 271 Mo → 12 Mo
+
+Premier coût du site sur téléphone : des badges PNG de 2048 px et jusqu'à 8 Mo, affichés en 80 px.
+
+### Détails techniques
+
+- `scripts/optimize_images.py` : badges en 512 px, fonds d'écran en 1440 px de large, et les
+  illustrations de la page 2.0. À relancer après l'ajout d'une image.
+- `tests/image_weight.test.js` refuse un PNG ou une image trop lourde dans ces dossiers, et
+  vérifie que chaque chemin (badges, fonds, `bdd_mysql.sql`) mène à un fichier.
+- Migration `060_badges_images_webp.sql` : `badges.image_path` (30 lignes), lu par l'admin et
+  l'écran des cadeaux. Rejouée sur une base vierge, résultat identique au schéma neuf.
+- Aucun profil touché : ils enregistrent l'identifiant du fond d'écran, pas son chemin.
+- Les PNG restent dans l'historique git jusqu'à sa purge.
+
+---
+
 ## 2026-12-25 — Personae Expert : la persona du personnage répondu
 
 Signalé par Maskou : répondre Yosuke sur « Susano-o » affichait le dessin de celui de Masao
