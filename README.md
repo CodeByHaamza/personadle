@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./img/readme/banner.svg" width="100%" alt="PersonaDLE — the daily guessing game">
+<a href="https://personadle.net"><img src="./.github/readme/hero.svg" width="100%" alt="PersonaDLE — guess today's Persona character. Six modes, a new target every day, from Persona 1 to Persona 5X."></a>
 
-<img src="./img/readme/quotes.svg" width="100%" alt="I am thou, thou art I...">
+<br>
 
 [![Play](https://img.shields.io/badge/▶%20play-personadle.net-E60012?style=for-the-badge&labelColor=0D0D0D)](https://personadle.net)
 [![Release](https://img.shields.io/github/v/release/CodeByHaamza/personadle?style=for-the-badge&label=release&color=E60012&labelColor=0D0D0D)](https://github.com/CodeByHaamza/personadle/releases)
@@ -11,35 +11,26 @@
 [![Discord](https://img.shields.io/badge/Discord-the%20Velvet%20Room-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=0D0D0D)](https://discord.gg/wpMdGGDp3y)
 [![License](https://img.shields.io/badge/code-MIT-FFFFFF?style=for-the-badge&labelColor=0D0D0D)](LICENSE.txt)
 
-### Guess today's Persona character.
-
-**Six modes**, a **new target every day** at midnight (Paris time), from *Persona 1* to *Persona 5X*.<br>
-*Classic · Emoji · Silhouette · All-Out Attack · Personae · Music* — each with its **Expert** twin.
-
 ![Vanilla JS](https://img.shields.io/badge/Vanilla%20JS-no%20framework-F7DF1E?style=flat-square&logo=javascript&logoColor=black&labelColor=0D0D0D)
 ![PHP](https://img.shields.io/badge/PHP%208.2-PDO-8892BF?style=flat-square&logo=php&logoColor=white&labelColor=0D0D0D)
 ![MariaDB](https://img.shields.io/badge/MariaDB-32%20tables-003545?style=flat-square&logo=mariadb&logoColor=white&labelColor=0D0D0D)
 ![i18n](https://img.shields.io/badge/i18n-EN%20FR%20ES%20DE%20IT%20PT-E60012?style=flat-square&labelColor=0D0D0D)
 
-<br>
-
-<img src="./img/preview/home.png" width="88%" alt="PersonaDLE home — six game modes">
-
-<br>
-
-[**▶ Play**](#-play) &nbsp;·&nbsp;
-[**🎯 Modes**](#-six-modes-twelve-ways-to-play) &nbsp;·&nbsp;
-[**✨ Features**](#-features) &nbsp;·&nbsp;
-[**🆕 What's new**](#-whats-new) &nbsp;·&nbsp;
-[**🛠️ Under the hood**](#️-under-the-hood) &nbsp;·&nbsp;
-[**🧑‍💻 Run it locally**](#-run-it-locally) &nbsp;·&nbsp;
-[**💬 Community**](#-community)
+[**▶ Play**](#play) &nbsp;·&nbsp;
+[**🎯 Modes**](#modes) &nbsp;·&nbsp;
+[**✨ Features**](#features) &nbsp;·&nbsp;
+[**🆕 What's new**](#news) &nbsp;·&nbsp;
+[**🛠️ Under the hood**](#hood) &nbsp;·&nbsp;
+[**🧑‍💻 Run it locally**](#local) &nbsp;·&nbsp;
+[**💬 Community**](#community)
 
 </div>
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
-## 🎮 Play
+<a id="play"></a>
+
+<img src="./.github/readme/head_play.svg" width="100%" alt="Play — new targets every day at midnight">
 
 Every day at midnight (Paris time), each mode draws a new target. Guess it with the clues you're given,
 compare with your friends, keep your streak alive.
@@ -52,71 +43,63 @@ compare with your friends, keep your streak alive.
 
 > 🇫🇷 🇪🇸 🇩🇪 🇮🇹 🇵🇹 The whole game is available in six languages, auto-detected from your browser.
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
-## 🎯 Six modes, twelve ways to play
+<a id="modes"></a>
 
-<img src="./img/readme/band_modes.svg" width="100%" alt="Six modes — twelve ways to play">
+<img src="./.github/readme/head_modes.svg" width="100%" alt="Six modes, each one with an Expert twin">
+
+Real games, recorded on the site and dressed in the colours of each Persona.
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="./img/preview/preview_classic.png" alt="Classic" width="360"><br><b>🔍 Classic</b><br><sub>Compare traits — Arcana, gender, age, game, Persona — with colour-coded feedback.</sub></td>
-    <td align="center" width="33%"><img src="./img/preview/preview_emoji.png" alt="Emoji" width="360"><br><b>😀 Emoji</b><br><sub>Four emojis describe a character. One new emoji every wrong guess.</sub></td>
-    <td align="center" width="33%"><img src="./img/preview/preview_all_out_attack.png" alt="All-Out Attack" width="360"><br><b>⚔️ All-Out Attack</b><br><sub>Recognise the finisher animation, from a blurred frame to the full sequence.</sub></td>
+    <td width="50%" valign="top"><img src="./.github/readme/mode_classic.webp" width="100%" alt="Classic mode: four guesses to find Yu Narukami"><br><b>Classic</b><br>Name a character and compare: Arcana, gender, age, game, Persona.<br>Green is right, yellow is close, red is wrong.</td>
+    <td width="50%" valign="top"><img src="./.github/readme/mode_emoji.webp" width="100%" alt="Emoji mode: three emojis to find Kotone Shiomi"><br><b>Emoji</b><br>A few emojis describe a character.<br>Every wrong guess adds one.</td>
   </tr>
   <tr>
-    <td align="center"><img src="./img/preview/preview_shadow.png" alt="Silhouette" width="360"><br><b>🖤 Silhouette</b><br><sub>A black shape that sharpens with each attempt. Right-click can't cheat it.</sub></td>
-    <td align="center"><img src="./img/preview/preview_personae.png" alt="Personae" width="360"><br><b>👤 Personae</b><br><sub>Here's the Persona — who wields it? From Orpheus to the Kanzato brothers.</sub></td>
-    <td align="center"><img src="./img/preview/preview_music.png" alt="Music" width="360"><br><b>🎵 Music</b><br><sub>A few seconds of a track. 80+ songs, P1 → P5X, Q and Q2 included.</sub></td>
+    <td width="50%" valign="top"><img src="./.github/readme/mode_aoa.webp" width="100%" alt="All-Out Attack mode: Joker's finisher, blurred then revealed"><br><b>All-Out Attack</b><br>A finisher plays, blurred.<br>It gets sharper with every guess.</td>
+    <td width="50%" valign="top"><img src="./.github/readme/mode_silhouette.webp" width="100%" alt="Silhouette mode: a black shape turns out to be Makoto Yuki"><br><b>Silhouette</b><br>A black shape, seen from too close.<br>It zooms out with every guess.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="./.github/readme/mode_personae.webp" width="100%" alt="Personae mode: Apollo belongs to Tatsuya Suou"><br><b>Personae</b><br>Here is the Persona. Who wields it?<br>From Orpheus to the Kanzato brothers.</td>
+    <td width="50%" valign="top"><img src="./.github/readme/mode_music.webp" width="100%" alt="Music mode: a few seconds of Dream of Butterfly"><br><b>Music</b><br>Press play, name the track.<br>80+ songs, from Persona 1 to 5X, Q and Q2 included.</td>
   </tr>
 </table>
 
-**⚡ Expert Mode** — every mode has a harder twin, earned by playing: a single quote instead of traits,
+**Expert mode.** Every mode has a harder twin, earned by playing: a single quote instead of traits,
 one _lying_ emoji, a flash you trigger yourself, a frozen black-and-white blur, lyrics without audio,
 the Persona's real myth with its name masked. Expert keeps its own targets, stats and leaderboard.
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
-
-## ✨ Features
-
-<img src="./img/readme/band_features.svg" width="100%" alt="Features">
-
-<table>
-  <tr>
-    <td width="33%">🎖️ <b>89 badges</b><br><sub>Some secret, one you earn <i>together</i> with a friend, all verified server-side.</sub></td>
-    <td width="33%">🏅 <b>Titles & Compendium</b><br><sub>Equip a title; every deed is written, dated, in your Compendium.</sub></td>
-    <td width="33%">🖼️ <b>Profile card</b><br><sub>A shareable PNG of your profile — 8 themes, 39 wallpapers, copy straight to Discord.</sub></td>
-  </tr>
-  <tr>
-    <td>👥 <b>Friends & Social Links</b><br><sub>Friend codes, P4 TV / calling-card animations, ranks 1 → 10 per Arcana.</sub></td>
-    <td>⚔️ <b>Challenges</b><br><sub>Send your daily game to a friend — normal or Expert — and compare.</sub></td>
-    <td>🏆 <b>Leaderboard</b><br><sub>By mode, period and dimension (Normal / Expert), friends-only scope.</sub></td>
-  </tr>
-  <tr>
-    <td>☁️ <b>Cloud sync</b><br><sub>Offline-first; the server is the source of truth once you log in.</sub></td>
-    <td>🎨 <b>Persona 5 UI</b><br><sub>Dark mode, colour-blind palette, profile music, atelier for everything you customise.</sub></td>
-    <td>🛡️ <b>Admin & anti-cheat</b><br><sub>Moderation panel, event codes, daily target recomputed on the server.</sub></td>
-  </tr>
-</table>
-
-<details>
-<summary><b>More screenshots</b> — profile, leaderboard, friends</summary>
 <br>
+
+<a id="features"></a>
+
+<img src="./.github/readme/head_features.svg" width="100%" alt="Features">
+
 <table>
   <tr>
-    <td><img src="./img/preview/profile.png" alt="Profile" width="400"></td>
-    <td><img src="./img/preview/leaderboard.png" alt="Leaderboard" width="400"></td>
+    <td width="32%" rowspan="2" valign="top" align="center"><img src="./.github/readme/recap.webp" width="100%" alt="Your year: an animated recap that goes through the look of every Persona game"><br><b>Your year</b><br><sub>An animated recap, each page in the style of a Persona game. Save it as an image or a video.</sub></td>
+    <td width="68%" valign="top"><img src="./.github/readme/screen_profile.webp" width="100%" alt="Profile page with statistics, title and badges"><br><b>Profile</b><br><sub>89 badges, titles, animated avatar frames, 39 wallpapers and a profile song.</sub></td>
   </tr>
   <tr>
-    <td><img src="./img/preview/friends.png" alt="Friends & Social Link" width="400"></td>
-    <td><img src="./img/preview/preview_classic_victory.png" alt="Classic — victory" width="400"></td>
+    <td valign="top"><img src="./.github/readme/screen_leaderboard.webp" width="100%" alt="Leaderboard with its podium"><br><b>Leaderboard</b><br><sub>By mode, by period, in Normal or Expert, among everyone or only your friends.</sub></td>
   </tr>
 </table>
-</details>
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="./.github/readme/screen_friends.webp" width="100%" alt="Friends list"><br><b>Friends and Social Links</b><br><sub>Add friends with a code, send them your daily game as a challenge, raise your bond past rank 10.</sub></td>
+    <td width="50%" valign="top"><img src="./.github/readme/screen_compendium.webp" width="100%" alt="The Compendium, an open book listing unlocked badges"><br><b>Compendium</b><br><sub>Everything you unlocked, with its date, in a Velvet Room book.</sub></td>
+  </tr>
+</table>
 
-## 🆕 What's new
+Also: progress synced across devices, dark mode, a colour-blind palette, and an app you can install on your phone.
+
+<br>
+
+<a id="news"></a>
+
+<img src="./.github/readme/head_news.svg" width="100%" alt="What's new — 2.3, the Kotone Shiomi update">
 
 **2.3 — September 2026** · _Kotone Shiomi_
 
@@ -146,11 +129,13 @@ the Persona's real myth with its name masked. Expert keeps its own targets, stat
 📖 Player changelogs: [2.3](./PersonaDLE_Update_Documentation/PersonaDLE%202.3/PersonaDLE_Update.html) · [2.2](./PersonaDLE_Update_Documentation/PersonaDLE%202.2/PersonaDLE_Update.html) · [2.1](./PersonaDLE_Update_Documentation/PersonaDLE%202.1/PersonaDLE_Update.html) ·
 🔧 Dev changelogs: [2.3](./PersonaDLE_Update_Documentation/PersonaDLE%202.3/DEV_CHANGELOG.md) · [2.2](./PersonaDLE_Update_Documentation/PersonaDLE%202.2/DEV_CHANGELOG.md) · [2.1](./PersonaDLE_Update_Documentation/PersonaDLE%202.1/DEV_CHANGELOG.md) · [2.0](./PersonaDLE_Update_Documentation/PersonaDLE%202.0/DEV_CHANGELOG.md)
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
-## 🛠️ Under the hood
+<a id="hood"></a>
 
-No framework, no bundler, no build step. The front end is plain ES modules; the back end is PHP with
+<img src="./.github/readme/head_hood.svg" width="100%" alt="Under the hood — no framework, no bundler, no build step">
+
+The front end is plain ES modules; the back end is PHP with
 prepared statements only; the database is the source of truth.
 
 ```
@@ -184,9 +169,11 @@ ESLint+Prettier→ lint + format · i18n / data / daily-pool consistency checks
 
 Supported browsers: Chrome 90+, Firefox 88+, Safari 14+ (iOS 14+), Edge 90+.
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
-## 🧑‍💻 Run it locally
+<a id="local"></a>
+
+<img src="./.github/readme/head_local.svg" width="100%" alt="Run it locally">
 
 ```bash
 git clone https://github.com/CodeByHaamza/personadle.git && cd personadle
@@ -203,63 +190,35 @@ Where to read next: **[CONTRIBUTING.md](CONTRIBUTING.md)** (branches, convention
 **[DEPLOY.md](DEPLOY.md)** (release procedure, migrations) · **[ROADMAP.md](ROADMAP.md)** (what's next) ·
 **[tests/README.md](tests/README.md)** and **[tests-e2e/README.md](tests-e2e/README.md)** (the test pyramid).
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
-## 💬 Community
+<a id="community"></a>
 
-<img src="./img/readme/band_community.svg" width="100%" alt="Community — join the Velvet Room">
+<img src="./.github/readme/head_community.svg" width="100%" alt="The Velvet Room — come and talk on Discord">
 
 - **Discord — PersonaDLE** · [discord.gg/wpMdGGDp3y](https://discord.gg/wpMdGGDp3y): daily puzzle announcements, weekly top 3, the Velvet Room Arcana test, profile gallery, bug reports and ideas (one thread each — every thread gets a status).
 - **Discord — Le Grimoire du Cœur** · [discord.gg/CfR8UHXTAE](https://discord.gg/CfR8UHXTAE): our French partner server, the most active.
 - **Bugs & ideas** · [GitHub issues](https://github.com/CodeByHaamza/personadle/issues) work too.
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
-## 👥 Credits
+<a id="team"></a>
 
-### Core team
+<img src="./.github/readme/head_team.svg" width="100%" alt="Who makes it">
 
-<table>
-  <tr>
-    <td align="center">
-      <img src="https://github.com/CodeByHaamza.png" width="96" alt="Hamza"><br>
-      <b>Hamza Karrouchi</b><br>
-      <sub>Founder & lead developer — game design, logic, backend, UI, content, ops. Sole maintainer since mid-2025.</sub>
-    </td>
-  </tr>
-</table>
-
-### Contributors
-
-PersonaDLE started as a small team in spring 2025. These people shaped its early days.
-
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="https://github.com/L2GENDAIRE.png" width="80" alt="Léo"><br>
-      <b>Léo (L2GENDAIRE)</b><br><sub>Data & design, 2025 — original character database, layout, portraits</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="https://github.com/Corbover.png" width="80" alt="Damien"><br>
-      <b>Damien (Corbover)</b><br><sub>Front end, 2026 — CSS modularisation, responsive groundwork</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="https://i.pinimg.com/736x/db/c8/93/dbc8933b2e2b02ae9aca23fc78ea9107.jpg" width="80" alt="Dzulian"><br>
-      <b>Dzulian</b><br><sub>Consultant — Persona 1 & 2 ideas and data accuracy</sub>
-    </td>
-  </tr>
-</table>
+<a href="https://github.com/CodeByHaamza"><img src="./.github/readme/hamza.svg" width="100%" alt="Hamza Karrouchi — founder and lead developer, sole maintainer since mid-2025. Game design, front end, back end, content, interface, servers."></a>
 
 ### Thanks
 
+- **[Léo](https://github.com/L2GENDAIRE)** for the original character database and design (2025), **[Damien](https://github.com/Corbover)** for part of the CSS (2026), **Dzulian** for Persona 1 & 2 accuracy.
 - **[Smashdle](https://smashdle.net/)** (Pimeko) for the concept, **[Pokedle](https://github.com/maxm33/pokedle)** for the early codebase reference.
 - <img src="img/credits/arati_youtube.jpg" width="22" height="22" alt="" align="absmiddle"> **[Arati](https://www.youtube.com/@Arati_Persona)** for featuring PersonaDLE, and <img src="img/credits/faz_youtube.jpg" width="22" height="22" alt="" align="absmiddle"> **[Faz](https://www.youtube.com/@FazPersona)** for the All-Out Attack footage.
 - The **[Megami Tensei Wiki](https://megamitensei.fandom.com/)** for character data, r/persona4golden and both Discord servers for testing and endless feedback.
 - **Atlus / SEGA** for the universe, **Shoji Meguro** for the music.
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
-## ⚖️ License & disclaimer
+## License & disclaimer
 
 The **source code** is released under the [MIT License](LICENSE.txt). The **game assets** — character
 names, portraits, artwork, music, logos, quotes and any other Persona / Shin Megami Tensei content —
@@ -274,7 +233,7 @@ honoured.
 free, we didn't have the budget to commission artists; we deeply respect them and would prioritise
 working with human artists if PersonaDLE ever received support.</sub>
 
-<img src="./img/readme/divider.svg" width="100%" alt="">
+<br>
 
 <p align="center">
   <strong>"I am thou, thou art I… And together, we'll reach the truth."</strong><br>
