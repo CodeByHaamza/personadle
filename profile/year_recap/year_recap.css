@@ -1,0 +1,253 @@
+/* profile/year_recap/year_recap.css — visionneuse de « Ton année » */
+
+.year-recap:not(.hidden) {
+  position: fixed;
+  inset: 0;
+  /* .modal impose width: 100% : sans ça, le padding fait déborder la page */
+  box-sizing: border-box;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 12px;
+  background: rgba(4, 5, 16, 0.92);
+}
+.yr-stage {
+  position: relative;
+  flex-shrink: 0;
+}
+.yr-canvas {
+  display: block;
+  height: min(92dvh, calc(92vw * 16 / 9));
+  width: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  touch-action: pan-y;
+}
+.yr-close,
+.yr-nav {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.yr-close {
+  top: 12px;
+  right: 12px;
+}
+.yr-nav {
+  bottom: 12px;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.yr-nav--prev {
+  left: 8px;
+}
+.yr-nav--next {
+  right: 8px;
+}
+.yr-nav:disabled {
+  visibility: hidden;
+}
+.yr-close:focus-visible,
+.yr-nav:focus-visible,
+.yr-tab:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.yr-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 230px;
+}
+.yr-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.yr-social {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.yr-social .share-btn {
+  min-height: 38px;
+  padding: 6px;
+  font-size: 0.78rem;
+}
+/* Sur téléphone, « Partager » ouvre toutes les applis, avec l'image dedans */
+.yr-social[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  .yr-actions:has([data-yr="share"]:not([hidden])) ~ .yr-social {
+    display: none;
+  }
+}
+.yr-status {
+  min-height: 2.6em;
+  margin: 0;
+  color: #fff;
+  font-size: 0.85rem;
+}
+.yr-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.yr-tab {
+  min-height: 0;
+  padding: 7px 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0.72;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.yr-tab:hover:not(:disabled) {
+  opacity: 1;
+}
+.yr-tab[aria-current="true"] {
+  border-color: #fff;
+  opacity: 1;
+  transform: translateX(-10px);
+}
+.yr-tab--velvet {
+  background: #1c2f9a;
+}
+.yr-tab--p1 {
+  background: #6b2260;
+}
+.yr-tab--p2 {
+  background: #8f0f1b;
+}
+.yr-tab--p3 {
+  background: #0668b3;
+}
+.yr-tab--p4 {
+  background: #ffe100;
+  color: #1a1a1a;
+}
+.yr-tab--p5 {
+  background: #d9001b;
+}
+.yr-tab--p5x {
+  background: #1b1b22;
+  box-shadow: inset 4px 0 #00e5ff;
+}
+.yr-actions[hidden],
+.yr-video-ready[hidden],
+.yr-recording[hidden] {
+  display: none;
+}
+.yr-video-ready,
+.yr-recording {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.year-recap .share-btn.yr-video {
+  color: #fff;
+  background: linear-gradient(100deg, #d9001b, #7d1fd1);
+}
+.yr-recording progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #d9001b;
+}
+.is-recording .yr-nav {
+  visibility: hidden;
+}
+
+/* Jusqu'à dix-huit onglets : deux colonnes, sinon ils sortent de l'écran */
+@media (min-width: 769px) {
+  .yr-tools {
+    width: 300px;
+  }
+  .yr-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .yr-tab[aria-current="true"] {
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .year-recap:not(.hidden) {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+  }
+  .yr-canvas {
+    height: min(calc(100dvh - 196px), calc(94vw * 16 / 9));
+  }
+  /* Sans partage natif, la rangée des réseaux prend sa place sous l'image */
+  .yr-stage:has(+ .yr-tools [data-yr="share"][hidden]) .yr-canvas {
+    height: min(calc(100dvh - 246px), calc(94vw * 16 / 9));
+  }
+  .yr-social {
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+  }
+  .yr-tools {
+    width: 100%;
+    gap: 8px;
+    align-items: center;
+  }
+  .yr-tabs {
+    flex-direction: row;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-sizing: border-box;
+    padding: 0 8px;
+    order: -1;
+  }
+  .yr-tab {
+    flex-shrink: 0;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+  }
+  .yr-tab[aria-current="true"] {
+    transform: none;
+  }
+  .yr-actions,
+  .yr-video-ready,
+  .yr-recording {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .yr-actions .share-btn,
+  .yr-video-ready .share-btn,
+  .yr-recording .share-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+  .yr-status {
+    min-height: 1.2em;
+    text-align: center;
+  }
+}

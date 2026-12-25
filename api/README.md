@@ -44,6 +44,7 @@ api/
 ├── sessions.php            ← POST /api/sessions
 ├── sessions_today.php      ← GET /api/sessions_today (première partie du jour de mes amis)
 ├── community-stats.php     ← GET /api/community-stats
+├── metrics.php             ← GET /api/metrics (totaux au format Prometheus, clé X-Metrics-Key)
 ├── .htaccess               ← Routing Apache
 │
 ├── lib/                    ← Logique pure/testable sans BDD, extraite des endpoints
@@ -68,6 +69,7 @@ api/
 │   ├── recover-streak.php  ← POST /api/user/recover-streak
 │   ├── list.php            ← GET /api/user/list (browse players)
 │   ├── search.php          ← GET /api/user/search?q=
+│   ├── holidays.php        ← GET /api/user/holidays
 │   └── public.php          ← GET /api/user/public?code=|pseudo=|id=
 │
 ├── friends/                ← Système d'amis
@@ -77,7 +79,7 @@ api/
 │   └── index.php           ← GET / POST / PATCH / DELETE /api/messages
 │
 ├── social-links/           ← Social Link XP & rangs
-│   └── index.php           ← GET /api/social-links/:linkId, GET /by-friend/:id, GET /rankup-notifs, POST /by-friend/:id/interact
+│   └── index.php           ← GET /api/social-links/:linkId, GET /by-friend/:id, GET /rankup-notifs, GET /gifts, POST /by-friend/:id/interact
 │
 ├── leaderboard/            ← Classements
 │   └── index.php           ← GET /api/leaderboard
@@ -148,6 +150,7 @@ api/
 | `POST`  | `/api/sessions`        | Enregistrer une partie — calcule streaks, incrémente user_stats ; `guesses[]` optionnel (migration 041) |
 | `GET`   | `/api/sessions_today`  | `?mode=&expert=` — première partie du jour de chaque ami (résultat, essais, suite des essais) ; 403 `play_first` tant que la sienne n'est pas finie |
 | `GET`   | `/api/community-stats` | % joueurs ayant trouvé le personnage du jour                    |
+| `GET`   | `/api/metrics`         | Totaux du site (parties, joueurs, journal, crons) en texte Prometheus — header `X-Metrics-Key` ; 403 tant que `METRICS_KEY` est vide |
 
 ### Utilisateur
 
@@ -160,6 +163,7 @@ api/
 | `POST`   | `/api/user/migrate`            | Importer localStorage → BDD (idempotent)              |
 | `GET`    | `/api/user/compare?friend_id=` | Comparaison stats + XP Social Link avec un ami (cooldown 72h) |
 | `POST`   | `/api/user/recover-streak`     | Restaurer une streak perdue (cooldown 60 jours enforced serveur) |
+| `GET`    | `/api/user/holidays`           | Fêtes en cours et à venir, avec l'avancement du joueur |
 | `GET`    | `/api/user/list`               | Liste paginée de tous les joueurs                     |
 | `GET`    | `/api/user/search?q=`          | Recherche par pseudo ou code ami                      |
 | `GET`    | `/api/user/public?code=\|pseudo=\|id=` | Profil public (pseudo, avatar, border, badges, titre) |
@@ -191,6 +195,7 @@ api/
 | `GET`   | `/api/social-links/:linkId`            | Détail d'un Social Link par son id (numérique)  |
 | `GET`   | `/api/social-links/by-friend/:friendId`| Récupère (ou crée) le Social Link avec un ami   |
 | `GET`   | `/api/social-links/rankup-notifs`      | Notifications de montée de rang en attente      |
+| `GET`   | `/api/social-links/gifts`              | Cadeau ouvert aujourd'hui, amis déjà servis, amis qui m'en ont offert un |
 | `POST`  | `/api/social-links/by-friend/:friendId/interact` | Gagner de l'XP (action type, mutuel ×2) — l'ancienne route `POST /:linkId/interact` a été retirée |
 
 ### Leaderboard
@@ -262,7 +267,7 @@ Sécurité activée automatiquement :
 
 - **CORS** : whitelist d'origines exactes (pas de wildcard quand `credentials: include`)
 - **Headers** : `Content-Security-Policy`, `Strict-Transport-Security` (prod), `X-Frame-Options`, `X-Content-Type-Options`
-- **Maintenance** : `personadle_maintenance_gate()` (lib/moderation.php, appelé en fin de bootstrap) répond **503 `{"error":"maintenance"}`** à tout endpoint quand `site_settings.maintenance_enabled = 1` — sauf `auth/(me|login|logout)`, `admin/`, `cron/`, CLI, et les admins connectés (flag mis en cache 60 s en session)
+- **Maintenance** : `personadle_maintenance_gate()` (lib/moderation.php, appelé en fin de bootstrap) répond **503 `{"error":"maintenance"}`** à tout endpoint quand `site_settings.maintenance_enabled = 1` — sauf `auth/(me|login|logout)`, `metrics`, `admin/`, `cron/`, CLI, et les admins connectés (flag mis en cache 60 s en session)
 - **Rate limiting** : table SQL `rate_limits` (helper `rateLimit()`, partagé entre instances) — login 5/15 min (50 hors prod), register 5/15 min (50 hors prod), sessions 15/15 min, friends-add 10/15 min, social-link-interact 30/15 min, messages-send 20/15 min
   - La clé par IP vient de `getClientIp()` → `REMOTE_ADDR`. **`X-Forwarded-For` n'est jamais lu** tant que `REMOTE_ADDR` n'est pas listé dans `TRUSTED_PROXIES` (`api/config.php`, vide par défaut) : un header client validé sur sa forme ne prouve rien sur sa provenance, et le faire varier suffisait à repartir d'un compteur neuf (corrigé le 2026-09-09, cf. `api/lib/client_ip.php`)
 - **Erreurs** : `display_errors` coupé en prod (`log_errors` seul) — pas de fuite de stack trace
@@ -279,6 +284,7 @@ define('DB_NAME',  'personadle');
 define('DB_USER',  'personadle_user');
 define('DB_PASS',  'your_password');
 define('CRON_SECRET', 'your_cron_secret'); // vérifié via le header X-Cron-Key
+define('METRICS_KEY', '');                 // vérifié via X-Metrics-Key ; vide = /api/metrics fermé
 ```
 
 > `ALLOWED_ORIGINS` n'est **pas** une constante de config — la liste des origines CORS

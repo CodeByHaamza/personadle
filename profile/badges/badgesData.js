@@ -967,6 +967,171 @@ export const badgesList = [
     check: (stats, profile) => profile?.eventBadges?.golden_week === true,
   },
   {
+    id: "silent_night",
+    name: "Silent Night",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_Silent_Night.webp",
+    condition: "Play between December 24 and 26",
+    description:
+      "Hee-ho-ho-ho! The Frosts have trimmed the tree and kept you a seat by the fire. Even the Shadows are taking the night off.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "first_dawn",
+    name: "First Dawn",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_First_Dawn.webp",
+    condition: "Play between January 1 and 3",
+    description:
+      "The first sunrise of the year, seen through the shrine gate. Whatever was sealed last year, a new contract begins today.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "power_of_bonds",
+    name: "Power of Bonds",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_Power_Of_Bonds.webp",
+    condition: "Play between January 15 and February 14, 2027, and reach the community goal together",
+    description:
+      "Alone, a thread snaps. Nine thousand of them hold up the sky. Yours is in there somewhere.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "hee_ho_friend",
+    name: "Hee-Ho, Friend!",
+    category: BADGE_CATEGORIES.SECRET,
+    img: BADGE_IMG_BASE + "Badge_Hee_Ho_Friend.webp",
+    condition: "Click the holiday mascot 10 times on the home page",
+    description:
+      "You kept poking it. It kept hopping. That is how demon negotiation is supposed to go, hee-ho.",
+    secret: true,
+    check: (_stats, profile) => !!profile?.mascotFriend, // js/season.js, 10 clics
+  },
+  {
+    id: "velvet_memories",
+    name: "Velvet Memories",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_Velvet_Memories.webp",
+    condition: "Open your year recap",
+    description:
+      "Every name you guessed, every day you came back: the Compendium kept a page for each. Turn it, and the butterfly remembers you.",
+    secret: false,
+    check: () => false, // accordé par GET /api/user/year_recap
+  },
+  {
+    id: "red_string",
+    name: "Red String",
+    category: BADGE_CATEGORIES.SOCIAL,
+    img: BADGE_IMG_BASE + "Badge_Red_String.webp",
+    condition: "Reach Social Link rank 7 with a friend",
+    description:
+      "A thread runs between two masks. Pull on it from any world, any year: someone on the other end will feel it.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "calling_card",
+    name: "Calling Card",
+    category: BADGE_CATEGORIES.SOCIAL,
+    img: BADGE_IMG_BASE + "Badge_Calling_Card.webp",
+    condition: "Beat 10 friend challenges, in any mode",
+    description:
+      "They sent the card, you came to collect. Ten times over, the treasure was already gone when they looked up.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "top_of_the_ranks",
+    name: "Top of the Ranks",
+    category: BADGE_CATEGORIES.ACHIEVEMENT,
+    img: BADGE_IMG_BASE + "Badge_Top_Of_The_Ranks.webp",
+    condition: "Finish a week in the top 3, in normal or Expert",
+    description:
+      "Exam results are up on the wall, and your name is where everyone is pointing. Charm rose, or so they say.",
+    secret: false,
+    check: () => false, // accordé par le cron du dimanche
+  },
+  {
+    id: "awakening",
+    name: "Awakening",
+    category: BADGE_CATEGORIES.ACHIEVEMENT,
+    img: BADGE_IMG_BASE + "Badge_Awakening.webp",
+    condition: "Win 1 Expert game in each of the 6 modes",
+    description:
+      "The mask cracks, and the voice behind it is yours. Six contracts sealed, no hints left to lean on.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "wild_card",
+    name: "Wild Card",
+    category: BADGE_CATEGORIES.ACHIEVEMENT,
+    img: BADGE_IMG_BASE + "Badge_Wild_Card.webp",
+    condition: "Win in all 6 modes on the same day",
+    description:
+      "Number zero, empty yet full of possibility. In a single day, you wore every mask, and every one of them fit.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "christmas_2026",
+    name: "Christmas 2026",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_Christmas_2026.webp",
+    condition: "Play between December 20 and 31, 2026",
+    description:
+      "Merry hee-ho! Jack Frost signed for the parcels himself, and swears he did not shake a single one.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "new_year_2027",
+    name: "New Year 2027",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_New_Year_2027.webp",
+    condition: "Play between January 1 and 10, 2027",
+    description:
+      "One eye painted, one wish made. The daruma gets its second eye when you keep your word.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "lunar_new_year_2027",
+    name: "Year of the Goat",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_Lunar_New_Year_2027.webp",
+    condition: "Play between February 6 and 20, 2027",
+    description:
+      "Lanterns up, firecrackers lit, dumplings gone. The Goat walks in quietly and brings good fortune with it.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "white_day",
+    name: "White Day",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_White_Day.webp",
+    condition: "Play on March 14",
+    description:
+      "You kept the chocolates; now comes the bill. A prince always repays his debts, gift-wrapped.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
+    id: "halloween",
+    name: "Halloween",
+    category: BADGE_CATEGORIES.EVENT,
+    img: BADGE_IMG_BASE + "Badge_Halloween.webp",
+    condition: "Play between October 25 and 31",
+    description:
+      "Call your own number, they say, and a mask answers. Tonight, nobody will ask whether it is a costume.",
+    secret: false,
+    check: () => false, // vérifié et accordé côté serveur
+  },
+  {
     id: "tanabata",
     name: "Tanabata",
     category: BADGE_CATEGORIES.EVENT,

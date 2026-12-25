@@ -45,6 +45,218 @@ Découpage en lots — une branche, une PR vers `develop` par ligne :
 
 ---
 
+## 2026-12-23 — 2.3.5 : « Ton année », contours débloquables, fêtes
+
+Mise à jour mineure (décision Hamza) : un bilan de l'année animé, dans le style des jeux
+Persona, et de quoi décorer le profil à chaque fête.
+
+### « Ton année » (`profile/year_recap/`)
+
+- `GET /api/user/year_recap?year=` (`api/lib/year_recap.php`) : sa propre année avec la
+  session, celle d'un joueur avec `pseudo` ou `code` (même visibilité que `public.php`).
+  Années acceptées : 2026 à l'année en cours. Aucune table : tout vient de `game_sessions`,
+  `badges_unlocked` et `user_titles`.
+- Un onglet par sujet, un jeu par onglet (`recap_data.js` → `MODE_STYLE`) : pas de sélecteur
+  de style, le mode choisit. Aucune page pour un chiffre nul, aucun rang au-delà du top 50 %.
+- `recap_draw.js` peint, `recap_motion.js` anime. Tout dépend du seul temps `t` : l'écran,
+  l'image (page posée, 1080 × 1920) et la vidéo passent par la même fonction. Les décors
+  fixes sont mis en cache, seule la couche vivante se recalcule (~2,5 ms par image).
+- `recap_video.js` filme le canvas (`captureStream` + `MediaRecorder`) : MP4 si le
+  navigateur sait faire, WebM sinon, 8,5 Mo visés pour passer la limite de Discord. En temps
+  réel, sans son, rien n'est envoyé au serveur.
+- `prefers-reduced-motion` : pages posées d'emblée. La vidéo reste animée, elle est demandée.
+- Pages Rareté et Style (`personadle_recap_style()`) : badge et titre les plus rares gagnés
+  dans l'année, en part des comptes actifs ; titre et badges portés **aujourd'hui** ; part du
+  profil personnalisée, sur sept touches. « Le plus porté » n'est pas calculable pour 2026 : la
+  base ne gardait aucun historique. `worn_items` compte à partir de cette version, pour le bilan 2027. Pas de page Rareté au-delà de 50 % de joueurs.
+- Pages Amitié, Défis, Expert et Classement (`personadle_recap_social()`, `personadle_recap_ranking()`).
+  Amis, défis et classement ne sortent que pour **son propre** bilan : lire celui d'un autre
+  renvoie `null`, sinon on publierait le pseudo de son meilleur ami. Le lien le plus fort se
+  prend par XP, et disparaît si l'amitié est rompue ou le compte supprimé. Le classement
+  suit la page du même nom (victoires en mode normal, ex æquo à la même place) ; la semaine
+  en cours n'y compte pas.
+- Dix-huit pages au plus : la vidéo est plafonnée à 45 s, chaque page dure un peu moins.
+- Coût mesuré en local (5 775 parties) : 10 ms pour le bilan complet, dont 4,7 ms de classement.
+- Réseaux (X, Bluesky, WhatsApp, Reddit) : aucun n'accepte d'image par lien, on la copie puis
+  on ouvre la publication pré-remplie. Sur téléphone, le partage natif envoie le fichier.
+- La carte d'entrée se montre du 20 décembre au 31 janvier, ou avec `?recap=2026`.
+- Le bilan ne connaît que les parties enregistrées sur le compte : les parties en invité et
+  celles d'avant l'inscription n'y sont pas. La première page donne la date de départ.
+
+### Contours d'avatar débloquables (`profile/frames.js`)
+
+- Vingt-cinq contours animés, trois libres, neuf sans rapport avec une fête. Les autres viennent **avec un badge** : pas de mécanique ni
+  de table en plus, une date, une série ou un code événement suffisent. Le choix est rangé
+  dans `profiles.settings.avatar_frame`.
+- Le serveur ne montre un contour que si le badge est en base (`PERSONADLE_AVATAR_FRAMES`,
+  comparé à la liste JS par `tests/avatar_frames.test.js`). L'annonce Discord du jour le cite.
+- **Bug corrigé au passage** : la modale ⚙ remplaçait l'objet `settings` entier et effaçait
+  tout réglage qu'elle n'affiche pas.
+
+### Badges (migration 059)
+
+`velvet_memories` s'obtient en ouvrant **son** bilan, dès qu'il compte une partie. La route
+`year_recap.php` l'accorde elle-même. Le type `recap_opened` répond toujours faux ailleurs :
+ni `/badges/unlock` ni la réconciliation ne peuvent le donner.
+
+`silent_night` (24-26 décembre) et `first_dawn` (1-3 janvier), en `played_in_period` : ils
+reviennent chaque année et s'accordent côté serveur. La réconciliation des déblocages les
+donne aussi à ceux qui ont joué ces jours-là avant la mise en ligne.
+
+Cinq badges sans rapport avec les fêtes, dessinés dans `scripts/festive_art/scenes.mjs` :
+
+| Badge | Condition | Type |
+|---|---|---|
+| `red_string` | rang 7 de Social Link avec un ami | `social_link_min_rank` |
+| `calling_card` | 10 défis d'amis relevés | `challenge_wins_total` (nouveau) |
+| `awakening` | 1 victoire Expert dans chacun des 6 modes | `expert_modes_mastered` |
+| `wild_card` | victoire dans les 6 modes le même jour | `modes_won_same_day` (nouveau) |
+| `top_of_the_ranks` | top 3 d'une semaine, normal ou Expert | `weekly_podium` (nouveau) |
+
+`top_of_the_ranks` est donné par le cron du dimanche (`discord_weekly.php`), avant l'envoi à
+Discord. Sans ce cron, personne ne le reçoit, et les podiums passés ne comptent pas. Les
+quatre autres sont rétroactifs, par la réconciliation des déblocages.
+
+### Fêtes de décembre 2026 à fin 2027
+
+Une règle pour toutes (demande Hamza : badge, titre et contour par fête) : **jouer** pendant la
+fête donne le badge, le badge donne le contour, **gagner dans plusieurs modes** donne le titre
+(3 modes pour une fête d'un ou deux jours, 6 au-delà).
+
+| Fête | Dates | Badge | Contour | Titre |
+|---|---|---|---|---|
+| Noël 2026 | 20-31 déc. 2026 | `christmas_2026` | `jack_frost` | `jack_ho_ho_hee_ho` |
+| Nouvel An 2027 | 1-10 janv. 2027 | `new_year_2027` | `daruma` | `joker_new_game_plus` |
+| Nouvel An lunaire | 6-20 févr. 2027 | `lunar_new_year_2027` | `lanterns` | `wonder_the_goat` |
+| Saint-Valentin | 14 févr. | `valentine_2026` (existant) | `valentine` | `panther_heartbreaker` |
+| White Day | 14 mars | `white_day` | `white_ribbon` | `akihiko_three_times_over` |
+| Pâques | dimanche et lundi | `easter_2026` (existant) | `easter` | `teddie_egg_hunter` |
+| Golden Week | 29 avril-5 mai | `golden_week` (existant) | `sakura` | `ryuji_off_duty` |
+| Tanabata | 7 juillet | `tanabata` (existant) | `tanabata` | `yukari_make_a_wish` |
+| Halloween | 25-31 oct. | `halloween` | `pumpkins` | `trick_or_hee_ho` |
+
+- **Pas de code événement** : la date se vérifie dans `game_sessions`, donc une mise en ligne après
+  Noël récompense quand même ceux qui ont joué. Un code oublié ou publié trop tard aurait privé
+  tout le monde. Les trois premières fêtes portent leur année et ne reviendront pas, les autres si.
+- Rétroactif aussi pour les fêtes annuelles : qui a gagné dans 3 modes au Tanabata 2026 a son titre.
+- Types `played_between` (période datée) et `modes_won_in_period` (modes différents gagnés pendant la
+  **même** fête ; l'Expert compte). Une période à cheval sur le Nouvel An est refusée.
+- `jack_frost` et `lanterns` passent aux badges de cette année : leurs anciens badges dépendaient de
+  codes expirés, personne ne pouvait plus les obtenir.
+- L'annonce du matin dit quoi faire pour le titre, et prend un champ d'embed par langue au-delà de
+  1024 caractères (`personadle_rewards_fields()`) au lieu de couper le texte.
+- Les noms français des titres viennent de la base : ils s'annonçaient en anglais.
+- Halloween : badge, contour et titre autour de l'artwork de Jack-o'-Lantern (*Jack Bros.*), fourni
+  par Hamza comme celui de Jack Frost.
+- Visuels dans `scripts/festive_art/holidays.mjs`, avec les personnages détourés que le jeu affiche.
+- Pour 2028 : ajouter les trois lignes datées (Noël, Nouvel An, Nouvel An lunaire).
+
+### Décor de saison (accueil et profil)
+
+Demande Hamza : l'accueil et le profil s'habillent pendant la fête. `js/season.js` choisit la
+saison d'après la date de Paris et pose trois couches **derrière** le contenu : une guirlande, une
+animation (`js/ambience.js`, déplacé depuis `profile/`), et une mascotte à droite du logo de
+l'accueil. Neuf saisons, aux dates des badges, la veille en plus pour les fêtes d'un seul jour.
+
+| Saison | Animation | Mascotte |
+|---|---|---|
+| Noël | neige | Jack Frost |
+| Nouvel An | feux d'artifice | daruma |
+| Nouvel An lunaire 2027 | lanternes | chèvre |
+| Saint-Valentin | cœurs | Morgana |
+| White Day | cœurs blancs | Crow |
+| Pâques | œufs | Teddie |
+| Golden Week | pétales de cerisier | Ryuji |
+| Tanabata | étoiles et étoiles filantes | Yukari |
+| Halloween | chauves-souris | Jack-o'-Lantern |
+
+- **Aperçu** : `?season=halloween` sur l'accueil ou le profil, gardé pour l'onglet ; `?season=off`
+  l'arrête. Rien n'est débloqué par l'aperçu, le serveur ne lit que les dates des parties.
+- Le thème animé choisi par le joueur passe avant l'animation de saison.
+- Réglage « Décor des fêtes » (`anim_seasonal`, actif par défaut), appliqué sans recharger.
+  Image fixe avec `prefers-reduced-motion`, hormis les guirlandes qui suivent la même règle en SVG.
+- Hors saison, `season.js` ne charge ni l'animation ni aucune image.
+- Le Nouvel An lunaire est daté 2027 (chèvre) : à refaire en 2028 avec son badge.
+
+### Vivre la fête : neuf ajouts
+
+- **Fête en cours sur le profil** (`profile/holidays.js`, `GET /api/user/holidays`) : ce qu'il y a à
+  gagner, l'avancement (« 4 modes gagnés sur 6 ») et les jours restants. Carte masquée hors fête.
+  Les dates viennent du catalogue de badges ; `api/lib/holidays.php` ne déclare que la paire
+  badge/titre de chaque fête. Appelée après la synchronisation du profil : avant, la session n'est
+  pas connue et la carte resterait cachée.
+  Elle affiche des miniatures (`profile/badges/thumbs/`, mêmes noms que la 2.4) : les originaux
+  coûtaient 300 Ko à chaque visite du profil.
+- **Calendrier des fêtes** : septième chapitre du Compendium, avec les mêmes données. Une fête datée
+  et finie n'y reste que si le joueur en a gardé quelque chose.
+- **Objectif commun** (`power_of_bonds`, type `community_goal`) : 9 000 parties à tous entre le
+  15 janvier et le 14 février 2027. Une partie par joueur, par mode et par jour compte (normal et
+  Expert à part), sinon un seul joueur le remplirait en rejouant. Badge et contour `bond_threads`
+  pour tous ceux qui ont joué. L'annonce Discord du matin donne l'avancement le premier jour, chaque
+  lundi, les trois derniers jours et le lendemain. La prod fait 277 parties par jour en décembre 2026,
+  soit 8 600 sur la même durée : il faut un petit effort. L'objectif se règle en base :
+  `UPDATE badges SET condition_value = 8000 WHERE slug = 'power_of_bonds';`
+- **Cadeaux entre amis** (`api/lib/friend_gifts.php`, `GET /api/social-links/gifts`) : un chocolat les
+  13 et 14 février (25 XP de Social Link, 50 si c'est réciproque), à rendre les 13 et 14 mars (40, puis 60). Une fois
+  par ami et par an ; le White Day n'est ouvert qu'à qui a reçu un chocolat. Le serveur refuse hors
+  dates, l'aperçu `?season=valentine` ne montre que le bouton. L'ami le lit dans sa boîte
+  (`messages.type = 'gift'`).
+- **Ce que chacun porte** (`worn_items`, `api/lib/worn_items.php`) : badges épinglés, titre et contour,
+  comptés une fois par **jour joué**. Un échec d'écriture n'empêche jamais d'enregistrer la partie.
+  Ne sert à rien d'autre que le bilan 2027. Effacé avec le compte (clé étrangère en cascade).
+- **Mascotte cliquable** : elle saute et parle ; au dixième clic, badge secret `hee_ho_friend`.
+  Déclaratif, comme les autres badges `manual` : le serveur ne peut pas vérifier des clics.
+- **Victoire de saison** : les confettis prennent les emojis de la fête.
+- **Résultat partagé** : la première ligne finit par l'emoji de la fête du jour joué.
+- **Guirlande sur les six pages de mode**, sans animation ni mascotte, pour ne pas gêner le jeu.
+
+### Thèmes et wallpapers
+
+- Thèmes `silent_night` (neige) et `first_dawn` (pétales), `js/ambience.js` : immobile
+  avec `prefers-reduced-motion`, en pause quand l'onglet est caché.
+- Visuels générés par `node scripts/build_festive_art.mjs` (Playwright). Jack Frost n'est pas
+  redessiné : artwork de *Jack Bros.*, et l'image de Noël déjà au catalogue pour le badge.
+
+### Discord
+
+`api/lib/holiday_voices.php` : douze répliques écrites pour les fêtes de l'année remplacent
+celle de la rotation. Pâques se calcule, le Nouvel An lunaire a sa table (jusqu'en 2030).
+
+### Relecture du lot et du code voisin
+
+Dans ce lot :
+- `api/user/year_recap.php` : route publique coûteuse, maintenant bornée par IP (60 appels / 15 min).
+- `year_recap.js` : le message « vidéo impossible » était effacé aussitôt par `show()`.
+- `profile-page.js` : les contours se redessinent quand un badge arrive (`badgesRendered`) ou
+  que l'avatar change ; il fallait recharger la page.
+- `ambience.js` : un resize garde les particules en place (la barre d'adresse mobile en
+  déclenche un à chaque défilement).
+- `profile.html` : le script anti-flash ignorait les deux nouveaux thèmes. Sa table est une
+  copie de `THEME_COLORS` ; `theme.test.js` compare désormais les deux.
+- Le crayon d'édition passe à gauche quand un contour est porté : il couvrait Jack Frost.
+
+- `year_recap.php` : badges, titres, amis et défis suivent l'année **de Paris**. Bornés en UTC, ceux
+  gagnés le 1er janvier entre minuit et 1 h tombaient dans le bilan de l'année d'avant.
+- `year_recap.php` : les titres sortent en portugais (`titles` a `name_pt`, `badges` non).
+- `friends.js` : offrir un cadeau pendant le sondage des 30 s affichait un échec alors qu'il était
+  parti ; et celui qui offre voit maintenant son rang monter, le serveur ne prévenant que l'ami.
+
+Déjà sur `develop` :
+- `client_errors.php` : le texte venu du navigateur reste dans des blocs de code. Un visiteur
+  pouvait faire publier un lien cliquable dans le salon staff.
+- `share_result.js` : après un abandon, la réponse était partagée comme une ligne toute verte.
+- `gameCore.js` / `bottomNav.js` : la pastille « Jouer » suit la partie finie sur la page même
+  (événement `personadle:game-logged`) ; la feuille fermée est `inert`, hors du parcours clavier.
+
+### Angles morts connus
+
+- Le contour se voit sur le profil, le profil public et les cartes à partager, pas encore
+  dans la liste d'amis ni au classement.
+- Safari n'enregistre pas toujours un canvas : sans `MediaRecorder` compatible, le bouton
+  vidéo disparaît.
+- Seules les fêtes ont leur miniature ici. Le script vient avec le lot 11 de la 2.4 : le relancer
+  après la fusion pour les autres badges.
+
 ## 2026-11-09 — CLAUDE.md et les specs d'outillage sortent du dépôt public
 
 Décision Hamza : le guide de l'assistant (`CLAUDE.md`) n'a pas à être public. Il contient

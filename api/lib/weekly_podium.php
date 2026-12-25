@@ -16,14 +16,14 @@ require_once __DIR__ . '/discord_webhook.php';
  * pseudo. Comptes supprimés exclus. Le littéral is_expert vient d'un bool,
  * jamais d'une entrée externe.
  *
- * @return list<array{pseudo:string, wins:int, games:int, avatar:?string}>
+ * @return list<array{id:int, pseudo:string, wins:int, games:int, avatar:?string}>
  */
 function personadle_weekly_podium(PDO $pdo, string $from, bool $expert): array
 {
     // Le profil est en LEFT JOIN : un compte tout neuf n'en a pas encore, et
     // doit rester classable — il apparaîtra simplement sans portrait.
     $stmt = $pdo->prepare(
-        "SELECT u.pseudo,
+        "SELECT u.id, u.pseudo,
                 SUM(gs.result = 'win') AS wins,
                 COUNT(*)               AS games,
                 pr.avatar_src          AS av_src,
@@ -41,11 +41,24 @@ function personadle_weekly_podium(PDO $pdo, string $from, bool $expert): array
     );
     $stmt->execute([$from]);
     return array_map(static fn(array $r): array => [
+        'id'     => (int) $r['id'],
         'pseudo' => (string) $r['pseudo'],
         'wins'   => (int) $r['wins'],
         'games'  => (int) $r['games'],
         'avatar' => personadle_weekly_avatar_url($r['av_src'] ?? null, $r['av_data'] ?? null),
     ], $stmt->fetchAll());
+}
+
+/**
+ * Donne le badge « Top of the Ranks » à ceux qui sont sur un podium. Rejouable : un badge
+ * déjà acquis ne bouge pas, et rien n'est jamais retiré.
+ *
+ * @param list<array{id:int, pseudo:string, wins:int, games:int, avatar:?string}> $podium
+ */
+function personadle_grant_podium_badge(PDO $pdo, array $podium): void
+{
+    $grant = $pdo->prepare("INSERT IGNORE INTO badges_unlocked (user_id, badge_id) SELECT ?, slug FROM badges WHERE slug = 'top_of_the_ranks'");
+    foreach (array_unique(array_column($podium, 'id')) as $id) $grant->execute([$id]);
 }
 
 /**

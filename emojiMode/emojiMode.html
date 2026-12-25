@@ -40,11 +40,12 @@
     <meta name="theme-color" content="#e63946" />
 
     <!-- Styles & Icon -->
-    <link rel="stylesheet" href="../css/global.css?v=dcce6ddb" />
+    <link rel="stylesheet" href="../css/global.css?v=a69dec42" />
     <link rel="stylesheet" href="../css/settings-modal.css?v=4df04369" />
+    <link rel="stylesheet" href="../css/season.css?v=205d016b" />
     <link rel="stylesheet" href="./emoji.css?v=d0efbc78" />
     <link rel="stylesheet" href="../css/filterMenu.css?v=7b6aad6d" />
-    <link rel="stylesheet" href="../css/bottomNav.css?v=8a356129" />
+    <link rel="stylesheet" href="../css/bottomNav.css?v=8cd8145d" />
     <link rel="stylesheet" href="../css/calling-card.css?v=ded88be5" />
     <link rel="stylesheet" href="../css/challenge-banner.css?v=a1f9b905" />
     <link rel="stylesheet" href="../css/challenge-result.css?v=1da08d72" />
@@ -53,7 +54,7 @@
     <link rel="stylesheet" href="../css/expert-unlock.css?v=e42f1d8b" />
     <link rel="icon" type="image/gif" href="../img/persona_64x64.gif" />
     <!-- Mobile (≤ 480 px) : en-tête compact + saisie ancrée en bas. En dernier. -->
-    <link rel="stylesheet" href="../css/mobile_layout.css" />
+    <link rel="stylesheet" href="../css/mobile_layout.css?v=0a79fbce" />
   </head>
 
   <body>
@@ -735,6 +736,12 @@
           });
         });
       });
+    </script>
+
+    <!-- Guirlande et confettis des fêtes (js/season.js) -->
+    <script type="module">
+      import { initSeason } from "../js/season.js";
+      initSeason({ garlandOnly: true });
     </script>
 
     <!-- Bottom nav -->

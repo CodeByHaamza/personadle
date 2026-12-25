@@ -26,6 +26,10 @@ define('APP_ENV', 'local');
 //   php -r "echo bin2hex(random_bytes(24));"
 define('CRON_SECRET', 'CHANGE_ME_generate_with_php_random_bytes');
 
+// Clé de GET /api/metrics (chiffres lus par le Prometheus du serveur maison).
+// Différente de CRON_SECRET, générée de la même façon. Vide => endpoint fermé.
+define('METRICS_KEY', '');
+
 // ── Proxys de confiance (rate limiting) ──────────────────────────────────────
 // Laisser VIDE tant que le site répond en direct (Apache/LiteSpeed) : l'IP
 // utilisée comme clé de rate limiting est alors REMOTE_ADDR, non falsifiable.

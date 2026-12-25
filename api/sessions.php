@@ -16,6 +16,7 @@ require_once __DIR__ . '/lib/streak.php';
 require_once __DIR__ . '/lib/game_session.php';
 require_once __DIR__ . '/lib/daily_target.php';
 require_once __DIR__ . '/lib/expert_unlocks.php';
+require_once __DIR__ . '/lib/worn_items.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonError('Method Not Allowed', 405);
@@ -215,6 +216,13 @@ try {
         'mode'   => $mode,
     ], $userId);
     jsonError('Failed to save session', 500);
+}
+
+// Hors transaction, et sans conséquence si ça échoue : la partie, elle, est enregistrée.
+try {
+    personadle_log_worn_items($pdo, $userId, $playedDate);
+} catch (Throwable $e) {
+    personadle_log_error($pdo, 'warning', $e->getMessage(), ['source' => 'worn-items'], $userId);
 }
 
 jsonSuccess($sessionResult, 201);
