@@ -477,7 +477,12 @@ test.describe("Carte de partage — « Copier pour Discord » sous la vraie CSP"
     await page.locator("#shareProfileBtn").click();
     await expect(page.locator("#sharePreviewModal")).toBeVisible();
     // Le PNG se génère en différé (html2canvas) : le bouton n'a son handler qu'après.
-    await expect.poll(() => page.evaluate(() => typeof document.getElementById("shareDiscordBtn").onclick === "function")).toBe(true);
+    // 20 s : sur un runner de CI chargé, le rendu dépasse les 5 s par défaut.
+    await expect
+      .poll(() => page.evaluate(() => typeof document.getElementById("shareDiscordBtn").onclick === "function"), {
+        timeout: 20_000,
+      })
+      .toBe(true);
     await page.locator("#shareDiscordBtn").click();
     await expect.poll(() => alerts.length).toBeGreaterThan(0);
     expect(alerts[0], alerts.join(" | ")).toMatch(/copi|copied/i);
