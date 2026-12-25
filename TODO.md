@@ -51,13 +51,9 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       d'abord sur la copie du serveur maison pour mesurer sa durée. Puis
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('058_game_sessions_is_daily')`,
       et lancer une fois le cron du classement pour recalculer le cache.
-- [ ] **2.4 — Décision Hamza : vue par défaut du classement** —
-      `PERSONADLE_LEADERBOARD_DEFAULT_SCOPE` (`api/lib/leaderboard_metrics.php`) vaut
-      `'daily'` (liste du 2026-11-09) alors que la règle écrite dans le cron disait
-      « toutes les parties comptent ». Les deux vues existent ; seule la valeur par
-      défaut se règle là. En « parties du jour », « depuis toujours » ne compte que ce
-      que le serveur a enregistré : les stats d'avant le backend (importées dans
-      `user_stats` sans sessions) n'y figurent pas.
+- [x] **2.4 — Vue par défaut du classement** : « parties du jour » (tranché par Hamza le
+      2026-12-25). « Toutes les parties » reste au choix dans la page. « Depuis toujours » ne
+      compte donc que ce que le serveur a enregistré, pas les stats d'avant le backend.
 - [ ] **2.4 — Codes déjà publics** (décision Hamza) : les codes encore actifs écrits dans
       le dépôt (`sql/bdd_mysql.sql`, migration 054 — dont `IAMNOTAPRINCESS`, « annonce
       Discord ») sont lisibles par tous sur GitHub. Seule parade : les désactiver dans
@@ -294,6 +290,31 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
 
 ---
 
+## 🎁 À faire pour la prochaine mise à jour (2.4) — demandes de Hamza du 2026-12-25
+
+- [ ] **Accueil : un pop-up « Voir ton récap 2026 »** qui ouvre « Ton année » sur le profil
+      (`profile/year_recap/`). ⏰ Le récap n'existe que du 20 décembre au **31 janvier**
+      (`recapSeason()`, `recap_data.js`) : le pop-up doit sortir avant, sinon il attendra
+      décembre 2027. À prévoir :
+  - l'année vient de `recapSeason()`, jamais écrite en dur, et rien ne s'affiche hors saison ;
+  - une seule fois par année et par appareil, fermable au clavier, jamais par-dessus une autre
+    fenêtre (annonce, avis de modération, cadeau) ;
+  - connecté avec des parties jouées : le bouton ouvre le récap ; invité : ne rien montrer, ou
+    inviter à créer un compte (à trancher) ;
+  - textes dans les six langues (`lang/en.json` d'abord), 390 px et ordinateur, mouvement réduit
+    respecté, tests Vitest et E2E.
+- [ ] **Changelog joueur : sortir de la page 2.3 (Kotone) ce qui y a été greffé.** Les deux
+      sections « 2.3.5 — Les fêtes, et votre année 2026 » et « 2.3.5 — Sur téléphone, et à
+      partager » de `PersonaDLE 2.3/PersonaDLE_Update.html` vont dans la page de la 2.4, avec la
+      2.3.6 (images allégées, Personae Expert, Futaba PQ2). La page 2.3 redevient celle de Kotone.
+      Fusionner les doublons : installation, série gelée, téléphone et partage sont déjà dans la
+      page 2.4. Images, noms et conditions de déblocage gardés, FR et EN.
+- [ ] **Adresse de contact sans le nom de famille** : la page de confidentialité affiche encore
+      l'adresse personnelle. Il faut d'abord une adresse qui reçoit vraiment (par exemple une
+      boîte du domaine) : c'est le contact RGPD.
+
+---
+
 ## 1. Porte d'entrée du Mode Expert — **à faire AVANT la release**
 
 Les 6 modes Expert sont aujourd'hui **ouverts à tout le monde** : le bouton ⚡ est visible et
@@ -457,40 +478,13 @@ vulnérabilité. Le risque vit dans les 61 fichiers PHP écrits à la main.
 
 ---
 
-## Dépôt git — purge des anciens `.gif` All-Out Attack de l'historique (décision Hamza)
+## Dépôt git — purge de l'historique (décision Hamza)
 
-Mesuré le 2026-09-13 (`git rev-list --objects --all | git cat-file --batch-check`) : `.git`
-pèse **3,8 Go**. Dans `allOutAttackMode/database/allOutAttack/` : **79 blobs `.webp` = 1,82 Go**
-(les animations actuelles et leurs versions — **on les garde**, le dépôt doit permettre de
-jouer 100 % en local) et **62 blobs `.gif` = 1,28 Go** : les anciens GIF remplacés par les
-`.webp`, **plus aucun n'est suivi**, ils ne servent qu'à gonfler chaque clone. Le reste
-(0,22 Go de docs d'anciennes versions, quelques wallpapers) est négligeable.
-
-Seule une réécriture de l'historique enlève ces 1,28 Go — donc **force-push, re-clone pour
-Léo et Damien, `reset --hard` sur Hostinger, PR ouvertes à recréer**. À ne faire que :
-
-- [ ] **au bon créneau** : juste après une release, **aucune PR ouverte** (chaque PR ouverte
-      devrait être recréée — tous les SHA changent) ;
-- [ ] **Léo et Damien prévenus** : leurs clones deviennent incompatibles → `git clone` à
-      neuf (rien de local à garder chez eux avant) ;
-- [ ] **sauvegarde** : `git clone --mirror https://github.com/CodeByHaamza/personadle.git
-  personadle-backup.git`, gardée hors ligne un mois ;
-- [ ] **réécriture** : `bash scripts/purge_git_history.sh` (réécrit le 2026-09-13 — il cible
-      **uniquement** `allOutAttackMode/database/allOutAttack/*.gif` ; l'ancienne version purgeait
-      « tout blob > 5 Mo » et aurait emporté les badges et wallpapers PNG). Il fait lui-même le
-      miroir de sauvegarde, refuse un arbre sale, demande `PURGE`, puis `gc`. Attendu :
-      `.git` ≈ 3,8 → ≈ 2,5 Go. Ne toucher ni aux `.webp` (jouer local), ni aux `.gif` d'`img/`
-      (avatars, loading — petits et encore servis) ;
-- [ ] **vérifier** sur le miroir réécrit, cloné à part : `npm test`, `make up` +
-      `npm run test:e2e`, `git log --oneline | wc -l` identique, `git diff <ancien main>
-  <nouveau main>` vide hors `.gif` purgés ;
-- [ ] **pousser** : `git push --force --mirror` (toutes branches et tags) ;
-- [ ] **Hostinger** (le `git pull` auto refusera l'historique divergent) : SSH,
-      `cd domains/personadle.net/public_html && git fetch origin && git reset --hard
-  origin/main`, puis vérifier `api/config.php` et les fichiers non suivis toujours en
-      place. Hors heure de pointe, prévoir quelques minutes ;
-- [ ] **après coup** : `git gc --prune=now --aggressive` sur chaque clone survivant ;
-      supprimer le miroir de sauvegarde après un mois sans problème.
+- [x] **1re passe, 2026-11-10** : anciens `.gif` et `.webp` All-Out Attack retirés (4 Go → 1,2 Go).
+- [ ] **2e passe** : les gros fichiers morts, surtout les PNG passés en WebP (1,22 Go → 753 Mo).
+      Répétée le 2026-12-25, contenu de `main` et `develop` identique. À lancer sans PR ouverte.
+      Ensuite : re-verrouiller `main`, recaler Hostinger et la préprod, re-cloner (Léo, Damien,
+      fork de Picsou06), et demander au Support GitHub d'effacer les `refs/pull/*`.
 
 ---
 

@@ -11,6 +11,16 @@
 
 ---
 
+## 2026-12-25 — Classement par défaut tranché, nom de famille retiré
+
+- Le classement s'ouvre sur « parties du jour » : décision de Hamza, le réglage ne change pas.
+- `LICENSE.txt` et le texte de repli de `pages/privacy.html` ne citent plus que « Hamza ». Les
+  traductions l'étaient déjà. L'adresse de contact ne change pas tant qu'il n'y en a pas d'autre.
+- Notés dans `TODO.md` pour la 2.4 : pop-up du récap sur l'accueil, et sections 2.3.5 à sortir de
+  la page joueur de la 2.3.
+
+---
+
 ## 2026-12-25 — La 2.4 est dans `develop`, pas en prod
 
 #253 (lots 8 à 18) et #255 (défis extraits dans `js/challenge_core.js`, actions CI épinglées) sont
