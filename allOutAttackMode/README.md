@@ -2,7 +2,7 @@
 
 # 💥 All-Out Attack Mode
 
-<img src="../img/preview/preview_all_out_attack.png" alt="Aperçu du mode All-Out Attack" width="700">
+<img src="../.github/readme/mode_aoa.webp" alt="Aperçu du mode All-Out Attack" width="700">
 
 > **Un GIF d'All-Out Attack est lancé. Mais qui mène la charge ?**
 
@@ -16,14 +16,6 @@
 2. Le joueur tape le nom du personnage qui lance l'attaque.
 3. **Pas de révélation progressive** — l'image reste identique jusqu'à la fin.
 4. Après **5 mauvaises réponses**, le bouton Abandonner se déverrouille.
-
-<div align="center">
-
-<img src="../img/preview/preview_all_out_attack_victory.png" alt="Écran de victoire" width="600">
-
-_Écran de victoire — le personnage est révélé_
-
-</div>
 
 ---
 

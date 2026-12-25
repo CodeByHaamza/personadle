@@ -25,6 +25,7 @@
 
 import { isExpertPage, modeLabel, normalizeModeKey } from "./gameCore.js";
 import { currentDayShareText, isDayComplete } from "./share_day.js";
+import { seasonFor } from "./season.js";
 
 /** Emoji de chaque mode dans le texte partagé. */
 export const MODE_ICON = {
@@ -37,7 +38,7 @@ export const MODE_ICON = {
 };
 
 export const LAST_RESULT_KEY = "lastGameResult";
-const SITE_URL = "https://personadle.net";
+export const SITE_URL = "https://personadle.net";
 const MAX_ROWS = 8;
 
 function _t(key, fallback, vars) {
@@ -97,7 +98,14 @@ export function buildShareText({ mode, result, attempts, isExpert = false, day, 
   const key = normalizeModeKey(mode) ?? mode;
   const name = _t(`modes.${key}.name`, modeLabel(mode));
   const icon = MODE_ICON[key] ?? "🎮";
-  const lines = [`PersonaDLE ${icon} ${name}${isExpert ? " ⚡ Expert" : ""} — ${_shortDate(day)}`];
+  // La fête du jour joué, pas celle du jour où l'on partage
+  const festive = seasonFor(String(day))?.emojis[0];
+  const lines = [
+    `PersonaDLE ${icon} ${name}${isExpert ? " ⚡ Expert" : ""} — ${_shortDate(day)}${festive ? ` ${festive}` : ""}`,
+  ];
+
+  // Abandonner affiche la réponse comme une dernière ligne toute verte : ce n'est pas un essai.
+  if (result === "giveup" && /^(🟩)+$/u.test(grid.at(-1) ?? "")) grid = grid.slice(0, -1);
 
   if (grid.length) {
     const shown = grid.slice(-MAX_ROWS);

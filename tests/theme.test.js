@@ -5,8 +5,15 @@
  * in profile-view.js literally said "identiques à profile-page.js").
  */
 
+import { readFileSync } from "node:fs";
 import { describe, it, expect, beforeEach } from "vitest";
-import { THEME_COLORS, hexToRgb, adjustHex, resolveTheme, applyThemeVars } from "../profile/theme.js";
+import {
+  THEME_COLORS,
+  hexToRgb,
+  adjustHex,
+  resolveTheme,
+  applyThemeVars,
+} from "../profile/theme.js";
 
 describe("hexToRgb", () => {
   it("converts a hex color to an 'r, g, b' string", () => {
@@ -70,5 +77,21 @@ describe("applyThemeVars", () => {
   it("is a no-op when vars is null (e.g. unresolved theme)", () => {
     applyThemeVars(null);
     expect(document.documentElement.style.getPropertyValue("--accent")).toBe("");
+  });
+});
+
+describe("script anti-flash de profile.html", () => {
+  it("connaît les mêmes thèmes, avec les mêmes couleurs", () => {
+    // Il s'exécute avant tout module et ne peut rien importer : sa table est une copie.
+    const html = readFileSync("profile/profile.html", "utf8");
+    const row = /(\w+): \{ a: "([^"]+)", h: "([^"]+)", l: "([^"]+)", r: "([^"]+)" \}/g;
+    const early = Object.fromEntries(
+      [...html.matchAll(row)].map(([, id, accent, hover, light, rgb]) => [
+        id,
+        { accent, hover, light, rgb },
+      ])
+    );
+    const lower = (o) => JSON.parse(JSON.stringify(o).toLowerCase());
+    expect(lower(early)).toEqual(lower(THEME_COLORS));
   });
 });

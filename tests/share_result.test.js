@@ -41,6 +41,18 @@ describe("buildShareText", () => {
     ]);
   });
 
+  it("abandonner ne partage pas la réponse comme une ligne gagnante", () => {
+    const text = buildShareText({
+      mode: "classic",
+      result: "giveup",
+      attempts: 2,
+      day: "2026-12-24",
+      grid: ["🟥🟥", "🟩🟥", "🟩🟩"],
+    });
+    expect(text).toContain("🟩🟥");
+    expect(text).not.toContain("🟩🟩");
+  });
+
   it("uses a miss/hit line for modes without a grid", () => {
     const text = buildShareText({ mode: "music", result: "win", attempts: 4, day: "2026-10-20" });
     expect(text).toContain("❌❌❌✅");

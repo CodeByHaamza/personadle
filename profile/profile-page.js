@@ -51,7 +51,11 @@ import {
   needsAvatarOrigin,
   pairStatTiles,
 } from "./profile-format.js";
-import { THEME_COLORS, hexToRgb, adjustHex, resolveTheme, applyThemeVars } from "./theme.js";
+import { THEME_COLORS, THEME_AMBIENCE, hexToRgb, adjustHex, resolveTheme, applyThemeVars } from "./theme.js";
+import { setAmbience } from "../js/ambience.js";
+import { applyFrame, equippedFrame, renderFramePicker, saveFrame } from "./frames.js";
+import { initYearRecap } from "./year_recap/year_recap.js";
+import { initHolidayCard } from "./holidays.js";
 import { initAtelier, openAtelier, initSaveStatus, scheduleAutosave } from "./atelier.js";
 import { renderUnlockableWallpaperGallery, initUnlockableWallpapers } from "./wallpapers-ui.js";
 import {
@@ -97,6 +101,8 @@ const THEME_LABELS = [
   { id: "demon_palace", label: "Demon Palace" }, // Persona 1 (violet mystique)
   { id: "eternal_punishment", label: "Eternal Punishment" }, // Persona 2 EP (indigo)
   { id: "golden_labyrinth", label: "Golden Labyrinth" }, // Persona Q (orange vif)
+  { id: "silent_night", label: "❄ Silent Night" }, // fêtes : neige animée
+  { id: "first_dawn", label: "🌅 First Dawn" }, // Nouvel An : pétales dorés
   { id: "custom", label: null }, // Couleur libre
 ];
 const THEMES = THEME_LABELS.map(({ id, label }) => ({
@@ -136,6 +142,7 @@ function _applyCustomThemeColor(color) {
 function applyTheme(themeId, customColor) {
   if (!THEMES.some((t) => t.id === themeId)) return;
   applyThemeVars(resolveTheme(themeId, customColor));
+  setAmbience(THEME_AMBIENCE[themeId]);
 }
 
 /**
@@ -1041,6 +1048,7 @@ function commitAvatar(result) {
   markDirty();
   saveProfileToCloud({ avatar_data: result, avatar_src: galleryAvatarPath(selectedAvatarSrc) });
   refreshShareCardPreview();
+  renderBorderPicker(); // les aperçus de contour portent le portrait
   _markSelectedAvatarCell();
 }
 
@@ -1222,8 +1230,20 @@ function setBorderColor(color) {
   refreshShareCardPreview();
 }
 
+/** Contour illustré : aperçu immédiat, sauvegarde, envoi avec les autres réglages. */
+function pickFrame(id) {
+  const settings = saveFrame(id);
+  renderBorderPicker();
+  markDirty();
+  saveProfileToCloud({ settings });
+  refreshShareCardPreview();
+}
+
 /** Rend les pastilles de bordure d'avatar (presets + custom), comme le thème. */
 function renderBorderPicker() {
+  const badges = profile.badges ?? [];
+  applyFrame(document.querySelector(".avatar-wrap"), equippedFrame(badges));
+  renderFramePicker(document.getElementById("frameChoices"), normalizeAvatarPath(profile.avatar), badges, pickFrame);
   const container = document.getElementById("borderSwatches");
   if (!container) return;
   const current = (profile.avatarBorderColor || "#000000").toLowerCase();
@@ -1399,6 +1419,7 @@ function initAvatarGrid() {
       markDirty();
       saveProfileToCloud({ avatar_data: null });
       refreshShareCardPreview();
+      renderBorderPicker();
       _markSelectedAvatarCell();
     };
   }
@@ -1537,6 +1558,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 1. Charger le profil et initialiser l'UI
   initProfile();
+  initYearRecap(
+    () => profile,
+    () => syncBadgesWithBackend(profile, saveProfileAndSyncBadges)
+  );
   renderModeStats();
   renderExpertStats();
 
@@ -1576,6 +1601,8 @@ document.addEventListener("DOMContentLoaded", () => {
       // Pousser les badges locaux manquants vers le backend (local → cloud)
       await syncBadgesWithBackend(profile, saveProfileAndSyncBadges);
     } catch (_) {}
+    // Après les badges : une fête gagnée à l'instant s'affiche tout de suite comme gagnée
+    initHolidayCard();
     window._onLangChange = pushLangToCloud;
   };
   if (window._authResolved) {
@@ -1708,6 +1735,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Attacher les handlers de zoom badges après leur rendu
 window.addEventListener("badgesRendered", () => {
+  renderBorderPicker(); // un badge tout juste gagné peut débloquer un contour
   attachPreviewClicksToImages();
 });
 
