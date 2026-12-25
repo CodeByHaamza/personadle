@@ -57,9 +57,7 @@ describe("« Défier un ami » — les 6 modes se comportent pareil", () => {
       if (idx === -1) continue;
 
       // La ligne de l'appel et les deux précédentes non vides.
-      const context = [lines[idx - 2], lines[idx - 1], lines[idx]]
-        .filter(Boolean)
-        .join("\n");
+      const context = [lines[idx - 2], lines[idx - 1], lines[idx]].filter(Boolean).join("\n");
 
       if (/if\s*\(\s*!\s*(IS_EXPERT|EXPERT\.isExpert|isExpert)\s*\)/.test(context)) {
         guarded.push(mode);
@@ -76,7 +74,7 @@ describe("« Défier un ami » — les 6 modes se comportent pareil", () => {
     // Sans ce champ, retirer les gardes ci-dessus recréerait le vrai problème que
     // le commentaire d'origine décrivait : un défi envoyé depuis l'Expert serait
     // joué en mode normal par le destinataire, avec un score incomparable.
-    const gameCore = readFileSync(join(ROOT, "js/gameCore.js"), "utf8");
-    expect(gameCore).toMatch(/challenge_is_expert:\s*isExpert/);
+    const challengeCore = readFileSync(join(ROOT, "js/challenge_core.js"), "utf8");
+    expect(challengeCore).toMatch(/challenge_is_expert:\s*isExpert/);
   });
 });
