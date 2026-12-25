@@ -24,7 +24,7 @@ const dataUri = (path, type) =>
   `data:image/${type};base64,${readFileSync(join(root, path)).toString("base64")}`;
 /** Les vraies images : le fond de Noël du site, et Jack Frost (artwork de Jack Bros., fourni par Hamza). */
 const ART = {
-  christmas: dataUri("profile/Wallpaper/Christmas_Wallpaper.png", "png"),
+  christmas: dataUri("profile/Wallpaper/Christmas_Wallpaper.webp", "webp"),
   jack: dataUri("scripts/festive_art/jack_bros_jack_frost.webp", "webp"),
   // Les personnages des titres et badges : les images détourées que le jeu affiche déjà
   ...Object.fromEntries(
