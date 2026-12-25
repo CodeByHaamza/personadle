@@ -18,8 +18,8 @@ pastille.
 
 ### Détails techniques
 
-- `img/avatar/futaba_pq2.jpg` : détourée, puis posée sur le fond commun du groupe P5 (anneau
-  rouge, taches orange et bordeaux, liseré clair). L'original avait un fond à pois.
+- `img/avatar/futaba_pq2.jpg` : image d'origine, sans retouche (décision Hamza). Son fond à pois
+  diffère de l'anneau rouge des autres Voleurs fantômes, c'est voulu.
 - La pastille se lisait dans le nom du fichier ; celui de Futaba est `futaba_persona5.jpg`.
   Liste `JAZZ_AVATARS` à la place : renommer le fichier aurait cassé le profil de qui le porte.
 - Pastille refaite : plaque noire, italique dorée, note qui se balance (fixe si l'appareil
