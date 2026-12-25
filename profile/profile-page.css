@@ -2696,7 +2696,35 @@ body.darkmode .share-btn--email:hover {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 .avatar-tag--gif { background: #8e44ad; }
-.avatar-tag--jazz { background: #1a6b54; }
+/* Série jazz : plaque de club, laque noire et lettres dorées, la note marque le tempo. */
+.avatar-tag--jazz {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px 2px 4px;
+  border: 1px solid #d9a441;
+  border-radius: 2px 8px 8px 2px;
+  background: linear-gradient(160deg, #3a0a12, #0d0608 65%);
+  color: #ffd98a;
+  font: italic 700 0.62rem/1.1 "Playfair Display", Georgia, serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 5px rgba(255, 190, 80, 0.65);
+}
+.avatar-tag--jazz i {
+  font-style: normal;
+  transform-origin: 50% 90%;
+  animation: jazzNoteSwing 1.2s ease-in-out infinite alternate;
+}
+.avatar-cell:has(.avatar-tag--jazz) img {
+  box-shadow: 0 0 0 1px #d9a441, 0 0 10px rgba(217, 164, 65, 0.45);
+}
+@keyframes jazzNoteSwing {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg) translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-tag--jazz i { animation: none; }
+}
 
 /* ── Filtre de la galerie : Tous / Animés ────────────────────────────────────
    357 portraits, dont 19 qui bougent : sans ce filtre, un joueur qui vient
