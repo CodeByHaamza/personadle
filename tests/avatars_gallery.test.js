@@ -14,7 +14,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, existsSync, openSync, readSync, closeSync } from "node:fs";
 import { join } from "node:path";
-import { AVATAR_GROUPS, ANIMATED_AVATARS } from "../profile/avatars_data.js";
+import { AVATAR_GROUPS, ANIMATED_AVATARS, JAZZ_AVATARS } from "../profile/avatars_data.js";
 import { shareWallpapers } from "../profile/share-card.js";
 import { UNLOCKABLE_WALLPAPERS } from "../profile/wallpapers-ui.js";
 import { normalizeAvatarPath } from "../profile/profile-format.js";
@@ -76,7 +76,7 @@ describe("galerie d'avatars (profile/avatars_data.js ↔ img/avatar/)", () => {
       "rise_pq.jpg", "teddie_pq.jpg", "naoto_pq.jpg",
       // Persona 5
       "joker_pq.jpg", "ryuji_pq.jpg", "ann_pq.jpg", "morgana_pq.jpg", "yusuke_pq.jpg",
-      "makoto_nijima_pq.jpg", "haru_pq.jpg", "crow_pq2.jpg",
+      "makoto_nijima_pq.jpg", "futaba_pq2.jpg", "haru_pq.jpg", "crow_pq2.jpg",
     ]);
     // Aucun portrait Q/Q2 ne traîne dans un autre groupe
     for (const g of AVATAR_GROUPS) {
@@ -179,6 +179,14 @@ function bougeVraiment(chemin) {
   }
   return false;
 }
+
+describe("portraits jazz (JAZZ_AVATARS)", () => {
+  it("tout portrait nommé jazz y est, plus celui de Futaba, et tous sont dans la galerie", () => {
+    const nommes = listed.filter((n) => /jazz/i.test(n));
+    expect([...JAZZ_AVATARS].sort()).toEqual([...nommes, "futaba_persona5.jpg"].sort());
+    expect([...JAZZ_AVATARS].filter((n) => !listed.includes(n))).toEqual([]);
+  });
+});
 
 describe("portraits animés (ANIMATED_AVATARS)", () => {
   it("la liste est exactement l'ensemble des portraits qui bougent sur le disque", () => {
