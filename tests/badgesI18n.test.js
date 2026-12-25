@@ -34,6 +34,9 @@ const KEEP_ORIGINAL = new Set([
   "memento_vivere_mori", // locutions latines, comme burn_my_dread
   // Lot du 2026-09-25
   "cafe_leblanc", // « Leblanc » est le nom du café de P5 : un lieu, pas une expression
+  "white_day", // fête japonaise, nom anglais partout
+  "halloween", // même mot partout
+  "wild_card", // terme de jeu de la série (l'Arcane du Fou), jamais traduit
 ]);
 
 /** Ids de badges réellement définis (les autres clés de `badges` sont de l'UI). */

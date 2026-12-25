@@ -349,6 +349,9 @@
     "crop_title": "Adjust your avatar",
     "crop_label": "Drag, zoom, confirm",
     "border_hint": "The ring around your avatar: on your profile, in your friends' lists and in challenges.",
+    "frame_none": "No frame",
+    "frame_locked": "locked",
+    "frame_hint": "Frames, on your profile and your share cards. Tap a locked one to see how to get it.",
     "theme_hint": "The look of your profile page: background and accent color.",
     "title_pick_hint": "One title shows under your name. Click to equip, click again to remove.",
     "no_title": "＋ Choose a title",
@@ -821,6 +824,81 @@
       "condition": "Play between April 29 and May 5",
       "description": "Even truth-seekers need a break. You spent the golden holidays forging bonds under the evening sun."
     },
+    "silent_night": {
+      "name": "Silent Night",
+      "condition": "Play between December 24 and 26",
+      "description": "Hee-ho-ho-ho! The Frosts have trimmed the tree and kept you a seat by the fire. Even the Shadows are taking the night off."
+    },
+    "first_dawn": {
+      "name": "First Dawn",
+      "condition": "Play between January 1 and 3",
+      "description": "The first sunrise of the year, seen through the shrine gate. Whatever was sealed last year, a new contract begins today."
+    },
+    "christmas_2026": {
+      "name": "Christmas 2026",
+      "condition": "Play between December 20 and 31, 2026",
+      "description": "Merry hee-ho! Jack Frost signed for the parcels himself, and swears he did not shake a single one."
+    },
+    "new_year_2027": {
+      "name": "New Year 2027",
+      "condition": "Play between January 1 and 10, 2027",
+      "description": "One eye painted, one wish made. The daruma gets its second eye when you keep your word."
+    },
+    "lunar_new_year_2027": {
+      "name": "Year of the Goat",
+      "condition": "Play between February 6 and 20, 2027",
+      "description": "Lanterns up, firecrackers lit, dumplings gone. The Goat walks in quietly and brings good fortune with it."
+    },
+    "white_day": {
+      "name": "White Day",
+      "condition": "Play on March 14",
+      "description": "You kept the chocolates; now comes the bill. A prince always repays his debts, gift-wrapped."
+    },
+    "halloween": {
+      "name": "Halloween",
+      "condition": "Play between October 25 and 31",
+      "description": "Call your own number, they say, and a mask answers. Tonight, nobody will ask whether it is a costume."
+    },
+    "power_of_bonds": {
+      "name": "Power of Bonds",
+      "condition": "Play between January 15 and February 14, 2027, and reach the community goal together",
+      "description": "Alone, a thread snaps. Nine thousand of them hold up the sky. Yours is in there somewhere."
+    },
+    "hee_ho_friend": {
+      "name": "Hee-Ho, Friend!",
+      "condition": "Click the holiday mascot 10 times on the home page",
+      "description": "You kept poking it. It kept hopping. That is how demon negotiation is supposed to go, hee-ho."
+    },
+    "velvet_memories": {
+      "name": "Velvet Memories",
+      "condition": "Open your year recap",
+      "description": "Every name you guessed, every day you came back: the Compendium kept a page for each. Turn it, and the butterfly remembers you."
+    },
+    "red_string": {
+      "name": "Red String",
+      "condition": "Reach Social Link rank 7 with a friend",
+      "description": "A thread runs between two masks. Pull on it from any world, any year: someone on the other end will feel it."
+    },
+    "calling_card": {
+      "name": "Calling Card",
+      "condition": "Beat 10 friend challenges, in any mode",
+      "description": "They sent the card, you came to collect. Ten times over, the treasure was already gone when they looked up."
+    },
+    "top_of_the_ranks": {
+      "name": "Top of the Ranks",
+      "condition": "Finish a week in the top 3, in normal or Expert",
+      "description": "Exam results are up on the wall, and your name is where everyone is pointing. Charm rose, or so they say."
+    },
+    "awakening": {
+      "name": "Awakening",
+      "condition": "Win an Expert game in each of the 6 modes",
+      "description": "The mask cracks, and the voice behind it is yours. Six contracts sealed, no hints left to lean on."
+    },
+    "wild_card": {
+      "name": "Wild Card",
+      "condition": "Win in all 6 modes on the same day",
+      "description": "Number zero, empty yet full of possibility. In a single day, you wore every mask, and every one of them fit."
+    },
     "tanabata": {
       "name": "Tanabata",
       "condition": "Play on July 7th",
@@ -1060,7 +1138,17 @@
     "retry": "Retry",
     "challenge_resume": "▶ Resume",
     "challenge_give_up": "Give up",
-    "challenge_pick_note": "Your score of the day is used — if you haven't played that mode yet, you'll play it first."
+    "challenge_pick_note": "Your score of the day is used — if you haven't played that mode yet, you'll play it first.",
+    "gift_chocolate": "Send chocolate",
+    "gift_white_day": "Return the gift",
+    "gift_sent": "🎁 Sent to {{name}}! +{{xp}} Social Link XP",
+    "gift_done": "Already sent",
+    "gift_closed": "This gift only opens during the holiday.",
+    "gift_failed": "The gift could not be sent.",
+    "gift_msg_chocolate": "🍫 sent you chocolate for Valentine's Day.",
+    "gift_msg_white_day": "🎁 returned your chocolate for White Day.",
+    "gift_to_chocolate": "🍫 You sent chocolate.",
+    "gift_to_white_day": "🎁 You returned the gift."
   },
   "settings": {
     "title": "Settings",
@@ -1069,6 +1157,7 @@
     "sound_volume": "Volume",
     "animations": "Animations",
     "anim_victory": "Victory animations",
+    "anim_seasonal": "Holiday decorations",
     "anim_friend_request": "Friend request animation",
     "anim_fr_style": "Style",
     "anim_style_cc": "Calling Card",
@@ -1237,7 +1326,8 @@
       "wallpapers": "Wallpapers",
       "bonds": "Bonds",
       "challenges": "Challenges",
-      "feats": "Feats"
+      "feats": "Feats",
+      "holidays": "Holidays"
     },
     "chapter_desc": {
       "badges": "Every badge you have earned, with the day it was pinned to your coat.",
@@ -1245,7 +1335,8 @@
       "wallpapers": "The places you have unlocked to decorate your room.",
       "bonds": "Friendships formed and Social Links raised — the people of your story.",
       "challenges": "Gauntlets thrown and picked up: your challenge history with friends.",
-      "feats": "Firsts, perfects, records — the milestones of your journey."
+      "feats": "Firsts, perfects, records — the milestones of your journey.",
+      "holidays": "Every holiday on the calendar, what it gives, and what you already kept from it."
     },
     "empty": {
       "default": "Nothing here yet. The pages are waiting.",
@@ -1254,7 +1345,8 @@
       "wallpapers": "No wallpaper yet. Some are earned, some are found.",
       "bonds": "No bond yet. Add a friend to write the first line.",
       "challenges": "No challenge yet. Dare a friend from their profile.",
-      "feats": "No feat yet. Your first game will be the first entry."
+      "feats": "No feat yet. Your first game will be the first entry.",
+      "holidays": "No holiday on the calendar."
     },
     "stat": {
       "games": "Games",
@@ -1369,7 +1461,7 @@
     "collected_title": "What we collect",
     "collected_email": "Your email address — to create and secure your account",
     "collected_pseudo": "A username of your choice — displayed on your profile",
-    "collected_stats": "Your game statistics — wins, streaks, attempts, time played",
+    "collected_stats": "Your game statistics — wins, streaks, attempts, time played, and what you wear on your profile (badges, title, frame)",
     "collected_avatar": "An avatar image — only if you choose to upload one",
     "collected_prefs": "Your preferences — language, dark mode, theme, badges",
     "never_title": "What we never do",
@@ -1508,7 +1600,7 @@
     "q43": "How do I earn Social Link XP with a friend?",
     "a43": "Six actions give XP: sending a challenge (15), playing the same day (20), sharing your streak (15), comparing stats (10), sharing a score (10) and visiting their profile (5). Each one gives roughly double if your friend does the same thing the same day. An Expert challenge is worth more — 25, or 50 mutual — because both of you had to unlock that mode for it to exist at all.",
     "q44": "What is the Compendium?",
-    "a44": "Your collection book. On your profile, the pentacle button under Dark Mode opens it: six chapters — badges, titles, wallpapers, bonds, challenges and feats — each entry dated, with who was involved and a short note. It's written from what you've already done: nothing to fill in.",
+    "a44": "Your collection book. On your profile, the pentacle button under Dark Mode opens it: seven chapters — badges, titles, wallpapers, bonds, challenges, feats and holidays — each entry dated, with who was involved and a short note. It's written from what you've already done: nothing to fill in.",
     "q45": "Can others read my Compendium, and why do some entries say « Before the Compendium »?",
     "a45": "It's public, like your profile — from a friend's profile the same button opens theirs. Entries whose exact date wasn't recorded before the feature existed (older Social Link ranks, a streak record) are marked « Before the Compendium » rather than given a made-up date."
   },
@@ -1592,6 +1684,160 @@
   "notice": {
     "from_team": "Message from the team",
     "ack": "Understood"
+  },
+  "frames": {
+    "holly_wreath": "Holly Wreath",
+    "fairy_lights": "Fairy Lights",
+    "fireworks": "Fireworks",
+    "santa_hat": "Santa Hat",
+    "jack_frost": "Hee-ho Jack Frost",
+    "midnight_clock": "Dark Hour",
+    "shimenawa": "Shrine Rope",
+    "lanterns": "Lucky Lanterns",
+    "valentine": "Beating Hearts",
+    "easter": "Egg Hunt",
+    "sakura": "Cherry Blossoms",
+    "tanabata": "Star Wishes",
+    "blue_flame": "Blue Flame",
+    "velvet_wings": "Velvet Wings",
+    "full_moon": "Full Moon",
+    "midnight_channel": "Midnight Channel",
+    "arcana": "Major Arcana",
+    "golden_seal": "Golden Seal",
+    "equalizer": "Equalizer",
+    "phantom_stars": "Phantom Stars",
+    "shadow_eyes": "Shadow's Gaze",
+    "daruma": "Lucky Daruma",
+    "white_ribbon": "White Ribbon",
+    "pumpkins": "Pumpkin Patrol",
+    "bond_threads": "Threads of Bonds"
+  },
+  "holidays": {
+    "card_title": "Happening now",
+    "days_left": "{{n}} days left",
+    "last_day": "Last day!",
+    "badge_todo": "Play once to get the badge",
+    "badge_done": "Badge unlocked",
+    "badge_frame_todo": "Play once to get the badge and its frame",
+    "badge_frame_done": "Badge and frame unlocked",
+    "title_todo": "Title “{{name}}”: {{won}} of {{need}} modes won",
+    "title_done": "Title “{{name}}” unlocked",
+    "goal_progress": "{{count}} of {{target}} games, all together",
+    "goal_join": "play once to take part",
+    "goal_joined": "you're in",
+    "status_active": "Happening now.",
+    "status_upcoming": "Coming up.",
+    "status_past": "Over, but the memory stays.",
+    "pill_badge": "Badge",
+    "pill_title": "Title",
+    "name": {
+      "christmas": "Christmas",
+      "silent_night": "Silent Night",
+      "first_dawn": "First Dawn",
+      "new_year": "New Year",
+      "community_goal": "Community goal",
+      "lunar_new_year": "Lunar New Year",
+      "valentine": "Valentine's Day",
+      "white_day": "White Day",
+      "easter": "Easter",
+      "golden_week": "Golden Week",
+      "tanabata": "Tanabata",
+      "halloween": "Halloween"
+    }
+  },
+  "recap": {
+    "card_title": "Your {{year}}",
+    "card_desc": "Your PersonaDLE year, a Persona game on every page.",
+    "card_btn": "Open",
+    "empty": "No game saved in {{year}} yet",
+    "error": "Couldn't load your year. Try again.",
+    "intro_kicker": "Welcome to the Velvet Room",
+    "intro_label": "{{pseudo}}, here is your year.",
+    "since": "Games saved to your account since {{date}}",
+    "days_kicker": "You came back",
+    "days_label_one": "day played",
+    "days_label_many": "days played",
+    "days_note": "{{count}} days in a row at your best",
+    "time_kicker": "Rumor has it…",
+    "time_label": "spent guessing",
+    "time_note": "Your busiest month: {{month}}",
+    "char_kicker": "On the Midnight Channel",
+    "char_label_one": "found {{count}} time",
+    "char_label_many": "found {{count}} times",
+    "char_note": "Out of {{count}} characters found",
+    "mode_note": "{{rate}}% won",
+    "loot_kicker": "Last stop",
+    "loot_label_one": "badge or title unlocked",
+    "loot_label_many": "badges and titles unlocked",
+    "rank_note": "In the top {{top}}% of the most regular players",
+    "final_kicker": "My {{year}}",
+    "final_label": "Character of the year: {{name}}",
+    "stat_days": "days played",
+    "stat_wins": "wins",
+    "stat_perfects": "first-try wins",
+    "stat_time": "play time",
+    "stat_run": "days in a row",
+    "stat_mode": "favorite mode",
+    "tab_days": "Days",
+    "tab_character": "Character",
+    "tab_time": "Time",
+    "tab_loot": "Rewards",
+    "tab_final": "My card",
+    "tabs": "Pages of your year",
+    "mode_wins_one": "win in {{games}} games",
+    "mode_wins_many": "wins in {{games}} games",
+    "song_note": "Your song: {{title}}",
+    "video": "Create the video",
+    "video_progress": "Recording… {{percent}}%. Keep this page open.",
+    "video_ready": "Your video is ready.",
+    "video_download": "Download the video",
+    "video_share": "Share the video",
+    "video_error": "The video could not be created on this browser.",
+    "cancel": "Cancel",
+    "download": "Download image",
+    "copy": "Copy image",
+    "share": "Share image",
+    "copied": "Image copied. Paste it wherever you like.",
+    "copy_failed": "This browser can't copy images: it was downloaded instead.",
+    "tab_friends": "Friends",
+    "friends_kicker": "Social Link",
+    "friends_bond": "Your strongest bond, rank {{rank}}",
+    "friends_label_one": "friend",
+    "friends_label_many": "friends",
+    "friends_made_one": "{{count}} made this year",
+    "friends_made_many": "{{count}} made this year",
+    "tab_challenges": "Challenges",
+    "challenges_kicker": "Calling card",
+    "challenges_won_one": "friend challenge beaten",
+    "challenges_won_many": "friend challenges beaten",
+    "challenges_sent_one": "challenge sent to a friend",
+    "challenges_sent_many": "challenges sent to friends",
+    "challenges_note": "Your ground: {{mode}}",
+    "tab_expert": "Expert",
+    "expert_kicker": "Expert Mode",
+    "expert_note": "Best mode: {{mode}}. {{count}} of 6 modes won",
+    "tab_ranking": "Ranking",
+    "ranking_kicker": "On the wall",
+    "ranking_label": "out of {{total}} players, by wins this year",
+    "ranking_week": "your best weekly rank",
+    "ranking_podiums_one": "{{count}} week in the top 3",
+    "ranking_podiums_many": "{{count}} weeks in the top 3",
+    "loot_split": "Badges: {{badges}} · Titles: {{titles}}",
+    "tab_rare": "Rarity",
+    "rare_kicker": "From the Compendium",
+    "rare_label": "Your rarest badge: {{pct}}% of players have it",
+    "rare_title": "Rarest title: {{name}} ({{pct}}%)",
+    "tab_style": "Style",
+    "style_kicker": "Your style",
+    "style_label": "of your profile is customized",
+    "style_title": "Title worn: {{name}}",
+    "style_low": "Open Customize on your profile, there is more to try.",
+    "social": "Post on a network",
+    "social_text": "My {{year}} on PersonaDLE: {{wins}} wins, {{days}} days played. How was yours?",
+    "social_paste": "Image copied: paste it in your post (Ctrl+V).",
+    "close": "Close",
+    "prev": "Previous page",
+    "next": "Next page"
   },
   "nav": {
     "home": "Home",

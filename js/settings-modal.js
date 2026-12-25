@@ -7,7 +7,7 @@
  *
  * Settings sauvegardés : cloud (profiles.settings) + cache localStorage.
  * Structure : { sound_enabled, sound_volume, anim_victory, anim_friend_request,
- *               anim_friend_request_style, profile_autoplay_own, profile_autoplay_others }
+ *               anim_friend_request_style, anim_seasonal, profile_autoplay_own, profile_autoplay_others }
  *
  * Monté sur profile.html, index.html et les 6 pages de mode (retour joueur 2.2 :
  * « pas de bouton Settings sur la page de mode »). Le bouton ⚙ vit dans
@@ -23,6 +23,8 @@ const DEFAULTS = {
   anim_victory: true,
   anim_friend_request: true,
   anim_friend_request_style: "calling_card",
+  // Décor des fêtes sur l'accueil et le profil (js/season.js)
+  anim_seasonal: true,
   // Deux réglages distincts, demandés tels quels : couper l'autoplay de SA
   // musique de profil n'a rien à voir avec couper celle des autres joueurs.
   profile_autoplay_own: true,
@@ -117,6 +119,13 @@ function _ensureModal() {
           <span class="sm-label">${t("settings.anim_victory", "Victory animations")}</span>
           <label class="switch sm-toggle">
             <input type="checkbox" id="smAnimVictory">
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div class="sm-row">
+          <span class="sm-label">${t("settings.anim_seasonal", "Holiday decorations")}</span>
+          <label class="switch sm-toggle">
+            <input type="checkbox" id="smAnimSeasonal">
             <span class="slider round"></span>
           </label>
         </div>
@@ -263,6 +272,7 @@ function _loadIntoForm(s) {
   document.getElementById("smSoundEnabled").checked = s.sound_enabled ?? true;
   document.getElementById("smSoundVolume").value = s.sound_volume ?? 1.0;
   document.getElementById("smAnimVictory").checked = s.anim_victory ?? true;
+  document.getElementById("smAnimSeasonal").checked = s.anim_seasonal ?? true;
   document.getElementById("smProfileAutoplayOwn").checked = s.profile_autoplay_own ?? true;
   document.getElementById("smProfileAutoplayOthers").checked = s.profile_autoplay_others ?? true;
   document.getElementById("smVolumeVal").textContent =
@@ -317,9 +327,13 @@ async function _save() {
 
   const activeStyleBtn = document.querySelector(".sm-style-btn--active");
   const newSettings = {
+    // Garder ce que cette modale n'affiche pas (contour d'avatar…) : elle remplace
+    // l'objet entier, ici comme en base.
+    ..._readSettings(),
     sound_enabled: document.getElementById("smSoundEnabled").checked,
     sound_volume: parseFloat(document.getElementById("smSoundVolume").value),
     anim_victory: document.getElementById("smAnimVictory").checked,
+    anim_seasonal: document.getElementById("smAnimSeasonal").checked,
     anim_friend_request: document.getElementById("smAnimFriendRequest").checked,
     anim_friend_request_style: activeStyleBtn?.dataset.style ?? "calling_card",
     profile_autoplay_own: document.getElementById("smProfileAutoplayOwn").checked,
@@ -338,6 +352,7 @@ async function _save() {
     }
     // Cache local
     localStorage.setItem("personaSettings", JSON.stringify(newSettings));
+    window.dispatchEvent(new CustomEvent("personadle:settings-saved"));
 
     const t = (key, fallback) => window.i18n?.t?.(key) || fallback;
     status.textContent = t("settings.saved", "✓ Saved!");

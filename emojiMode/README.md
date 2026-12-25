@@ -2,7 +2,7 @@
 
 # 🎭 Mode Emoji
 
-<img src="../img/preview/preview_emoji.png" alt="Aperçu du mode Emoji" width="700">
+<img src="../.github/readme/mode_emoji.webp" alt="Aperçu du mode Emoji" width="700">
 
 > **Des emojis cachent un personnage. Sauras-tu déchiffrer le code ?**
 

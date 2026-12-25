@@ -32,5 +32,11 @@ RewriteRule ^compendium$    compendium.php [L,QSA]
 # /api/user/next-unlocks  → next_unlocks.php (GET — déblocages les plus proches, 2.4 lot 11)
 RewriteRule ^next-unlocks$  next_unlocks.php [L,QSA]
 
+# /api/user/year_recap    → year_recap.php (GET ?year= [&code= | &pseudo=] — « Ton année », public avec code)
+RewriteRule ^year_recap$    year_recap.php [L,QSA]
+
+# GET /api/user/holidays → holidays.php
+RewriteRule ^holidays$      holidays.php [L,QSA]
+
 # /api/user/42         → index.php  (GET, PATCH, DELETE)
 RewriteRule ^[0-9]+$         index.php   [L,QSA]

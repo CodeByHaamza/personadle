@@ -68,6 +68,7 @@ services:
       DB_USER:     ${MYSQL_USER:-personadle_usr}
       DB_PASSWORD: ${MYSQL_PASSWORD:-devpassword}
       APP_ENV:     local
+      METRICS_KEY:    ${METRICS_KEY:-}
       PUSHER_APP_ID:  ${PUSHER_APP_ID:-}
       PUSHER_KEY:     ${PUSHER_KEY:-}
       PUSHER_SECRET:  ${PUSHER_SECRET:-}

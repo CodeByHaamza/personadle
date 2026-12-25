@@ -29,6 +29,10 @@
  *                          période pouvant enjamber le Nouvel An
  *   played_on_all_dates  → a joué CHACUNE des dates 'MM-JJ,MM-JJ' (Promised Day), toute année
  *   played_on_easter     → a joué un dimanche ou lundi de Pâques, toute année (computus)
+ *   played_between       → a joué entre deux dates datées 'AAAA-MM-JJ:AAAA-MM-JJ' (Noël 2026) :
+ *                          un souvenir d'une seule année
+ *   modes_won_in_period  → victoires dans condition_value modes DIFFÉRENTS pendant la même fête ;
+ *                          condition_mode = période datée, 'MM-JJ:MM-JJ' (chaque année) ou 'easter'
  *   social_link_min_rank → au moins un Social Link au rang >= condition_value
  *   all_modes_won        → au moins 1 victoire dans chacun des 6 modes
  *   weekly_clean_modes   → nb de modes où l'utilisateur a joué cette semaine (approx.)
@@ -63,6 +67,17 @@
  *                          Chord Progression
  *   same_energy          → un ami de rang Social Link ≥ 5 porte Motoha Arai quand on
  *                          porte Chie, ou l'inverse (badge `same_energy`, accordé aux deux)
+ *   challenge_wins_total → condition_value défis d'ami RELEVÉS, tous modes (badge Calling Card)
+ *   modes_won_same_day   → condition_value modes gagnés le MÊME jour de Paris, n'importe quel
+ *                          jour, normal ou Expert (badge Wild Card)
+ *   community_goal       → a joué pendant la période condition_mode (AAAA-MM-JJ:AAAA-MM-JJ), et la
+ *                          communauté y a fait condition_value parties (badge Power of Bonds)
+ *   weekly_podium        → a fini une semaine dans le top 3 (badge Top of the Ranks). Toujours
+ *                          faux ici : le cron discord_weekly.php l'accorde au podium qu'il
+ *                          publie, recalculer chaque semaine à chaque visite coûterait trop
+ *   recap_opened         → a ouvert son bilan annuel (badge Velvet Memories). Toujours faux
+ *                          ici : la route api/user/year_recap.php l'accorde elle-même, le
+ *                          bilan ouvert ne laisse aucune trace à vérifier après coup
  *   joker_profile        → condition manuelle — retourne true (vérifié en aval par admin)
  *   manual               → condition manuelle/flag client/redeem — retourne true
  *   NULL ou inconnu      → true (safe fallback)
@@ -109,6 +124,7 @@ function personadle_verify_condition(PDO $pdo, int $userId, ?string $condType, ?
         // paire d'avatars) : ils ne doivent pas figurer ici, sinon NULL les refuse.
         'mode_expert_perfect_wins',
         'expert_modes_mastered', 'expert_wins_total',
+        'challenge_wins_total', 'modes_won_same_day', 'modes_won_in_period', 'community_goal',
     ];
     if (in_array($condType, $valueRequiredTypes, true) && $condValue === null) {
         return false;
@@ -122,6 +138,8 @@ function personadle_verify_condition(PDO $pdo, int $userId, ?string $condType, ?
     if ($progress !== null) {
         return $progress['valid'] && $progress['current'] >= $progress['required'];
     }
+
+    $val = $condValue ?? 0; // seuil des conditions non chiffrées qui en ont un (fêtes)
 
     switch ($condType) {
 
@@ -198,6 +216,59 @@ function personadle_verify_condition(PDO $pdo, int $userId, ?string $condType, ?
             }
             return false;
         }
+
+        case 'modes_won_same_day': {
+            $s = $pdo->prepare(
+                "SELECT 1 FROM game_sessions WHERE user_id = ? AND result = 'win'
+                 GROUP BY played_date HAVING COUNT(DISTINCT mode) >= ? LIMIT 1"
+            );
+            $s->execute([$userId, $val]);
+            return (bool) $s->fetchColumn();
+        }
+
+        case 'played_between': {
+            $range = personadle_dated_period($condMode);
+            if ($range === null) return false;
+            $s = $pdo->prepare('SELECT 1 FROM game_sessions WHERE user_id = ? AND played_date BETWEEN ? AND ? LIMIT 1');
+            $s->execute([$userId, ...$range]);
+            return (bool) $s->fetchColumn();
+        }
+
+        case 'modes_won_in_period': {
+            // Les victoires d'une même fête : celles de deux années ne s'additionnent pas.
+            if (personadle_dated_period($condMode) !== null) {
+                $years = [0]; // période datée : une seule fenêtre, l'année est dedans
+            } else {
+                $y = $pdo->prepare('SELECT DISTINCT YEAR(played_date) FROM game_sessions WHERE user_id = ?');
+                $y->execute([$userId]);
+                $years = $y->fetchAll(PDO::FETCH_COLUMN);
+            }
+            $s = $pdo->prepare(
+                "SELECT COUNT(DISTINCT mode) FROM game_sessions
+                 WHERE user_id = ? AND result = 'win' AND played_date BETWEEN ? AND ?"
+            );
+            foreach ($years as $year) {
+                $range = personadle_period_in_year($condMode, (int) $year);
+                if ($range === null) return false;
+                $s->execute([$userId, ...$range]);
+                if ((int) $s->fetchColumn() >= $val) return true;
+            }
+            return false;
+        }
+
+        case 'community_goal': {
+            // Avoir joué pendant l'objectif, ET l'objectif atteint par tous (api/lib/holidays.php)
+            $range = personadle_dated_period($condMode);
+            if ($range === null || !personadle_verify_condition($pdo, $userId, 'played_between', $condMode, null)) {
+                return false;
+            }
+            require_once __DIR__ . '/holidays.php';
+            return personadle_community_games($pdo, $range) >= $val;
+        }
+
+        case 'weekly_podium': // accordé par le cron du dimanche
+        case 'recap_opened':
+            return false; // accordé à l'ouverture du bilan, nulle part ailleurs
 
         case 'targets_found':
             // condition_mode nomme un ENSEMBLE de cibles à avoir trouvées (gagnées),
@@ -398,6 +469,13 @@ function personadle_condition_current(PDO $pdo, int $userId, string $condType, ?
             return (int) $stmt->fetchColumn();
         }
 
+        case 'challenge_wins_total': {
+            // Table en ajout seul, comme mode_challenge_wins : ranger sa boîte ne retire rien.
+            $s = $pdo->prepare('SELECT COUNT(*) FROM challenge_wins WHERE user_id = ?');
+            $s->execute([$userId]);
+            return (int) $s->fetchColumn();
+        }
+
         case 'expert_modes_mastered':
             // Nombre de modes où le joueur a condition_value victoires EN EXPERT (seuil :
             // les 6, badge Denial of Self). Pas besoin de vérifier en plus que les 6
@@ -445,6 +523,37 @@ function personadle_condition_progress(PDO $pdo, int $userId, ?string $condType,
 }
 
 /**
+ * Période datée 'AAAA-MM-JJ:AAAA-MM-JJ' → [début, fin], ou null si ce n'en est pas une.
+ *
+ * @return array{0:string, 1:string}|null
+ */
+function personadle_dated_period(?string $mode): ?array
+{
+    return preg_match('/^(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/', (string) $mode, $m) && $m[1] <= $m[2]
+        ? [$m[1], $m[2]]
+        : null;
+}
+
+/**
+ * La même chose pour une fête qui revient : 'MM-JJ:MM-JJ' ou 'easter' (dimanche et lundi),
+ * ramenée à une année. Une période datée ignore l'année demandée. Ne gère pas une période à
+ * cheval sur le Nouvel An : aucune fête du catalogue n'en a besoin, elle est refusée.
+ *
+ * @return array{0:string, 1:string}|null
+ */
+function personadle_period_in_year(?string $mode, int $year): ?array
+{
+    if ($mode === 'easter') {
+        $sunday = personadle_easter_sunday($year);
+        return [$sunday, (new DateTimeImmutable($sunday))->modify('+1 day')->format('Y-m-d')];
+    }
+    if (preg_match('/^(\d{2}-\d{2}):(\d{2}-\d{2})$/', (string) $mode, $m) && $m[1] <= $m[2]) {
+        return ["$year-$m[1]", "$year-$m[2]"];
+    }
+    return personadle_dated_period($mode);
+}
+
+/**
  * Liste exhaustive des condition_type reconnus par personadle_verify_condition() (voir
  * son docblock pour le détail de chacun) — y compris 'manual'/'joker_profile', qui sont
  * reconnus mais toujours vrais.
@@ -470,6 +579,9 @@ function personadle_known_condition_types(): array
         'mode_expert_perfect_wins', 'targets_found', 'same_energy',
         // Lot du 2026-09-23 (migration 054)
         'mode_challenge_wins',
+        // Lot du 2026-12-24 (migration 059)
+        'recap_opened', 'challenge_wins_total', 'modes_won_same_day', 'weekly_podium',
+        'played_between', 'modes_won_in_period', 'community_goal',
     ];
 }
 
