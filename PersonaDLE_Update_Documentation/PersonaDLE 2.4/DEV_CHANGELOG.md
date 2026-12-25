@@ -11,6 +11,26 @@
 
 ---
 
+## 2026-12-25 — Le classement ne traîne plus les avatars : 40 s → 0,5 s
+
+Vu en rejouant la 2.4 sur une copie de la prod (85 699 parties) : « depuis toujours », la vue
+ouverte par défaut, mettait 40 s en « parties du jour ». Invisible en local, faute de volume.
+
+### Détails techniques
+
+- **Cause** : `avatar_data` (157 Ko en moyenne) était dans le `GROUP BY` joint à `game_sessions` :
+  l'avatar était recopié pour chaque partie. Le défaut existait déjà (Expert, vues en direct).
+- **Correctif** : les requêtes ne rendent que id, pseudo et scores ;
+  `personadle_leaderboard_page_sql()` joint le profil des seuls joueurs de la page. La recherche de
+  « ta place » ne lit plus les avatars non plus.
+- **Cron** : une transaction par classement, au lieu d'une écriture disque par ligne.
+- **Mesuré sur la préprod** : 24 vues, réponses identiques avant et après, 278 s → 4,4 s. Cron :
+  4 min 15 → 9 s, cache identique.
+- Migration 058 sur la même copie : 8 s, rejouable (0,4 s), une seule partie du jour par joueur,
+  mode, jour et dimension.
+
+---
+
 ## 2026-12-25 — Classement par défaut tranché, nom de famille retiré
 
 - Le classement s'ouvre sur « parties du jour » : décision de Hamza, le réglage ne change pas.

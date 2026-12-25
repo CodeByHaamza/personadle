@@ -417,4 +417,45 @@ final class LeaderboardMetricsTest extends TestCase
         }
         $this->assertSame(2, $score, 'les 5 jours normaux ne doivent pas compter dans la série Expert');
     }
+
+    // ── Page de classement : scores d'abord, profils ensuite ──────────────────
+
+    public function testPageJoinsTheProfileAndKeepsOrderAndPagination(): void
+    {
+        $ids = [$this->makeUser('a'), $this->makeUser('b'), $this->makeUser('c')];
+        $this->sessions($ids[0], 3, 1);
+        $this->sessions($ids[1], 3, 3);
+        $this->sessions($ids[2], 3, 2);
+        self::$pdo->prepare('DELETE FROM profiles WHERE user_id IN (?, ?, ?)')->execute($ids);
+        self::$pdo->prepare('INSERT INTO profiles (user_id, avatar_data) VALUES (?, ?)')->execute([$ids[1], 'avatar-b']);
+
+        $scores = "SELECT u.id, u.pseudo, SUM(gs.result = 'win') AS score, COUNT(*) AS total_games
+                   FROM game_sessions gs JOIN users u ON u.id = gs.user_id
+                   WHERE u.id IN (" . implode(',', $ids) . ')
+                   GROUP BY u.id, u.pseudo ORDER BY score DESC, u.pseudo ASC';
+        $page = fn (int $limit, int $offset): array => self::$pdo
+            ->query(personadle_leaderboard_page_sql($scores, $limit, $offset))->fetchAll(PDO::FETCH_ASSOC);
+
+        $first = $page(2, 0);
+        $this->assertSame([$ids[1], $ids[2]], array_map('intval', array_column($first, 'id')));
+        $this->assertSame('avatar-b', $first[0]['avatar_data']);
+        $this->assertNull($first[1]['avatar_data'], 'un joueur sans profil reste classé');
+        $this->assertSame(3, (int) $first[0]['total_games']);
+        $this->assertSame([$ids[0]], array_map('intval', array_column($page(2, 2), 'id')));
+    }
+
+    public function testNoLeaderboardQueryGroupsByTheAvatar(): void
+    {
+        // `avatar_data` pèse 157 Ko en moyenne : dans un GROUP BY joint à
+        // game_sessions, il est recopié pour chaque partie (40 s mesurées sur une
+        // copie de la prod). Invisible en local, d'où ce garde-fou sur le source.
+        $root = __DIR__ . '/../../api/';
+        foreach (['leaderboard/index.php', 'cron/leaderboard.php', 'lib/leaderboard_metrics.php'] as $file) {
+            $this->assertDoesNotMatchRegularExpression(
+                '/GROUP BY[^\n;]*avatar_data/',
+                (string) file_get_contents($root . $file),
+                "{$file} regroupe sur avatar_data"
+            );
+        }
+    }
 }
