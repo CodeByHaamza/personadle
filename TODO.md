@@ -309,9 +309,6 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       2.3.6 (images allégées, Personae Expert, Futaba PQ2). La page 2.3 redevient celle de Kotone.
       Fusionner les doublons : installation, série gelée, téléphone et partage sont déjà dans la
       page 2.4. Images, noms et conditions de déblocage gardés, FR et EN.
-- [ ] **Adresse de contact sans le nom de famille** : la page de confidentialité affiche encore
-      l'adresse personnelle. Il faut d'abord une adresse qui reçoit vraiment (par exemple une
-      boîte du domaine) : c'est le contact RGPD.
 
 ---
 
