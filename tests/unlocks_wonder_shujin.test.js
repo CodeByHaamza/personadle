@@ -283,9 +283,9 @@ describe("All-Out Attack — Wonder Shujin et l'intégrité des assets", () => {
     expect(Object.keys(portraitsMap).filter((n) => !names.includes(n))).toEqual([]);
   });
 
-  it("Wonder Shujin est le cinquième Wonder, en P5X, à côté des autres tenues", () => {
+  it("Wonder Shujin est en P5X, à côté des autres tenues de Wonder", () => {
     const wonders = aoaCharacters.filter((c) => c.nom.startsWith("Wonder "));
-    expect(wonders.map((c) => c.gif).sort()).toEqual(["Wonder", "Wonder_ChineseNY", "Wonder_Shujin", "Wonder_Summer", "Wonder_Velvet"]);
+    expect(wonders.map((c) => c.gif).sort()).toEqual(["Wonder", "Wonder_ChineseNY", "Wonder_SEES", "Wonder_Shujin", "Wonder_Summer", "Wonder_Velvet"]);
     const shujin = aoaCharacters.find((c) => c.gif === "Wonder_Shujin");
     expect(shujin.nom).toBe("Wonder Shujin ( Nagisa Kamishiro )");
     expect(shujin.opus).toEqual(["P5X"]);

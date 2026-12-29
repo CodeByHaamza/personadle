@@ -10,6 +10,9 @@ export const aoaCharacters = [
   { nom: "Shinjiro Aragaki", gif: "Shinjiro", opus: ["P3"] },
   { nom: "Yukari Takeba", gif: "Yukari", opus: ["P3"] },
   { nom: "Fuuka Yamagishi", gif: "Fuuka", opus: ["P3"] },
+  // Animation de *Persona 5: The Phantom X*, comme Fuuka, mais rangée en P3 : c'est
+  // son jeu, et c'est là que le joueur la cherche (décision Hamza du 2026-12-29).
+  { nom: "Elizabeth", gif: "Elizabeth", opus: ["P3"] },
 
   // === Persona 3 FES (P3FES) ===
   { nom: "Aigis ( P3FES )", gif: "Aigis_FES", opus: ["P3", "P3FES"] },
@@ -51,6 +54,8 @@ export const aoaCharacters = [
   { nom: "Wonder Summer ( Nagisa Kamishiro )", gif: "Wonder_Summer", opus: ["P5X"] },
   // Tenue Shujin (P5Fes, version 5.1.1 — lot du 2026-09-18)
   { nom: "Wonder Shujin ( Nagisa Kamishiro )", gif: "Wonder_Shujin", opus: ["P5X"] },
+  // Tenue du S.E.E.S. (collaboration Persona 3). Écrit sans points : le joueur tape « sees ».
+  { nom: "Wonder SEES ( Nagisa Kamishiro )", gif: "Wonder_SEES", opus: ["P5X"] },
 
   { nom: "Chord ( Ayaka Sakai )", gif: "Chord", opus: ["P5X"] },
   { nom: "Closer ( Motoha Arai )", gif: "Closer", opus: ["P5X"] },
@@ -86,6 +91,7 @@ export const aoaCharacters = [
 
   // === P5X — Nouveaux Phantom Idols ===
   { nom: "Anri ( Aran Hirano )", gif: "Anri", opus: ["P5X"] },
+  { nom: "Anri Lumina ( Aran Hirano )", gif: "Anri_Lumina", opus: ["P5X"] },
   { nom: "Pinky ( Narumi Nashimoto )", gif: "Pinky", opus: ["P5X"] },
   { nom: "Blitz ( Kumi Katayama )", gif: "Blitz", opus: ["P5X"] },
 

@@ -18,6 +18,7 @@ export const portraitsMap = {
   Metis: "Metis",
   "Aigis ( P3FES )": "Aigis_FES",
   "Fuuka Yamagishi": "Fuuka",
+  Elizabeth: "Elizabeth",
 
   // P5 - alias comme nom d’image
   "Panther ( Ann Takamaki )": "Panther",
@@ -42,6 +43,7 @@ export const portraitsMap = {
   "Wonder Velvet ( Nagisa Kamishiro )": "Wonder_Velvet",
   "Wonder Summer ( Nagisa Kamishiro )": "Wonder_Summer",
   "Wonder Shujin ( Nagisa Kamishiro )": "Wonder_Shujin",
+  "Wonder SEES ( Nagisa Kamishiro )": "Wonder_SEES",
   "Closer ( Motoha Arai )": "Closer",
   "Closer Summer ( Motoha Arai )": "Closer_Summer",
   "Fleuret ( Seiji Shiratori )": "Fleuret",
@@ -76,6 +78,7 @@ export const portraitsMap = {
   "Berry ( Ichigo Shikano )": "Berry",
   // P5X — nouveaux Phantom Idols + skins
   "Anri ( Aran Hirano )": "Anri",
+  "Anri Lumina ( Aran Hirano )": "Anri_Lumina",
   "Pinky ( Narumi Nashimoto )": "Pinky",
   "Blitz ( Kumi Katayama )": "Blitz",
   "Mona Starlight ( Morgana )": "Mona_Starlight",

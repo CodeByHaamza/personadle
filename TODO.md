@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1814 tests Vitest (108 suites), 469 méthodes PHPUnit, 355 tests E2E,
+> Vérifié le 2026-08-26 : 1824 tests Vitest (109 suites), 469 méthodes PHPUnit, 355 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -54,6 +54,9 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
 - [x] **2.4 — Vue par défaut du classement** : « parties du jour » (tranché par Hamza le
       2026-12-25). « Toutes les parties » reste au choix dans la page. « Depuis toujours » ne
       compte donc que ce que le serveur a enregistré, pas les stats d'avant le backend.
+- [ ] **2.4 — Téléverser sur R2** (`allOutAttack/`) `Elizabeth.webp`, `Wonder_SEES.webp` et
+      `Anri_Lumina.webp`, **avant** `develop → main`. En prod le mode lit le CDN, pas le dépôt : sans
+      elles, l'image est cassée le jour où l'un des trois est tiré.
 - [ ] **2.4 — Codes déjà publics** (décision Hamza) : les codes encore actifs écrits dans
       le dépôt (`sql/bdd_mysql.sql`, migration 054 — dont `IAMNOTAPRINCESS`, « annonce
       Discord ») sont lisibles par tous sur GitHub. Seule parade : les désactiver dans
