@@ -49,6 +49,7 @@ const heart = (fill, stroke) => ({
 /**
  * `sky` : ciel opaque, quand un thème de profil choisit cette animation.
  * `tint` : voile posé sur le fond habituel du site, quand c'est le décor de saison.
+ * `disc` (facultatif) : un astre fixe, peint par-dessus.
  * `make` rend une particule : vx, vy (px/s, négatif = monte), sway (balancement),
  * spin (rotation continue, rad/s) ou tilt (bercement, rad). `move` (facultatif) la replace.
  */
@@ -205,6 +206,20 @@ const KINDS = {
       ctx.fill(STAR());
     },
   },
+  // La Dark Hour : ciel vert et lune énorme, des poussières qui montent
+  moon: {
+    disc: "radial-gradient(circle at 84% 24%, #fffbe0 0, #f6e58c 74px, #cfd873 118px, rgba(180,220,110,.34) 122px, rgba(120,210,130,.12) 230px, transparent 340px)",
+    tint: ["rgba(2,26,30,.86)", "rgba(8,74,62,.62)"],
+    density: 15000,
+    make: () => ({ r: rnd(0.8, 2.6), vy: rnd(-22, -7), sway: rnd(8, 26) }),
+    draw(ctx, p, t) {
+      ctx.globalAlpha = 0.35 + 0.3 * Math.sin(t * 1.6);
+      ctx.fillStyle = "#e9ffb8";
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    },
+  },
   bats: {
     tint: ["rgba(74,18,120,.66)", "rgba(255,122,20,.62)"],
     density: 30000,
@@ -299,7 +314,8 @@ function _render() {
   const resize = () => {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    canvas.style.background = `linear-gradient(${(_theme ? def.sky : def.tint).join(",")})`;
+    const layers = [def.disc, `linear-gradient(${(_theme ? def.sky : def.tint).join(",")})`];
+    canvas.style.background = layers.filter(Boolean).join(",");
     // On garde les particules en place : sur mobile, la barre d'adresse qui se replie
     // déclenche un resize, et tout retirer ferait sauter la neige à chaque défilement.
     const n = Math.min(160, Math.round((w * h) / def.density));

@@ -38,5 +38,8 @@ RewriteRule ^year_recap$    year_recap.php [L,QSA]
 # GET /api/user/holidays → holidays.php
 RewriteRule ^holidays$      holidays.php [L,QSA]
 
+# GET /api/user/full_moon → full_moon.php (public)
+RewriteRule ^full_moon$     full_moon.php [L,QSA]
+
 # /api/user/42         → index.php  (GET, PATCH, DELETE)
 RewriteRule ^[0-9]+$         index.php   [L,QSA]

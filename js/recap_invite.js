@@ -28,6 +28,9 @@ const BUSY = [
   ".news-modal",
   ".daily-modal",
   "#streak-recovery-overlay",
+  "#cn-overlay",
+  "#cr-overlay",
+  "#sl-rankup-overlay",
 ].join(",");
 
 const t = (key, vars) => window.i18n?.t?.(`recap.${key}`, vars) ?? key;

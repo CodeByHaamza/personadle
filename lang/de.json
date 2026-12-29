@@ -1163,7 +1163,9 @@
     "gift_msg_chocolate": "🍫 hat dir zum Valentinstag Schokolade geschenkt.",
     "gift_msg_white_day": "🎁 hat sich zum White Day für deine Schokolade bedankt.",
     "gift_to_chocolate": "🍫 Du hast Schokolade geschenkt.",
-    "gift_to_white_day": "🎁 Du hast das Geschenk erwidert."
+    "gift_to_white_day": "🎁 Du hast das Geschenk erwidert.",
+    "gift_msg_full_moon": "🌕 hat dir die Belohnung einer Vollmondnacht geschenkt.",
+    "gift_to_full_moon": "🌕 Du hast die Belohnung einer Vollmondnacht verschenkt."
   },
   "challenge": {
     "challenge_friend": "Freund herausfordern",
@@ -1873,5 +1875,40 @@
     "play_all_done": "Heute alle Modi gespielt",
     "home_status_done": "Heute gespielt",
     "play_discord": "Für heute alles gespielt — komm zum Plaudern auf Discord"
+  },
+  "moon": {
+    "title": "Vollmondnacht",
+    "close": "Schließen",
+    "quest_title": "Elizabeths Anliegen",
+    "goal_swift": "Gewinne 3 Partien in höchstens drei Versuchen",
+    "goal_sees": "Finde 3 verschiedene Mitglieder von S.E.E.S., egal in welchem Modus",
+    "goal_modes": "Gewinne in 4 verschiedenen Modi",
+    "reward": "Belohnung: +{{solo}} Social-Link-XP mit einem Freund deiner Wahl, je +{{mutual}}, wenn ihr euch gegenseitig wählt.",
+    "guest_note": "Melde dich an oder erstelle ein Konto, um mitzumachen.",
+    "choose_title": "Welche Bindung?",
+    "choose": "Wähle einen Freund",
+    "give": "Meine Bindung zu {{name}} stärken (+{{xp}} XP)",
+    "error": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "error_done": "Du hast für diesen Vollmond schon eine Bindung gewählt.",
+    "ranking_title": "Rangliste der Nacht",
+    "ranking_empty": "Noch kein Name. Die erste Seite ist leer.",
+    "ranking_rule": "Nur deine erste Partie des Tages zählt, je Modus, normal und Experte: höchstens 12. Bei Gleichstand gewinnen die wenigsten Versuche.",
+    "ranking_closed": "Die Nacht ist vorbei: Diese Rangliste steht fest.",
+    "tries": "{{n}} Versuche",
+    "one_try": "1 Versuch",
+    "next": "Nächster Vollmond: {{date}}",
+    "say_upcoming": "Der Mond ist noch nicht voll. Kommen Sie am {{date}} wieder. Ich werde warten, und ich warte ausgezeichnet.",
+    "say_intro": "Guten Abend. Blicken Sie doch auf: Der Mond ist voll. In einer solchen Nacht vertraue ich jemandem ein Anliegen an.",
+    "say_swift": "Gewinnen Sie drei Partien in höchstens drei Versuchen, vor Mitternacht in Paris. Ich zähle mit. Ich zähle gern.",
+    "say_sees": "Finden Sie vor Mitternacht in Paris drei Mitglieder von S.E.E.S., in einem Modus Ihrer Wahl. Man sagt mir, der Persona-3-Filter mache es leichter.",
+    "say_modes": "Gewinnen Sie vor Mitternacht in Paris in vier verschiedenen Modi. Ich möchte wissen, ob Vielfalt wirklich stärker macht.",
+    "say_reward": "Dafür wächst eine Ihrer Bindungen in einer Nacht mehr als andere in einer Woche. Fangen wir an?",
+    "say_guest": "Sie haben noch keinen Vertrag unterschrieben. Ein Konto genügt. Die Feder ist freiwillig.",
+    "say_progress": "Die Nacht ist nicht vorbei. Ihr Anliegen auch nicht.",
+    "say_done": "Anliegen erfüllt. Faszinierend. Welche Bindung soll ich stärken?",
+    "say_alone": "Anliegen erfüllt, doch Sie haben keine Bindung, die ich stärken könnte. Fügen Sie bis morgen Abend einen Freund hinzu. Ich halte die Tür auf.",
+    "say_claimed": "Es ist vollbracht: +{{xp}} XP. {{name}} wird es spüren, auch ohne aufzublicken.",
+    "say_ranked": "+{{xp}} XP, und Ihre Bindung zu {{name}} hat Rang {{rank}} erreicht. Wie bewegend. Das schreibe ich auf.",
+    "say_after": "Der Mond nimmt ab. Dies hat sich die Nacht gemerkt."
   }
 }

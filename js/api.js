@@ -244,6 +244,9 @@ export const api = {
 
     /** Fêtes en cours et à venir, avec l'avancement du joueur (api/lib/holidays.php). */
     holidays: () => get("/user/holidays"),
+
+    /** Soirée de pleine lune : requête, avancement, classement (api/lib/full_moon.php). Public. */
+    fullMoon: () => get("/user/full_moon"),
   },
 
   // ── Statistiques & sessions de jeu ───────────────────

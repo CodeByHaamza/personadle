@@ -1163,7 +1163,9 @@
     "gift_msg_chocolate": "🍫 sent you chocolate for Valentine's Day.",
     "gift_msg_white_day": "🎁 returned your chocolate for White Day.",
     "gift_to_chocolate": "🍫 You sent chocolate.",
-    "gift_to_white_day": "🎁 You returned the gift."
+    "gift_to_white_day": "🎁 You returned the gift.",
+    "gift_msg_full_moon": "🌕 gave you the reward of a full moon night.",
+    "gift_to_full_moon": "🌕 You gave the reward of a full moon night."
   },
   "settings": {
     "title": "Settings",
@@ -1873,5 +1875,40 @@
     "play_all_done": "All modes played today",
     "home_status_done": "Played today",
     "play_discord": "All done for today — come chat on Discord"
+  },
+  "moon": {
+    "title": "Full moon night",
+    "close": "Close",
+    "quest_title": "Elizabeth's request",
+    "goal_swift": "Win 3 games in three tries or fewer",
+    "goal_sees": "Find 3 different members of S.E.E.S., in any mode",
+    "goal_modes": "Win in 4 different modes",
+    "reward": "Reward: +{{solo}} Social Link XP with the friend of your choice, +{{mutual}} each if you choose one another.",
+    "guest_note": "Log in or create an account to take part.",
+    "choose_title": "Which bond?",
+    "choose": "Choose a friend",
+    "give": "Strengthen my bond with {{name}} (+{{xp}} XP)",
+    "error": "That did not work. Please try again.",
+    "error_done": "You have already chosen a bond for this full moon.",
+    "ranking_title": "Ranking of the night",
+    "ranking_empty": "No name yet. The first page is still blank.",
+    "ranking_rule": "Only your first game of the day counts in each mode, normal and Expert: 12 at most. Ties go to the fewest tries.",
+    "ranking_closed": "The night is over: this ranking is final.",
+    "tries": "{{n}} tries",
+    "one_try": "1 try",
+    "next": "Next full moon: {{date}}",
+    "say_upcoming": "The moon is not full yet. Come back on {{date}}. I shall be waiting, and I am very good at waiting.",
+    "say_intro": "Good evening. Do look up: the moon is full. On such a night, I entrust a request to someone.",
+    "say_swift": "Win three games in three tries or fewer, before midnight in Paris. I will be counting. I enjoy counting.",
+    "say_sees": "Find three members of S.E.E.S. before midnight in Paris, in any mode you like. I am told the Persona 3 filter makes it easier.",
+    "say_modes": "Win in four different modes before midnight in Paris. I wish to know whether variety truly makes one stronger.",
+    "say_reward": "In return, one of your bonds will grow more in a single night than most do in a week. Shall we proceed?",
+    "say_guest": "You have not signed a contract yet. An account will do. The quill is optional.",
+    "say_progress": "The night is not over. Neither is your request.",
+    "say_done": "Request complete. Fascinating. Which bond shall I strengthen?",
+    "say_alone": "Request complete, but you have no bond to strengthen. Add a friend before tomorrow night. I will hold the door.",
+    "say_claimed": "It is done: +{{xp}} XP. {{name}} will feel it, even without looking up.",
+    "say_ranked": "+{{xp}} XP, and your bond with {{name}} has reached rank {{rank}}. How very moving. I shall write that down.",
+    "say_after": "The moon is waning. Here is what the night remembered."
   }
 }

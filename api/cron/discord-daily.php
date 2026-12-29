@@ -981,6 +981,12 @@ if ($objectif !== null) {
     $fields[] = ['name' => '🤝 Objectif commun / Community goal', 'value' => $objectif, 'inline' => false];
 }
 
+// 🌕 Le lendemain d'une pleine lune : le podium de la nuit (api/lib/full_moon.php).
+$lune = personadle_moon_announcement(pdo(), DateTimeImmutable::createFromMutable($now));
+if ($lune !== null) {
+    $fields[] = ['name' => '🌕 Classement de la pleine lune / Full moon ranking', 'value' => $lune, 'inline' => false];
+}
+
 $payload = [
     'username'   => $v['nom'],
     'avatar_url' => $avatar,

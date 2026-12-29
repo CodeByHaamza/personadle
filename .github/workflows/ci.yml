@@ -171,6 +171,8 @@ jobs:
 
       - name: Start Docker stack (db + php + phpMyAdmin, seed inclus)
         run: docker compose up -d --build
+        env:
+          FULL_MOON_TODAY: '1' # tests-e2e/full_moon.spec.js joue la soirée n'importe quel jour
 
       - name: Wait for the site to respond on :8080
         run: |

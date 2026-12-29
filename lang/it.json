@@ -1163,7 +1163,9 @@
     "gift_msg_chocolate": "🍫 ti ha regalato del cioccolato per San Valentino.",
     "gift_msg_white_day": "🎁 ha ricambiato il tuo cioccolato per il White Day.",
     "gift_to_chocolate": "🍫 Hai regalato del cioccolato.",
-    "gift_to_white_day": "🎁 Hai ricambiato il regalo."
+    "gift_to_white_day": "🎁 Hai ricambiato il regalo.",
+    "gift_msg_full_moon": "🌕 ti ha donato la ricompensa di una notte di luna piena.",
+    "gift_to_full_moon": "🌕 Hai donato la ricompensa di una notte di luna piena."
   },
   "challenge": {
     "challenge_friend": "Sfida un Amico",
@@ -1873,5 +1875,40 @@
     "play_all_done": "Tutte le modalità giocate oggi",
     "home_status_done": "Giocato oggi",
     "play_discord": "Tutto giocato per oggi — vieni a chiacchierare su Discord"
+  },
+  "moon": {
+    "title": "Notte di luna piena",
+    "close": "Chiudi",
+    "quest_title": "La richiesta di Elizabeth",
+    "goal_swift": "Vinci 3 partite in tre tentativi o meno",
+    "goal_sees": "Trova 3 membri diversi del S.E.E.S., in qualsiasi modalità",
+    "goal_modes": "Vinci in 4 modalità diverse",
+    "reward": "Ricompensa: +{{solo}} XP di Social Link con l'amico che preferisci, +{{mutual}} a testa se vi scegliete a vicenda.",
+    "guest_note": "Accedi o crea un account per partecipare.",
+    "choose_title": "Quale legame?",
+    "choose": "Scegli un amico",
+    "give": "Rafforza il mio legame con {{name}} (+{{xp}} XP)",
+    "error": "Non ha funzionato. Riprova.",
+    "error_done": "Hai già scelto un legame per questa luna piena.",
+    "ranking_title": "Classifica della notte",
+    "ranking_empty": "Ancora nessun nome. La prima pagina è bianca.",
+    "ranking_rule": "Conta solo la tua prima partita del giorno in ogni modalità, normale ed Esperto: 12 al massimo. A parità, vince chi usa meno tentativi.",
+    "ranking_closed": "La notte è finita: questa classifica è definitiva.",
+    "tries": "{{n}} tentativi",
+    "one_try": "1 tentativo",
+    "next": "Prossima luna piena: {{date}}",
+    "say_upcoming": "La luna non è ancora piena. Torni il {{date}}. La aspetterò, e so aspettare molto bene.",
+    "say_intro": "Buonasera. Alzi lo sguardo: la luna è piena. In una notte così, affido una richiesta a qualcuno.",
+    "say_swift": "Vinca tre partite in tre tentativi o meno, prima di mezzanotte a Parigi. Terrò il conto. Mi piace contare.",
+    "say_sees": "Trovi tre membri del S.E.E.S. prima di mezzanotte a Parigi, nella modalità che preferisce. Mi dicono che il filtro Persona 3 renda la cosa più semplice.",
+    "say_modes": "Vinca in quattro modalità diverse prima di mezzanotte a Parigi. Desidero sapere se la varietà renda davvero più forti.",
+    "say_reward": "In cambio, uno dei suoi legami crescerà più in una notte che altri in una settimana. Vogliamo procedere?",
+    "say_guest": "Non ha ancora firmato alcun contratto. Basterà un account. La penna è facoltativa.",
+    "say_progress": "La notte non è finita. La sua richiesta nemmeno.",
+    "say_done": "Richiesta compiuta. Affascinante. Quale legame devo rafforzare?",
+    "say_alone": "Richiesta compiuta, ma non ha legami da rafforzare. Aggiunga un amico entro domani sera. Le terrò la porta.",
+    "say_claimed": "È fatto: +{{xp}} XP. {{name}} lo sentirà, anche senza alzare lo sguardo.",
+    "say_ranked": "+{{xp}} XP, e il suo legame con {{name}} raggiunge il rango {{rank}}. Che commozione. Lo annoterò.",
+    "say_after": "La luna cala. Ecco che cosa ha ricordato la notte."
   }
 }

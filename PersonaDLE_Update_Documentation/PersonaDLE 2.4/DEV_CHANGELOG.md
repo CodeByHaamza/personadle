@@ -11,6 +11,42 @@
 
 ---
 
+## 2026-12-29 — Soirées de pleine lune : la requête d'Elizabeth et le classement de la nuit
+
+Le jour de la pleine lune (heure de Paris), le site prend un décor de Dark Hour, Elizabeth confie une
+requête, et les joueurs sont classés sur la nuit.
+
+### Décisions
+
+- **Aucune table, aucune migration, aucune date à saisir.** La pleine lune se calcule (Meeus, ch. 49),
+  à l'identique dans `js/season.js` (`fullMoonNear()`) et `api/lib/full_moon.php`. Les deux ont été
+  comparées jour par jour jusqu'en 2040 ; `season.test.js` et `FullMoonTest.php` portent la même liste.
+  L'avancement et le classement se lisent dans `game_sessions`.
+- **La récompense est une interaction Social Link** (`full_moon`, +150 XP, +200 chacun si c'est
+  réciproque) : la réciprocité, le rang et le message dans la Boîte existaient déjà. Une seule par joueur
+  et par pleine lune ; le refus est décidé dans la transaction, ligne du joueur verrouillée, pour que
+  deux clics simultanés ne paient pas deux fois.
+- **Le classement ne compte que la partie du jour** (`is_daily`, migration 058) : 12 victoires au plus,
+  puis le moins d'essais. Rejouer en boucle ne fait pas monter.
+- **La requête reste payable le lendemain**, sinon finir à 23 h 58 ferait tout perdre.
+- **Fêtes d'un ou deux jours avant la lune, lune avant les fêtes longues** : un 7 juillet garde le décor de
+  Tanabata, un soir de Noël ou d'Halloween prend celui de la lune. La requête s'ouvre dans les deux cas.
+- Pas de badge : décision de Hamza.
+
+### Détails techniques
+
+- `GET /api/user/full_moon` (public, `me` vaut `null` pour un invité) ; `js/full_moon.js` et
+  `css/full_moon.css` ne sont chargés que ce jour-là. La fenêtre s'ouvre d'elle-même deux fois au plus
+  par lune (`fullMoonSeen` : la requête, puis la récompense), jamais par-dessus une autre.
+- Discord (`discord-daily.php`) : Elizabeth parle le jour même, sauf si une fête a déjà sa voix ;
+  le podium est ajouté au message du lendemain.
+- **`FULL_MOON_TODAY=1`** (Docker, `.env`) fait de chaque jour une pleine lune, pour essayer. La CI le
+  pose pour `tests-e2e/full_moon.spec.js`. **Jamais en prod** : `api/config.php` n'a rien à recevoir.
+  Pour le décor seul : `?season=full_moon`.
+- **Corrigé au passage** : `screenIsBusy()` ignorait la pop-up de défi reçu, celle de son résultat et
+  celle de montée de rang. L'invitation au bilan pouvait donc recouvrir un défi, impossible à accepter.
+  Vu en jouant toute la suite E2E avec la fenêtre forcée à chaque visite, comme un vrai soir de lune.
+
 ## 2026-12-29 — Accueil : une fenêtre invite à ouvrir « Ton année »
 
 Le bilan n'est ouvert que du 20 décembre au 31 janvier, et beaucoup de joueurs ne passent pas par

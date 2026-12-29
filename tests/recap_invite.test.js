@@ -103,4 +103,15 @@ describe("initRecapInvite", () => {
     await done;
     expect(card()).not.toBeNull();
   });
+
+  // Vécu en 2.4 : la fenêtre passait par-dessus un défi reçu, impossible à accepter
+  it.each(["cn-overlay", "cr-overlay", "sl-rankup-overlay", "streak-recovery-overlay"])(
+    "compte #%s parmi les fenêtres ouvertes",
+    (id) => {
+      document.body.innerHTML = `<div id="${id}"></div>`;
+      expect(screenIsBusy()).toBe(false);
+      document.getElementById(id).getClientRects = () => [{}];
+      expect(screenIsBusy()).toBe(true);
+    }
+  );
 });

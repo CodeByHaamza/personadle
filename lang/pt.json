@@ -1163,7 +1163,9 @@
     "gift_msg_chocolate": "🍫 ofereceu-te chocolate no Dia dos Namorados.",
     "gift_msg_white_day": "🎁 retribuiu o teu chocolate no White Day.",
     "gift_to_chocolate": "🍫 Ofereceste chocolate.",
-    "gift_to_white_day": "🎁 Retribuíste o presente."
+    "gift_to_white_day": "🎁 Retribuíste o presente.",
+    "gift_msg_full_moon": "🌕 ofereceu-te a recompensa de uma noite de lua cheia.",
+    "gift_to_full_moon": "🌕 Ofereceste a recompensa de uma noite de lua cheia."
   },
   "settings": {
     "title": "Definições",
@@ -1873,5 +1875,40 @@
     "play_all_done": "Todos os modos jogados hoje",
     "home_status_done": "Jogado hoje",
     "play_discord": "Tudo jogado por hoje — vem conversar no Discord"
+  },
+  "moon": {
+    "title": "Noite de lua cheia",
+    "close": "Fechar",
+    "quest_title": "O pedido de Elizabeth",
+    "goal_swift": "Vence 3 partidas em três tentativas ou menos",
+    "goal_sees": "Encontra 3 membros diferentes do S.E.E.S., em qualquer modo",
+    "goal_modes": "Vence em 4 modos diferentes",
+    "reward": "Recompensa: +{{solo}} XP de Social Link com o amigo que escolheres, +{{mutual}} cada um se se escolherem um ao outro.",
+    "guest_note": "Inicia sessão ou cria uma conta para participar.",
+    "choose_title": "Que laço?",
+    "choose": "Escolhe um amigo",
+    "give": "Reforçar o meu laço com {{name}} (+{{xp}} XP)",
+    "error": "Não funcionou. Tenta de novo.",
+    "error_done": "Já escolheste um laço para esta lua cheia.",
+    "ranking_title": "Classificação da noite",
+    "ranking_empty": "Ainda nenhum nome. A primeira página está em branco.",
+    "ranking_rule": "Só conta a tua primeira partida do dia em cada modo, normal e Expert: 12 no máximo. Em caso de empate, ganha quem usar menos tentativas.",
+    "ranking_closed": "A noite acabou: esta classificação é definitiva.",
+    "tries": "{{n}} tentativas",
+    "one_try": "1 tentativa",
+    "next": "Próxima lua cheia: {{date}}",
+    "say_upcoming": "A lua ainda não está cheia. Volte a {{date}}. Estarei à espera, e espero muito bem.",
+    "say_intro": "Boa noite. Olhe para cima: a lua está cheia. Numa noite assim, confio um pedido a alguém.",
+    "say_swift": "Vença três partidas em três tentativas ou menos, antes da meia-noite em Paris. Eu vou contar. Gosto de contar.",
+    "say_sees": "Encontre três membros do S.E.E.S. antes da meia-noite em Paris, no modo que preferir. Dizem-me que o filtro Persona 3 facilita.",
+    "say_modes": "Vença em quatro modos diferentes antes da meia-noite em Paris. Desejo saber se a variedade torna mesmo alguém mais forte.",
+    "say_reward": "Em troca, um dos seus laços crescerá mais numa noite do que outros numa semana. Vamos prosseguir?",
+    "say_guest": "Ainda não assinou nenhum contrato. Uma conta basta. A pena é facultativa.",
+    "say_progress": "A noite não acabou. O seu pedido também não.",
+    "say_done": "Pedido cumprido. Fascinante. Que laço devo reforçar?",
+    "say_alone": "Pedido cumprido, mas não tem nenhum laço para reforçar. Adicione um amigo até amanhã à noite. Eu seguro a porta.",
+    "say_claimed": "Está feito: +{{xp}} XP. {{name}} vai senti-lo, mesmo sem olhar para cima.",
+    "say_ranked": "+{{xp}} XP, e o seu laço com {{name}} chega ao nível {{rank}}. Que comovente. Vou anotar.",
+    "say_after": "A lua está a minguar. Eis o que a noite guardou."
   }
 }

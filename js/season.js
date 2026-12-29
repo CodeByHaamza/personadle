@@ -21,7 +21,7 @@ import { readPlayerSettings } from "./settings-modal.js";
 /**
  * Première saison qui contient la date : une fête courte passe avant la longue qui
  * l'entoure (Saint-Valentin et Nouvel An lunaire). `days` rend une clé MM-JJ ou
- * AAAA-MM-JJ ; `ambience` est un nom de js/ambience.js. `emojis` : confettis de victoire, le
+ * AAAA-MM-JJ, d'après l'année et la date demandée ; `ambience` est un nom de js/ambience.js. `emojis` : confettis de victoire, le
  * premier sert au texte partagé. `line` : ce que dit la mascotte, en anglais comme les citations.
  */
 export const SEASONS = [
@@ -47,18 +47,27 @@ export const SEASONS = [
     line: "Have a beary good Easter!",
   },
   {
-    id: "golden_week",
-    days: () => ["04-29", "05-05"],
-    ambience: "sakura",
-    emojis: ["🎏", "🌸", "🍡", "✨"],
-    line: "A whole week off? For real?!",
-  },
-  {
     id: "tanabata",
     days: () => ["07-06", "07-07"],
     ambience: "stars",
     emojis: ["🎋", "⭐", "🌠", "✨"],
     line: "Come on, make a wish!",
+  },
+  // Une nuit par mois, prise sur les fêtes longues : sa mascotte ouvre la requête d'Elizabeth (js/full_moon.js)
+  {
+    id: "full_moon",
+    days: (_year, day) => Array(2).fill(fullMoonNear(day)),
+    ambience: "moon",
+    emojis: ["🌕", "🦋", "🃏", "✨"],
+    line: "Shall we proceed?",
+    open: async () => (await import("./full_moon.js")).openFullMoon(),
+  },
+  {
+    id: "golden_week",
+    days: () => ["04-29", "05-05"],
+    ambience: "sakura",
+    emojis: ["🎏", "🌸", "🍡", "✨"],
+    line: "A whole week off? For real?!",
   },
   {
     id: "halloween",
@@ -104,13 +113,39 @@ export function easterSunday(year) {
   return `${year}-${pad(Math.floor(n / 31))}-${pad((n % 31) + 1)}`;
 }
 
+/**
+ * Pleine lune la plus proche d'une date, "AAAA-MM-JJ" à Paris — même calcul que
+ * personadle_full_moon_near() (PHP), d'où vient l'explication des coefficients.
+ */
+export function fullMoonNear(dateKey) {
+  const epoch = 2440587.5;
+  const noon = Date.parse(`${dateKey}T12:00:00Z`) / 86400000 + epoch;
+  const n = Math.round((noon - 2451550.09766) / 29.530588861 - 0.5) + 0.5;
+  const sin = (degrees) => Math.sin((degrees * Math.PI) / 180);
+  const sun = 2.5534 + 29.1053567 * n;
+  const moon = 201.5643 + 385.81693528 * n;
+  const lat = 160.7108 + 390.67050284 * n;
+  const jd =
+    2451550.09766 +
+    29.530588861 * n -
+    0.40614 * sin(moon) +
+    0.17302 * sin(sun) +
+    0.01614 * sin(2 * moon) +
+    0.01043 * sin(2 * lat) +
+    0.00734 * sin(moon - sun) -
+    0.00515 * sin(moon + sun) +
+    0.00209 * sin(2 * sun) -
+    0.00111 * sin(moon - 2 * lat);
+  return parisDateKey(new Date((jd - 0.0008 - epoch) * 86400000));
+}
+
 /** La saison d'une date "AAAA-MM-JJ" (heure de Paris), ou null. */
 export function seasonFor(dateKey) {
   const year = dateKey.slice(0, 4);
   const full = (d) => (d.length === 5 ? `${year}-${d}` : d);
   return (
     SEASONS.find(({ days }) => {
-      const [from, to] = days(Number(year));
+      const [from, to] = days(Number(year), dateKey);
       return dateKey >= full(from) && dateKey <= full(to);
     }) ?? null
   );
@@ -163,6 +198,7 @@ function _mascot(season, logo) {
   let clicks = 0;
   let quiet = 0;
   mascot.addEventListener("click", () => {
+    if (season.open) return season.open();
     mascot.querySelector(".season-bubble").textContent = season.line;
     mascot.classList.remove("is-talking");
     void mascot.offsetWidth; // relance l'animation du saut

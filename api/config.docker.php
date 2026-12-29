@@ -20,6 +20,9 @@ define('DB_PASS', getenv('DB_PASSWORD') ?: 'devpassword');
 
 define('APP_ENV', getenv('APP_ENV') ?: 'local');
 
+// Essayer la soirée de pleine lune n'importe quel jour (api/lib/full_moon.php) : FULL_MOON_TODAY=1
+define('FULL_MOON_TODAY', (bool) getenv('FULL_MOON_TODAY'));
+
 // GET /api/metrics : fermé tant que la clé est vide
 define('METRICS_KEY', getenv('METRICS_KEY') ?: '');
 

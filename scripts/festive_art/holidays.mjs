@@ -19,6 +19,7 @@ export const CAST = {
   teddie: `${PORTRAIT}/Teddie.webp`,
   ryuji: `${PORTRAIT}/Ryuji.webp`,
   mona: `${AOA}/Mona.webp`,
+  elizabeth: `${AOA}/Elizabeth_Battle.webp`,
   /** Artwork de Jack Bros., comme Jack Frost (fourni par Hamza). */
   pyro: "scripts/festive_art/jack_bros_jack_o_lantern.webp",
 };
@@ -695,6 +696,13 @@ const tanzaku = (c) =>
 const shide = `<path d="M-8 0 H9 V15 H20 L7 32 H18 L3 56 L6 37 H-7 L3 20 H-8Z" fill="#fff" stroke="#8a6322" stroke-width="2" stroke-linejoin="round"/>`;
 const carpe = (c, d) =>
   `<path d="M-46 -13 Q0 -26 36 -6 L58 -17 L52 1 L58 17 L36 8 Q0 26 -46 13Z" fill="${c}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/><circle cx="-30" cy="-3" r="7" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="-31" cy="-3" r="2.6" fill="${d}"/><path d="M-12 -14 q9 14 0 28 M4 -13 q9 13 0 26 M20 -9 q8 9 0 19" stroke="#fff" stroke-width="4" fill="none"/>`;
+/** Une phase de lune : `part` éclairée de 0 à 1, à droite (croissante) ou à gauche. */
+const phase = (part, croissante) => {
+  const r = 17;
+  const bord = croissante ? 1 : 0;
+  const bombe = part > 0.5 === croissante ? 1 : 0;
+  return `<circle r="${r}" fill="#12302f" stroke="#8fae5c" stroke-width="2"/><path d="M0 ${-r} A${r} ${r} 0 0 ${bord} 0 ${r} A${(Math.abs(1 - 2 * part) * r).toFixed(1)} ${r} 0 0 ${bombe} 0 ${-r}Z" fill="#f6eda0"/>`;
+};
 const [ROUGE, OR, VERT, BLEU, MAUVE] = ["#ff5a6e", "#ffd23f", "#5fe08a", "#4fc3ff", "#c79bff"];
 const suite = (pas, k, make) =>
   Array.from({ length: Math.round(360 / pas) }, (_, i) => [pas / 2 + i * pas, k, make(i)]);
@@ -774,6 +782,16 @@ export const GARLANDS = {
           : tanzaku([ROUGE, OR, VERT, BLEU, MAUVE][i % 5])
       )
     ),
+  // Un cycle entier : la pleine lune tombe au milieu, plus grosse que les autres
+  full_moon: () =>
+    guirlande(
+      ficelle("#8fae5c", 2.5),
+      [0.08, 0.3, 0.5, 0.78, 1, 0.78, 0.5, 0.3, 0.08].map((part, i) => [
+        20 + i * 40,
+        i === 4 ? 1.45 : 0.85,
+        bas(i === 4 ? 20 : 26, phase(part, i < 5)),
+      ])
+    ),
   halloween: () =>
     guirlande(
       ficelle("#14061f", 4),
@@ -798,6 +816,13 @@ export const MASCOTS = {
   easter: ({ teddie }) =>
     mascotte(
       `${img(teddie, 0, 0, 300, 300)}${at(56, 256, 1.05, egg("#ff9ac4", "#fff"), -14)}${at(112, 268, 0.8, egg("#7cc8ff", "#fff27a"), 12)}`
+    ),
+  // Le buste sort de la lune par le haut, elle le coupe en bas
+  full_moon: ({ elizabeth }) =>
+    mascotte(
+      `<clipPath id="b"><path d="M0 0H300V150H290A140 140 0 0 1 10 150H0Z"/></clipPath>
+      <circle cx="150" cy="150" r="146" fill="#1b2ce0"/><circle cx="150" cy="150" r="138" fill="#f6eda0"/><circle cx="92" cy="86" r="20" fill="#dfe08a"/><circle cx="238" cy="132" r="13" fill="#dfe08a"/>
+      <g clip-path="url(#b)">${img(elizabeth, -478, -112, 1240, 1120)}</g>`
     ),
   golden_week: ({ ryuji }) => mascotte(img(ryuji, 0, 14, 300, 283)),
   tanabata: ({ yukari }) => mascotte(img(yukari, 46, 0, 202, 300)),
