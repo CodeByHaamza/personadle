@@ -128,15 +128,34 @@ function personadle_holiday_line(DateTimeInterface $day): ?array
             'relance' => "Votre vœu pour cette année ? / Your wish for this year?",
             'recap'   => $year - 1,
         ],
-        default => $day->format('Y-m-d') !== personadle_full_moon_near($day->format('Y-m-d'))['date'] ? null : [
+        default => personadle_full_moon_line($day),
+    };
+}
+
+/** Elizabeth, la veille de la pleine lune et le jour même. La requête exacte est dans le champ 🌕 du message. */
+function personadle_full_moon_line(DateTimeInterface $day): ?array
+{
+    $today = $day->format('Y-m-d');
+    $moon  = personadle_full_moon_near($today)['date'];
+    if ($today === $moon) {
+        return [
             'nom'     => 'Elizabeth',
             'titre'   => '🌕 La lune est pleine',
             'fr'      => "J'ai une requête à vous confier. Elle se referme à minuit, et la récompense fera grandir un de vos liens d'un seul coup. Je vous attends sur l'accueil.",
             'en'      => "I have a request for you. It closes at midnight, and the reward will strengthen one of your bonds all at once. I await you on the home page.",
             'relance' => "Quel lien choisirez-vous ? / Which bond will you choose?",
             'recap'   => null,
-        ],
-    };
+        ];
+    }
+    if ($today !== (new DateTimeImmutable($moon))->modify('-1 day')->format('Y-m-d')) return null;
+    return [
+        'nom'     => 'Elizabeth',
+        'titre'   => '🌔 Demain, la lune sera pleine',
+        'fr'      => "Je préfère prévenir : on m'a dit que les gens dorment, la nuit. Demain, j'aurai une requête pour vous. Gardez un peu de temps, et choisissez déjà l'ami qui en profitera.",
+        'en'      => "I thought it best to warn you: I am told people sleep at night. Tomorrow, I shall have a request for you. Set some time aside, and choose the friend who will benefit.",
+        'relance' => "Serez-vous là ? / Will you be there?",
+        'recap'   => null,
+    ];
 }
 
 /** Lien direct vers le bilan d'une année, qui l'ouvre même hors saison. */

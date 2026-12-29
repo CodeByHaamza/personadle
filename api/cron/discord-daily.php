@@ -733,8 +733,8 @@ $voix = [
     // PERSONA 5 — Phantom Thieves
     // ═══════════════════════════════════════════════════════════════════════
     [
-        'nom'   => 'Joker',
-        'image' => 'img/avatar/JOKER.webp',
+        'nom'   => 'Ren Amamiya',
+        'image' => 'img/avatar/Joker.jpg', // JOKER.webp est celui de Persona 2
         'color' => 0xE60012,
         'phrases' => [
             ["titre" => "🃏 La cible du jour",
@@ -981,10 +981,10 @@ if ($objectif !== null) {
     $fields[] = ['name' => '🤝 Objectif commun / Community goal', 'value' => $objectif, 'inline' => false];
 }
 
-// 🌕 Le lendemain d'une pleine lune : le podium de la nuit (api/lib/full_moon.php).
+// 🌕 Pleine lune : la requête la veille et le jour même, le podium le lendemain (api/lib/full_moon.php).
 $lune = personadle_moon_announcement(pdo(), DateTimeImmutable::createFromMutable($now));
 if ($lune !== null) {
-    $fields[] = ['name' => '🌕 Classement de la pleine lune / Full moon ranking', 'value' => $lune, 'inline' => false];
+    $fields[] = $lune + ['inline' => false];
 }
 
 $payload = [

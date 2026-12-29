@@ -206,23 +206,45 @@ function personadle_moon_leaderboard(PDO $pdo, string $date, ?int $userId, int $
 }
 
 /**
- * Le podium de la nuit pour l'annonce Discord du lendemain (FR puis EN), ou null.
+ * Le champ 🌕 du quotidien Discord : la requête la veille et le jour même, le podium le lendemain.
+ * Il part quelle que soit la voix du jour : une fête peut avoir pris celle d'Elizabeth.
+ *
+ * @return array{name:string, value:string}|null
  */
-function personadle_moon_announcement(PDO $pdo, DateTimeImmutable $today): ?string
+function personadle_moon_announcement(PDO $pdo, DateTimeImmutable $today): ?array
 {
     $moon = personadle_moon_state($today);
-    if ($moon['status'] !== 'after') return null;
-    $top = personadle_moon_leaderboard($pdo, $moon['date'], null, 3)['top'];
-    if ($top === []) return null;
-    $lines = array_map(
-        static fn(array $r): string => sprintf(
-            '%s **%s** — %d/12 · %d essai%s / tr%s',
-            ['🥇', '🥈', '🥉'][$r['rank'] - 1],
-            personadle_discord_escape($r['pseudo']),
-            $r['wins'], $r['attempts'], $r['attempts'] > 1 ? 's' : '', $r['attempts'] > 1 ? 'ies' : 'y'
-        ),
-        $top
-    );
-    $next = new DateTimeImmutable($moon['next']);
-    return implode("\n", $lines) . "\n-# Prochaine pleine lune le " . $next->format('d/m') . ' / Next full moon ' . $next->format('M j');
+    if ($moon['status'] === 'after') {
+        $top = personadle_moon_leaderboard($pdo, $moon['date'], null, 3)['top'];
+        if ($top === []) return null;
+        $lines = array_map(
+            static fn(array $r): string => sprintf(
+                '%s **%s** — %d/12 · %d essai%s / tr%s',
+                ['🥇', '🥈', '🥉'][$r['rank'] - 1],
+                personadle_discord_escape($r['pseudo']),
+                $r['wins'], $r['attempts'], $r['attempts'] > 1 ? 's' : '', $r['attempts'] > 1 ? 'ies' : 'y'
+            ),
+            $top
+        );
+        $next = new DateTimeImmutable($moon['next']);
+        return [
+            'name'  => '🌕 Classement de la pleine lune / Full moon ranking',
+            'value' => implode("\n", $lines)
+                . "\n-# Prochaine pleine lune le " . $next->format('d/m') . ' / Next full moon ' . $next->format('M j'),
+        ];
+    }
+    if ($moon['status'] !== 'active' && $moon['date'] !== $today->modify('+1 day')->format('Y-m-d')) return null;
+
+    // Les mêmes mots que sur le site
+    $goal = static fn(string $lang): string => json_decode(
+        (string) file_get_contents(__DIR__ . "/../../lang/$lang.json"),
+        true
+    )['moon']['goal_' . personadle_moon_request($moon['k'])[0]];
+    $xp = PERSONADLE_SL_XP_TABLE['full_moon']['solo'];
+    return [
+        'name'  => $moon['status'] === 'active'
+            ? '🌕 La requête, jusqu\'à minuit / The request, until midnight'
+            : '🌔 La requête de demain / Tomorrow\'s request',
+        'value' => "🇫🇷 {$goal('fr')}\n🇬🇧 *{$goal('en')}*\n-# +{$xp} XP de Social Link avec l'ami de votre choix / Social Link XP with the friend of your choice",
+    ];
 }

@@ -57,7 +57,12 @@ final class FullMoonTest extends TestCase
 
     public function testElizabethAnnouncesTheNightOnDiscord(): void
     {
-        $this->assertSame('Elizabeth', personadle_holiday_line(new DateTimeImmutable('2027-01-22'))['nom'] ?? null);
-        $this->assertNull(personadle_holiday_line(new DateTimeImmutable('2027-01-23')));
+        $line = static fn(string $d): ?array => personadle_holiday_line(new DateTimeImmutable($d));
+        foreach (['2027-01-21' => 'Demain', '2027-01-22' => 'pleine'] as $day => $word) {
+            $this->assertSame('Elizabeth', $line($day)['nom'] ?? null);
+            $this->assertStringContainsString($word, $line($day)['titre']);
+        }
+        $this->assertNull($line('2027-01-20'));
+        $this->assertNull($line('2027-01-23'));
     }
 }

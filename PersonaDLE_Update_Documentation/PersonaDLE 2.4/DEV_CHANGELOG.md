@@ -11,6 +11,14 @@
 
 ---
 
+## 2026-12-29 — Discord : Elizabeth prévient la veille, et le vrai Ren
+
+- **Pleine lune** : Elizabeth prend la parole la veille et le jour même, sans cron de plus (`discord-daily.php`).
+  Le champ 🌕 donne la requête exacte, avec les mots de `lang/fr.json` et `lang/en.json`, puis le podium le
+  lendemain. Il part aussi quand une fête a pris la voix du jour (`personadle_moon_announcement()`).
+- **Joker de Persona 5** s'affichait avec l'avatar de celui de Persona 2 (`JOKER.webp`). Il signe désormais
+  Ren Amamiya, avec `Joker.jpg`.
+
 ## 2026-12-29 — « Nouveautés » devient un calendrier, et l'entrée 2.4
 
 - **La fenêtre** : les chibis partent (demande de Hamza, images supprimées), le titre se penche, la date du
@@ -61,7 +69,7 @@ requête, et les joueurs sont classés sur la nuit.
 - `GET /api/user/full_moon` (public, `me` vaut `null` pour un invité) ; `js/full_moon.js` et
   `css/full_moon.css` ne sont chargés que ce jour-là. La fenêtre s'ouvre d'elle-même deux fois au plus
   par lune (`fullMoonSeen` : la requête, puis la récompense), jamais par-dessus une autre.
-- Discord (`discord-daily.php`) : Elizabeth parle le jour même, sauf si une fête a déjà sa voix ;
+- Discord : voir l’entrée « Elizabeth prévient la veille » ci-dessus ;
   le podium est ajouté au message du lendemain.
 - **`FULL_MOON_TODAY=1`** (Docker, `.env`) fait de chaque jour une pleine lune, pour essayer. La CI le
   pose pour `tests-e2e/full_moon.spec.js`. **Jamais en prod** : `api/config.php` n'a rien à recevoir.
