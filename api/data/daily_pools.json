@@ -4740,6 +4740,7 @@
       "Closer ( Motoha Arai )",
       "Closer Summer ( Motoha Arai )",
       "Crow ( Goro Akechi )",
+      "Elizabeth",
       "Fleuret ( Seiji Shiratori )",
       "Fox ( Yusuke Kitagawa )",
       "Fuuka Yamagishi",
@@ -4787,9 +4788,11 @@
       "Wonder Velvet ( Nagisa Kamishiro )",
       "Wonder Summer ( Nagisa Kamishiro )",
       "Wonder Shujin ( Nagisa Kamishiro )",
+      "Wonder SEES ( Nagisa Kamishiro )",
       "Yuki ( Yukimi Fujikawa )",
       "Yukari Takeba",
       "Anri ( Aran Hirano )",
+      "Anri Lumina ( Aran Hirano )",
       "Pinky ( Narumi Nashimoto )",
       "Blitz ( Kumi Katayama )",
       "Mona Starlight ( Morgana )",
@@ -4832,6 +4835,9 @@
         "P3"
       ],
       "Fuuka Yamagishi": [
+        "P3"
+      ],
+      "Elizabeth": [
         "P3"
       ],
       "Aigis ( P3FES )": [
@@ -4902,6 +4908,9 @@
         "P5X"
       ],
       "Wonder Shujin ( Nagisa Kamishiro )": [
+        "P5X"
+      ],
+      "Wonder SEES ( Nagisa Kamishiro )": [
         "P5X"
       ],
       "Chord ( Ayaka Sakai )": [
@@ -4998,6 +5007,9 @@
         "P5X"
       ],
       "Anri ( Aran Hirano )": [
+        "P5X"
+      ],
+      "Anri Lumina ( Aran Hirano )": [
         "P5X"
       ],
       "Pinky ( Narumi Nashimoto )": [

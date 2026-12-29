@@ -1717,6 +1717,143 @@
             .perf-bar .perf-val { min-width: 64px; font-size: 0.76rem; }
         }
 
+
+        /* ── All-Out Attack 2.4 : Elizabeth, Wonder SEES, Anri Lumina ─────────
+           Chaque carte reprend l'écran de fin de sa propre attaque. Couleurs fixées
+           dans les DEUX thèmes, comme les cartes de la 2.3 : l'aplat est le sujet. */
+        .aoa-card-elizabeth, .aoa-card-sees, .aoa-card-lumina {
+            position: relative; isolation: isolate; animation: none;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            margin: 20px auto 44px; padding-bottom: 16px;
+        }
+        .aoa-card-elizabeth .aoa-card-inner,
+        .aoa-card-sees .aoa-card-inner,
+        .aoa-card-lumina .aoa-card-inner { position: relative; z-index: 1; }
+        .aoa-card-elizabeth .aoa-battle-img,
+        .aoa-card-sees .aoa-battle-img,
+        .aoa-card-lumina .aoa-battle-img { animation: none; height: auto; }
+        .aoa-quote { margin: 0 0 6px; line-height: 1; color: #fff; }
+
+        /* Elizabeth — bleu électrique, cadran de la Velvet Room, lettres à empattements. */
+        .aoa-card-elizabeth {
+            border: 3px solid #0a0a5c;
+            background: linear-gradient(140deg, #2a22ff 0%, #1410c8 45%, #07064a 100%);
+            box-shadow: 0 0 0 2px #8ea2ff, 0 10px 32px rgba(20, 16, 200, 0.45);
+        }
+        .aoa-card-elizabeth:hover { box-shadow: 0 0 0 3px #f2d66b, 0 16px 42px rgba(20, 16, 200, 0.6); }
+        .aoa-card-elizabeth .velvet-dial {
+            position: absolute; z-index: 0; right: -90px; top: 50%; width: 460px; height: 460px;
+            margin-top: -230px; border-radius: 50%; pointer-events: none; opacity: 0.5;
+            background:
+                radial-gradient(circle, transparent 0 34%, #6f7dff 34% 35.5%, transparent 35.5% 47%, #6f7dff 47% 49%, transparent 49% 66%, #6f7dff 66% 70%, transparent 70%),
+                repeating-conic-gradient(#6f7dff 0 1.6deg, transparent 1.6deg 30deg);
+            -webkit-mask: radial-gradient(circle, transparent 0 33%, #000 33% 70%, transparent 70%);
+            mask: radial-gradient(circle, transparent 0 33%, #000 33% 70%, transparent 70%);
+            animation: velvetDial 90s linear infinite;
+        }
+        @keyframes velvetDial { to { transform: rotate(360deg); } }
+        .aoa-card-elizabeth::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+            background: repeating-linear-gradient(90deg, #f2d66b 0 2px, transparent 2px 22px), #07064a;
+            border-top: 1px solid #f2d66b; pointer-events: none;
+        }
+        .aoa-card-elizabeth .aoa-portrait-col,
+        .aoa-card-elizabeth .aoa-gif-col { border-color: rgba(142, 162, 255, 0.4); }
+        .aoa-card-elizabeth .aoa-portrait-img,
+        .aoa-card-elizabeth .aoa-battle-img { border-color: #8ea2ff; background: rgba(7, 6, 74, 0.55); }
+        .aoa-card-elizabeth .aoa-quote {
+            font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 700;
+            font-size: 1.45rem; text-shadow: 0 0 12px rgba(190, 205, 255, 0.95);
+        }
+        .aoa-card-elizabeth .card-badge { background: #07064a; border: 1px solid #f2d66b; color: #f2d66b; box-shadow: none; }
+        .aoa-card-elizabeth .card-name { color: #fff; animation: none; text-shadow: none; }
+        .aoa-card-elizabeth .card-sub { color: #d5dcff; }
+        .aoa-card-elizabeth .card-stars span:nth-child(n) { color: #f2d66b; }
+        .aoa-card-elizabeth .card-stars span:nth-child(even) { color: #fff; }
+
+        /* Wonder SEES — cramoisi, cercles concentriques, capitales penchées ; en bas, le
+           damier bleu du sol de Persona 3. */
+        .aoa-card-sees {
+            border: 3px solid #1a0508;
+            background:
+                radial-gradient(circle at 24% 38%, #ff2a55 0 120px, #d90a3a 120px 124px, #e80f42 124px 215px, #a90426 215px 221px, #c4062f 221px 330px, #8c0019 330px);
+            box-shadow: 0 0 0 2px #fff, 0 10px 32px rgba(140, 0, 25, 0.45);
+        }
+        .aoa-card-sees:hover { box-shadow: 0 0 0 3px #19dcf5, 0 16px 42px rgba(140, 0, 25, 0.6); }
+        .aoa-card-sees .sees-word {
+            position: absolute; z-index: 0; right: -14px; bottom: 6px; pointer-events: none;
+            font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic;
+            font-size: 7.4rem; line-height: 0.8; letter-spacing: -4px; color: rgba(60, 0, 10, 0.38);
+        }
+        .aoa-card-sees::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 16px;
+            background: conic-gradient(#0b2f9e 25%, #19a6e8 0 50%, #0b2f9e 0 75%, #19a6e8 0) 0 0 / 32px 16px;
+            border-top: 2px solid #1a0508; pointer-events: none;
+        }
+        .aoa-card-sees .aoa-portrait-col,
+        .aoa-card-sees .aoa-gif-col { border-color: rgba(255, 255, 255, 0.35); }
+        .aoa-card-sees .aoa-portrait-img,
+        .aoa-card-sees .aoa-battle-img { border-color: #fff; background: rgba(90, 0, 16, 0.4); }
+        .aoa-card-sees .aoa-quote {
+            font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic;
+            font-size: 1.3rem; letter-spacing: -0.5px; text-transform: uppercase;
+        }
+        .aoa-card-sees .card-badge { background: #1a0508; color: #fff; box-shadow: none; }
+        .aoa-card-sees .card-name { color: #fff; animation: none; text-shadow: 0 2px 0 rgba(60, 0, 10, 0.6); }
+        .aoa-card-sees .card-sub { color: #ffe3e8; }
+        .aoa-card-sees .card-stars span:nth-child(n) { color: #fff; }
+        .aoa-card-sees .card-stars span:nth-child(even) { color: #ffb3c1; }
+
+        /* Anri Lumina — chrome, reflets nacrés, violet et jaune acide, texte métallique. */
+        .aoa-card-lumina {
+            border: 3px solid #17121f;
+            background:
+                radial-gradient(ellipse 60% 90% at 88% 12%, rgba(196, 160, 255, 0.75), transparent 60%),
+                radial-gradient(ellipse 45% 80% at 60% 105%, rgba(225, 245, 90, 0.5), transparent 60%),
+                radial-gradient(ellipse 55% 80% at 12% 90%, rgba(150, 190, 255, 0.75), transparent 65%),
+                linear-gradient(120deg, #fff 0%, #efeaff 40%, #fbe9ff 65%, #f2fbff 100%);
+            box-shadow: 0 0 0 2px #c9b8ff, 0 10px 32px rgba(90, 50, 170, 0.35);
+        }
+        .aoa-card-lumina:hover { box-shadow: 0 0 0 3px #e1f55a, 0 16px 42px rgba(90, 50, 170, 0.5); }
+        .aoa-card-lumina::before {
+            content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+            background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) 0 0 / 260% 100%;
+            animation: luminaSheen 7s ease-in-out infinite;
+        }
+        @keyframes luminaSheen {
+            0%, 55% { background-position: 130% 0; }
+            100%    { background-position: -40% 0; }
+        }
+        .aoa-card-lumina::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+            background: linear-gradient(90deg, #17121f 0 18%, #5a32aa 18% 46%, #e0189a 46% 60%, #e1f55a 60% 72%, #17121f 72%);
+            pointer-events: none;
+        }
+        .aoa-card-lumina .aoa-portrait-col,
+        .aoa-card-lumina .aoa-gif-col { border-color: rgba(90, 50, 170, 0.28); }
+        .aoa-card-lumina .aoa-portrait-img,
+        .aoa-card-lumina .aoa-battle-img { border-color: #5a32aa; background: rgba(40, 24, 70, 0.88); }
+        .aoa-card-lumina .aoa-quote {
+            font-family: 'Abril Fatface', Georgia, serif; font-size: 1.4rem; padding-bottom: 2px;
+            background: linear-gradient(180deg, #7a4be0 0%, #3a1c86 48%, #c0148a 52%, #5a32aa 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .aoa-card-lumina .card-badge { background: #17121f; color: #e1f55a; box-shadow: none; }
+        .aoa-card-lumina .card-name { color: #17121f; animation: none; text-shadow: none; }
+        .aoa-card-lumina .card-sub { color: #5a32aa; }
+        .aoa-card-lumina .card-stars span:nth-child(n) { color: #5a32aa; }
+        .aoa-card-lumina .card-stars span:nth-child(even) { color: #c0148a; }
+        .aoa-card-lumina .card-stars span { animation: none; }
+
+        @media (max-width: 660px) {
+            .aoa-card-elizabeth .card-stars, .aoa-card-sees .card-stars, .aoa-card-lumina .card-stars { justify-content: center; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .aoa-card-elizabeth .velvet-dial, .aoa-card-lumina::before,
+            .aoa-card-elizabeth .card-stars span, .aoa-card-sees .card-stars span,
+            .aoa-card-lumina .card-stars span { animation: none; }
+        }
 </style>
 </head>
 <body>
@@ -1776,6 +1913,124 @@
     <!-- ════════════════════════════════════
          CONTENU — à remplir lot par lot (cf. DEV_CHANGELOG.md)
     ════════════════════════════════════ -->
+
+    <!-- ═══════════════════════════════════
+         ALL-OUT ATTACK : ELIZABETH, WONDER SEES, ANRI LUMINA
+    ═══════════════════════════════════ -->
+
+    <div data-i18n-block="fr"><h1>💥 Trois nouveaux All-Out Attack</h1></div>
+    <div data-i18n-block="en"><h1>💥 Three new All-Out Attacks</h1></div>
+
+    <div data-i18n-block="fr">
+        <p>Persona 3 s'invite dans le mode All-Out Attack : <strong>Elizabeth</strong> quitte la
+        Velvet Room et <strong>Wonder</strong> enfile l'uniforme du S.E.E.S. <strong>Anri</strong>
+        les rejoint dans sa tenue Lumina. Wonder et Anri gardent aussi leurs autres attaques : chaque
+        tenue se devine séparément.</p>
+    </div>
+    <div data-i18n-block="en">
+        <p>Persona 3 drops into All-Out Attack mode: <strong>Elizabeth</strong> steps out of the
+        Velvet Room and <strong>Wonder</strong> puts on the S.E.E.S. uniform. <strong>Anri</strong>
+        joins them in her Lumina outfit. Wonder and Anri keep their other attacks too: each outfit
+        is guessed on its own.</p>
+    </div>
+
+    <div data-i18n-block="fr">
+        <h2 class="shujin-chars-title">All-Out Attack — Elizabeth</h2>
+        <p class="shujin-intro">Le grimoire dans une main, la partie déjà gagnée dans l'autre. Son animation vient de <em>Persona 5: The Phantom X</em>, mais vous la trouverez dans le filtre <strong>Persona 3</strong>, son jeu d'origine.</p>
+    </div>
+    <div data-i18n-block="en">
+        <h2 class="shujin-chars-title">All-Out Attack — Elizabeth</h2>
+        <p class="shujin-intro">Grimoire in one hand, the fight already won in the other. Her animation comes from <em>Persona 5: The Phantom X</em>, but you will find her under the <strong>Persona 3</strong> filter, the game she comes from.</p>
+    </div>
+
+    <div class="aoa-card aoa-card-elizabeth vx-reveal">
+        <span class="velvet-dial" aria-hidden="true"></span>
+        <div class="aoa-card-inner">
+            <div class="aoa-portrait-col">
+                <img class="aoa-portrait-img" src="../../allOutAttackMode/database/img/Elizabeth.webp" alt="Elizabeth portrait">
+            </div>
+            <div class="aoa-gif-col">
+                <img class="aoa-gif-img" src="../../allOutAttackMode/database/allOutAttack/Elizabeth.webp" alt="Elizabeth All-Out Attack">
+            </div>
+            <div class="aoa-battle-col">
+                <img class="aoa-battle-img" src="../../allOutAttackMode/database/img/Elizabeth_Battle.webp" alt="Elizabeth battle">
+                <div class="aoa-info">
+                    <p class="aoa-quote" lang="en">Shall we proceed?</p>
+                    <div class="card-stars" aria-hidden="true">
+                        <span>✦</span><span>★</span><span>✦</span><span>★</span><span>✦</span>
+                    </div>
+                    <span class="card-badge">P3</span>
+                    <p class="card-name">Elizabeth</p>
+                    <p class="card-sub"><span data-i18n-block="fr">Animation Persona 5 X</span><span data-i18n-block="en">Persona 5 X animation</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-i18n-block="fr">
+        <h2 class="shujin-chars-title">All-Out Attack — Wonder SEES</h2>
+        <p class="shujin-intro">Brassard rouge au bras et damier bleu sous les pieds : Wonder termine sa charge comme un membre du S.E.E.S. C'est sa sixième attaque dans le jeu. Tapez « sees » pour la trouver.</p>
+    </div>
+    <div data-i18n-block="en">
+        <h2 class="shujin-chars-title">All-Out Attack — Wonder SEES</h2>
+        <p class="shujin-intro">Red armband on, blue checkerboard underfoot: Wonder ends the charge like a member of S.E.E.S. It is the sixth Wonder attack in the game. Type "sees" to find it.</p>
+    </div>
+
+    <div class="aoa-card aoa-card-sees vx-reveal">
+        <span class="sees-word" aria-hidden="true">S.E.E.S.</span>
+        <div class="aoa-card-inner">
+            <div class="aoa-portrait-col">
+                <img class="aoa-portrait-img" src="../../allOutAttackMode/database/img/Wonder_SEES.webp" alt="Wonder SEES portrait">
+            </div>
+            <div class="aoa-gif-col">
+                <img class="aoa-gif-img" src="../../allOutAttackMode/database/allOutAttack/Wonder_SEES.webp" alt="Wonder SEES All-Out Attack">
+            </div>
+            <div class="aoa-battle-col">
+                <img class="aoa-battle-img" src="../../allOutAttackMode/database/img/Wonder_SEES_Battle.webp" alt="Wonder SEES battle">
+                <div class="aoa-info">
+                    <p class="aoa-quote" lang="en">I'll take it back</p>
+                    <div class="card-stars" aria-hidden="true">
+                        <span>✦</span><span>★</span><span>✦</span><span>★</span><span>✦</span>
+                    </div>
+                    <span class="card-badge">P5X</span>
+                    <p class="card-name">Wonder SEES</p>
+                    <p class="card-sub">Nagisa Kamishiro</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-i18n-block="fr">
+        <h2 class="shujin-chars-title">All-Out Attack — Anri Lumina</h2>
+        <p class="shujin-intro">Le cuir noir laisse place au blanc et au chrome. Même masque de papillon, même Aran Hirano, mais un final tout en reflets.</p>
+    </div>
+    <div data-i18n-block="en">
+        <h2 class="shujin-chars-title">All-Out Attack — Anri Lumina</h2>
+        <p class="shujin-intro">Black leather gives way to white and chrome. Same butterfly mask, same Aran Hirano, but a finisher made of pure shine.</p>
+    </div>
+
+    <div class="aoa-card aoa-card-lumina vx-reveal">
+        <div class="aoa-card-inner">
+            <div class="aoa-portrait-col">
+                <img class="aoa-portrait-img" src="../../allOutAttackMode/database/img/Anri_Lumina.webp" alt="Anri Lumina portrait">
+            </div>
+            <div class="aoa-gif-col">
+                <img class="aoa-gif-img" src="../../allOutAttackMode/database/allOutAttack/Anri_Lumina.webp" alt="Anri Lumina All-Out Attack">
+            </div>
+            <div class="aoa-battle-col">
+                <img class="aoa-battle-img" src="../../allOutAttackMode/database/img/Anri_Lumina_Battle.webp" alt="Anri Lumina battle">
+                <div class="aoa-info">
+                    <p class="aoa-quote" lang="en">Stand in the breach</p>
+                    <div class="card-stars" aria-hidden="true">
+                        <span>✦</span><span>★</span><span>✦</span><span>★</span><span>✦</span>
+                    </div>
+                    <span class="card-badge">P5X</span>
+                    <p class="card-name">Anri Lumina</p>
+                    <p class="card-sub">Aran Hirano</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ═══════════════════════════════════
          APPLICATION INSTALLABLE

@@ -11,6 +11,37 @@
 
 ---
 
+## 2026-12-29 — Trois All-Out Attack : Elizabeth, Wonder SEES, Anri Lumina
+
+Premier lot de contenu « Persona 3 » de la 2.4. Le mode passe de 77 à 80 personnages.
+
+### Décisions
+
+- **Elizabeth est rangée en `P3`** (décision Hamza), alors que son animation vient de P5X : même
+  logique que Fuuka. Kotone reste en `P3P`.
+- **« Wonder SEES » sans points** : le joueur tape « sees » dans la saisie.
+- Les tenues s'ajoutent, elles ne remplacent ni Wonder ni Anri.
+
+### Détails techniques
+
+- Animations : 800 × 450, 20 fps, `libwebp` q=65, comme la 2.3. Le début des vidéos est coupé (1,05 s,
+  1,75 s, 1,05 s) : la bulle de dialogue du boss aurait bouclé au milieu de l'attaque.
+  Elizabeth 1,4 Mo, Wonder SEES 1,8 Mo, Anri Lumina 2,0 Mo.
+- Tables : `aoaCharacters.js`, `portraitsMap.js`, `personas_allOut.js` ; `daily_pools.json` régénéré.
+- Page joueur : section en tête, une carte par personnage dans le style de son écran de fin
+  (`.aoa-card-elizabeth`, `.aoa-card-sees`, `.aoa-card-lumina`), fixée dans les deux thèmes.
+- `tests/content_aoa_persona_3.test.js` (nouveau) ; le test qui figeait la liste des Wonder à cinq
+  tenues en compte six.
+- Vérifié dans un navigateur : une partie gagnée avec chacun, saisie et illustration de fin comprises.
+
+### À savoir
+
+- **Avant la release : téléverser les trois animations sur R2** (`allOutAttack/`), voir `TODO.md`.
+- Le titre Go Beyond garde ses cinq attaques de Wonder ; son texte (« ses cinq All-Out Attack ») est à
+  reformuler avec le lot des badges.
+
+---
+
 ## 2026-12-25 — Le classement ne traîne plus les avatars : 40 s → 0,5 s
 
 Vu en rejouant la 2.4 sur une copie de la prod (85 699 parties) : « depuis toujours », la vue
