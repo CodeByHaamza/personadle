@@ -133,6 +133,10 @@ final class BadgeWallpaperCatalogTest extends TestCase
             // Lot du 2026-09-23 (migration 054) — contenu 2.3
             'birds_different_feather' => ['targets_found', 'birds_different_feather', null],
             'memento_vivere_mori'     => ['targets_found', 'memento_vivere_mori', null],
+            // Persona 3 (migration 061)
+            'three_evokers'           => ['targets_found', 'three_evokers', null],
+            'velvet_trial'            => ['targets_found', 'velvet_trial', null],
+            'beyond_the_velvet_door'  => ['targets_found', 'beyond_the_velvet_door', null],
             // Défis relevés : lu dans `challenge_wins`, table en ajout seul (cf.
             // migration 054). `messages` ne convenait pas — le joueur peut les
             // supprimer, et le badge se reperdrait.
@@ -187,12 +191,12 @@ final class BadgeWallpaperCatalogTest extends TestCase
     public function testEveryBadgeHasExpectedConditionColumns(): void
     {
         $expected = self::expectedBadgeConditions();
-        $this->assertCount(89, $expected, 'Le catalogue de référence de ce test doit lister les 89 badges');
+        $this->assertCount(92, $expected, 'Le catalogue de référence de ce test doit lister les 92 badges');
 
         $rows = self::$pdo->query(
             'SELECT slug, condition_type, condition_mode, condition_value FROM badges'
         )->fetchAll(PDO::FETCH_ASSOC);
-        $this->assertCount(89, $rows, 'La table badges doit contenir exactement 89 lignes (seed bdd_mysql.sql)');
+        $this->assertCount(92, $rows, 'La table badges doit contenir exactement 92 lignes (seed bdd_mysql.sql)');
 
         $bySlug = [];
         foreach ($rows as $r) {
@@ -299,6 +303,9 @@ final class BadgeWallpaperCatalogTest extends TestCase
             'ryuji_off_duty'              => ['modes_won_in_period', '04-29:05-05', 6],
             'yukari_make_a_wish'          => ['modes_won_in_period', '07-07:07-07', 3],
             'trick_or_hee_ho'            => ['modes_won_in_period', '10-25:10-31', 6],
+            // Persona 3 (migration 061)
+            'elizabeth_shall_we_proceed'  => ['targets_found', 'elizabeth_expert', null],
+            'wonder_take_it_back'         => ['targets_found', 'wonder_sees_expert', null],
         ];
     }
 

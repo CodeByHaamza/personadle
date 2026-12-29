@@ -709,6 +709,21 @@
       "condition": "Encuentra a Makoto Yuki y Kotone Shiomi en todos los modos, y sus cuatro temas en Música",
       "description": "El mismo año, la misma residencia, el mismo final — contado dos veces. Recuerda vivir, recuerda morir: los encontraste a ambos, en todos los rincones."
     },
+    "three_evokers": {
+      "name": "Tres Evocadores",
+      "condition": "Encuentra a Wonder con el uniforme de S.E.E.S., a Makoto Yuki y a Kotone Shiomi en All-Out Attack",
+      "description": "Tres líderes, tres Evocadores, una sola luna. Ninguno pestañeó."
+    },
+    "velvet_trial": {
+      "name": "La prueba de terciopelo",
+      "condition": "Encuentra a Elizabeth y a Caroline & Justine en All-Out Attack y en Silueta",
+      "description": "Las asistentes de la Velvet Room no ponen a prueba a sus invitados a la ligera. Las reconociste por su golpe y luego por su sombra."
+    },
+    "beyond_the_velvet_door": {
+      "name": "Más allá de la puerta de terciopelo",
+      "condition": "Encuentra a Elizabeth en Clásico, Emoji, Silueta y All-Out Attack",
+      "description": "Dejó la habitación para ver el mundo. La encontraste allá donde fue."
+    },
     "her_own_orpheus": {
       "name": "Su propio Orpheus",
       "condition": "???",

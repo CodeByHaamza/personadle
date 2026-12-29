@@ -279,7 +279,9 @@ export function titleConditionText(t) {
       return (
         {
           wonder_go_beyond:
-            "Find all five of Wonder's All-Out Attacks, Wonder in Classic and Emoji, Jánošík in Personae (normal and Expert), and every P5X song in Music (normal and Expert)",
+            "Find five of Wonder's All-Out Attacks (classic, Chinese New Year, Velvet, Summer and Shujin), Wonder in Classic and Emoji, Jánošík in Personae (normal and Expert), and every P5X song in Music (normal and Expert)",
+          elizabeth_expert: "Find Elizabeth in Expert, in Classic, Silhouette and All-Out Attack",
+          wonder_sees_expert: "Find Wonder in his S.E.E.S. uniform in Expert All-Out Attack",
         }[t.condition_mode] ?? "Find a specific set of characters"
       );
     case "weekly_clean_modes":

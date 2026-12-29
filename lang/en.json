@@ -709,6 +709,21 @@
       "condition": "Find Makoto Yuki and Kotone Shiomi in every mode, and their four themes in Music",
       "description": "The same year, the same dorm, the same ending — told twice. Remember to live, remember to die: you found them both, everywhere there was to look."
     },
+    "three_evokers": {
+      "name": "Three Evokers",
+      "condition": "Find Wonder in his S.E.E.S. uniform, Makoto Yuki and Kotone Shiomi in All-Out Attack",
+      "description": "Three leaders, three Evokers, one moon. None of them flinched."
+    },
+    "velvet_trial": {
+      "name": "Velvet Trial",
+      "condition": "Find Elizabeth and Caroline & Justine in All-Out Attack and in Silhouette",
+      "description": "The attendants of the Velvet Room do not test guests lightly. You recognized them by their strike, then by their shadow."
+    },
+    "beyond_the_velvet_door": {
+      "name": "Beyond the Velvet Door",
+      "condition": "Find Elizabeth in Classic, Emoji, Silhouette and All-Out Attack",
+      "description": "She left the room to see the world. You found her everywhere she went."
+    },
     "her_own_orpheus": {
       "name": "Her Own Orpheus",
       "condition": "???",

@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { aoaCharacters } from "../allOutAttackMode/database/aoaCharacters.js";
 import { personas as aoaPersonas } from "../allOutAttackMode/database/personas_allOut.js";
+import { badgesList } from "../profile/badges/badgesData.js";
+import { isTitleConditionMet, titleConditionText } from "../profile/titles-ui.js";
 
 /**
  * Lot Persona 3 de la 2.4 : Elizabeth, Wonder SEES et Anri Lumina.
@@ -46,5 +48,42 @@ describe("All-Out Attack — lot Persona 3 (2.4)", () => {
     ]) {
       expect(page).toContain(`allOutAttackMode/database/${fichier}`);
     }
+  });
+});
+
+describe("Badges et titres — lot Persona 3 (2.4)", () => {
+  const met = (id, characterModeMap) =>
+    badgesList.find((b) => b.id === id).check({}, { characterModeMap });
+  const AOA = "alloutattack";
+
+  it("Three Evokers demande les trois leaders, en All-Out Attack", () => {
+    const deux = { "Makoto Yuki": [AOA], "Kotone Shiomi": [AOA] };
+    expect(met("three_evokers", deux)).toBe(false);
+    expect(met("three_evokers", { ...deux, "Wonder ( Nagisa Kamishiro )": [AOA] })).toBe(false);
+    expect(met("three_evokers", { ...deux, "Wonder SEES ( Nagisa Kamishiro )": [AOA] })).toBe(true);
+  });
+
+  it("Velvet Trial demande les gardiennes dans les deux modes", () => {
+    const map = { Elizabeth: [AOA, "silhouette"], "Caroline & Justine": [AOA] };
+    expect(met("velvet_trial", map)).toBe(false);
+    map["Caroline & Justine"].push("silhouette");
+    expect(met("velvet_trial", map)).toBe(true);
+  });
+
+  it("Beyond the Velvet Door demande Elizabeth dans les quatre modes", () => {
+    expect(met("beyond_the_velvet_door", { Elizabeth: ["classic", "emoji", "silhouette"] })).toBe(false);
+    expect(met("beyond_the_velvet_door", { Elizabeth: ["classic", "emoji", "silhouette", AOA] })).toBe(true);
+  });
+
+  // La page ne connaît pas l'Expert : elle ne doit pas réclamer ces titres après une
+  // victoire en normal, le serveur les refuserait à chaque visite.
+  it.each(["elizabeth_expert", "wonder_sees_expert"])("%s attend le serveur, avec un texte lisible", (key) => {
+    const title = { condition_type: "targets_found", condition_mode: key };
+    const characterModeMap = {
+      Elizabeth: ["classic", "silhouette", AOA],
+      "Wonder SEES ( Nagisa Kamishiro )": [AOA],
+    };
+    expect(isTitleConditionMet(title, { profile: { characterModeMap }, stats: {} })).toBe(false);
+    expect(titleConditionText(title)).toMatch(/Expert/);
   });
 });

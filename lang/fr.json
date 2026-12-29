@@ -709,6 +709,21 @@
       "condition": "Trouve Makoto Yuki et Kotone Shiomi dans tous les modes, et leurs quatre thèmes en Musique",
       "description": "La même année, le même dortoir, la même fin — racontée deux fois. Souviens-toi de vivre, souviens-toi que tu meurs : tu les as trouvés tous les deux, partout où il y avait à chercher."
     },
+    "three_evokers": {
+      "name": "Trois Évocateurs",
+      "condition": "Trouver Wonder en tenue du SEES, Makoto Yuki et Kotone Shiomi en All-Out Attack",
+      "description": "Trois leaders, trois Évocateurs, une seule lune. Aucun n'a cillé."
+    },
+    "velvet_trial": {
+      "name": "L'épreuve de velours",
+      "condition": "Trouver Elizabeth et Caroline & Justine en All-Out Attack et en Silhouette",
+      "description": "Les gardiennes de la Velvet Room ne mettent pas leurs invités à l'épreuve à la légère. Tu les as reconnues à leur coup, puis à leur ombre."
+    },
+    "beyond_the_velvet_door": {
+      "name": "Au-delà de la porte de velours",
+      "condition": "Trouver Elizabeth en Classique, Émoji, Silhouette et All-Out Attack",
+      "description": "Elle a quitté la pièce pour voir le monde. Tu l'as retrouvée partout où elle est passée."
+    },
     "her_own_orpheus": {
       "name": "Son propre Orpheus",
       "condition": "???",

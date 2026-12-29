@@ -853,7 +853,8 @@ const PERSONADLE_TARGET_SETS = [
     'absolute_authority' => [
         ['classic', null, ['Mitsuru Kirijo', 'Makoto Niijima'], 2],
     ],
-    // Titre Go Beyond : tout Wonder. Ses cinq All-Out Attack, lui en Classique et
+    // Titre Go Beyond : tout Wonder. Cinq de ses All-Out Attack (celle du SEES,
+    // arrivée en 2.4, n'est pas demandée : un titre ne se durcit pas), lui en Classique et
     // en Émoji, sa persona (Jánošík — target_name = le personnage) en Personae
     // normal ET Expert, et toutes les musiques de P5X en Music normal (9) ET en
     // Expert (les 8 qui ont des paroles). Légendaire, et grindable : le filtre
@@ -925,6 +926,37 @@ const PERSONADLE_TARGET_SETS = [
     'p2_deja_vu' => [
         ['classic',    null, ['Tatsuya Suou', 'Maya Amano'], 2],
         ['silhouette', null, ['Tatsuya Suou', 'Maya Amano'], 2],
+    ],
+
+    // ── 2.4 : Persona 3 ─────────────────────────────────────────────────────
+
+    // Badge Three Evokers : les trois porteurs d'Évocateur qui mènent leur équipe.
+    'three_evokers' => [
+        ['alloutattack', null, ['Wonder SEES ( Nagisa Kamishiro )', 'Makoto Yuki', 'Kotone Shiomi'], 3],
+    ],
+    // Badge Velvet Trial : l'épreuve des gardiennes, dans les deux modes où les
+    // jumelles se devinent ensemble (ailleurs, Caroline et Justine sont séparées).
+    'velvet_trial' => [
+        ['alloutattack', null, ['Elizabeth', 'Caroline & Justine'], 2],
+        ['silhouette',   null, ['Elizabeth', 'Caroline & Justine'], 2],
+    ],
+    // Badge Beyond the Velvet Door : Elizabeth dans les quatre modes où elle existe.
+    'beyond_the_velvet_door' => [
+        ['classic',      null, ['Elizabeth'], 1],
+        ['emoji',        null, ['Elizabeth'], 1],
+        ['silhouette',   null, ['Elizabeth'], 1],
+        ['alloutattack', null, ['Elizabeth'], 1],
+    ],
+    // Titre Shall We Proceed? : Elizabeth en Expert (pas d'Émoji demandé : c'est
+    // déjà le rôle du badge ci-dessus, en normal).
+    'elizabeth_expert' => [
+        ['classic',      1, ['Elizabeth'], 1],
+        ['silhouette',   1, ['Elizabeth'], 1],
+        ['alloutattack', 1, ['Elizabeth'], 1],
+    ],
+    // Titre I'll Take It Back : Wonder en tenue du SEES, All-Out Attack Expert.
+    'wonder_sees_expert' => [
+        ['alloutattack', 1, ['Wonder SEES ( Nagisa Kamishiro )'], 1],
     ],
 ];
 

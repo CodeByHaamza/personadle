@@ -33,6 +33,37 @@ leur profil : ils ne l'auraient jamais vu.
   aurait téléchargé tout le dataset de personnages pour une comparaison de dates.
 - Le bouton mène à `profile.html?recap=<année>&open=1` : `open=1` ouvre le bilan dès que le compte est connu.
 
+## 2026-12-29 — Badges et titres Persona 3 : conditions branchées
+
+| Récompense | À trouver |
+|---|---|
+| `three_evokers` (badge, rare) | Wonder SEES, Makoto Yuki et Kotone Shiomi en All-Out Attack |
+| `velvet_trial` (badge, rare) | Elizabeth et Caroline & Justine en All-Out Attack et en Silhouette |
+| `beyond_the_velvet_door` (badge, epic) | Elizabeth en Classique, Émoji, Silhouette, All-Out Attack |
+| `elizabeth_shall_we_proceed` (titre, epic) | Elizabeth en Expert : Classique, Silhouette, All-Out Attack |
+| `wonder_take_it_back` (titre, rare) | Wonder SEES en All-Out Attack Expert |
+
+- Cinq ensembles de plus dans `PERSONADLE_TARGET_SETS` ; aucun nouveau `condition_type`.
+- **Les deux titres n'ont pas de miroir côté page** : `characterModeMap` ne connaît pas l'Expert, une
+  victoire en normal aurait réclamé le titre et reçu un 403 à chaque visite. La réconciliation du
+  serveur les accorde.
+- **Go Beyond ne se durcit pas** : Wonder a une sixième attaque, le titre en demande toujours cinq.
+  Son texte les nomme maintenant (6 langues, base et repli de `titles-ui.js`).
+- Migration 061, jouée deux fois sur une base neuve montée avec l'ancien `bdd_mysql.sql` : `badges` et
+  `titles` sont identiques au nouveau.
+
+## 2026-12-29 — Visuels du lot Persona 3 : trois badges, deux titres
+
+Images seulement : ni base, ni conditions, ni affichage en jeu pour l'instant.
+
+- Badges `Badge_Three_Evokers`, `Badge_Velvet_Trial`, `Badge_Beyond_The_Velvet_Door` ; titres
+  `elizabeth_shall_we_proceed`, `wonder_take_it_back`.
+- `scripts/festive_art/persona_3.mjs` monte les personnages du jeu dans des cadres fournis
+  (`scripts/festive_art/sources/`). `Badge_Beyond_The_Velvet_Door` est une image fournie telle quelle.
+- `build_festive_art.mjs` donne à ce lot sa propre table d'images : `makoto` ou `kotone` y visent
+  d'autres fichiers que dans le lot des fêtes. Le script rend tout : il réencode aussi les visuels
+  des fêtes, à ne pas committer s'ils n'ont pas changé.
+
 ## 2026-12-29 — Trois All-Out Attack : Elizabeth, Wonder SEES, Anri Lumina
 
 Premier lot de contenu « Persona 3 » de la 2.4. Le mode passe de 77 à 80 personnages.
@@ -59,8 +90,7 @@ Premier lot de contenu « Persona 3 » de la 2.4. Le mode passe de 77 à 80 pers
 ### À savoir
 
 - **Avant la release : téléverser les trois animations sur R2** (`allOutAttack/`), voir `TODO.md`.
-- Le titre Go Beyond garde ses cinq attaques de Wonder ; son texte (« ses cinq All-Out Attack ») est à
-  reformuler avec le lot des badges.
+- Le titre Go Beyond garde ses cinq attaques de Wonder ; son texte est reformulé avec le lot des badges.
 
 ---
 

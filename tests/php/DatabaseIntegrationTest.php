@@ -266,6 +266,32 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'wonder_go_beyond'));
     }
 
+    public function testPersona3TitlesOnlyCountExpertWins(): void
+    {
+        require_once __DIR__ . '/../../api/lib/condition_check.php';
+        $u = $this->makeUser('p3');
+        // En normal : les badges, jamais les titres.
+        foreach (['classic', 'emoji', 'silhouette', 'alloutattack'] as $mode) $this->winTarget($u, $mode, 'Elizabeth', 0);
+        $this->winTarget($u, 'alloutattack', 'Wonder SEES ( Nagisa Kamishiro )', 0);
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'beyond_the_velvet_door'));
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'elizabeth_expert'));
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'wonder_sees_expert'));
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'velvet_trial'), 'les jumelles manquent');
+
+        $this->winTarget($u, 'classic', 'Elizabeth', 1);
+        $this->winTarget($u, 'silhouette', 'Elizabeth', 1);
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'elizabeth_expert'), "il manque l'All-Out Attack");
+        $this->winTarget($u, 'alloutattack', 'Elizabeth', 1);
+        $this->winTarget($u, 'alloutattack', 'Wonder SEES ( Nagisa Kamishiro )', 1);
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'elizabeth_expert'));
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'wonder_sees_expert'));
+
+        $this->winTarget($u, 'alloutattack', 'Caroline & Justine', 0);
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'velvet_trial'), 'les jumelles en Silhouette manquent');
+        $this->winTarget($u, 'silhouette', 'Caroline & Justine', 0);
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'velvet_trial'));
+    }
+
     public function testEveryTargetSetNameExistsInTheDailyPools(): void
     {
         // Les noms des ensembles sont des target_name EXACTS : un personnage renommé
