@@ -237,7 +237,10 @@ export const api = {
      * @param {number} year
      * @returns {Promise<{user: object, recap: object}>}
      */
-    yearRecap: (year) => get(`/user/year_recap?year=${encodeURIComponent(year)}`),
+    yearRecap: (year, code) =>
+      get(
+        `/user/year_recap?year=${encodeURIComponent(year)}${code ? `&code=${encodeURIComponent(code)}` : ""}`
+      ),
 
     /** Fêtes en cours et à venir, avec l'avancement du joueur (api/lib/holidays.php). */
     holidays: () => get("/user/holidays"),
