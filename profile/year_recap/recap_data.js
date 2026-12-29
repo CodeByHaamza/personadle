@@ -9,7 +9,7 @@
 import { characters } from "../../database/characters_clean.js";
 import { portraitsMap } from "../../database/portraitsMap.js";
 import { getBadgeById } from "../badges/badgesData.js";
-import { modeLabel, parisDateKey } from "../../js/gameCore.js";
+import { modeLabel } from "../../js/gameCore.js";
 
 /**
  * Les six modes ont chacun leur jeu. Choisi pour que ça colle : la rumeur (P2) pour les
@@ -23,17 +23,6 @@ export const MODE_STYLE = {
   personae: { theme: "p2", icon: "🃏" },
   music: { theme: "p5x", icon: "🎵" },
 };
-
-/**
- * L'année à raconter à cette date, ou null hors saison (20 décembre → 31 janvier).
- * @param {string} dateKey "AAAA-MM-JJ", heure de Paris
- */
-export function recapSeason(dateKey = parisDateKey()) {
-  const [year, month, day] = dateKey.split("-").map(Number);
-  if (month === 12 && day >= 20) return year;
-  if (month === 1) return year - 1;
-  return null;
-}
 
 /** Le style qui correspond à un code d'opus du dataset ("P3R" → "p3"). */
 export function themeForOpus(opus) {
