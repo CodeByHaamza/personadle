@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1829 tests Vitest (109 suites), 470 méthodes PHPUnit, 355 tests E2E,
+> Vérifié le 2026-08-26 : 1839 tests Vitest (110 suites), 470 méthodes PHPUnit, 356 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -58,7 +58,7 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
 - [x] **2.4 — Vue par défaut du classement** : « parties du jour » (tranché par Hamza le
       2026-12-25). « Toutes les parties » reste au choix dans la page. « Depuis toujours » ne
       compte donc que ce que le serveur a enregistré, pas les stats d'avant le backend.
-- [ ] **2.4 — Téléverser sur R2** (`allOutAttack/`) `Elizabeth.webp`, `Wonder_SEES.webp` et
+- [x] **2.4 — Téléverser sur R2** (fait le 2026-12-29) (`allOutAttack/`) `Elizabeth.webp`, `Wonder_SEES.webp` et
       `Anri_Lumina.webp`, **avant** `develop → main`. En prod le mode lit le CDN, pas le dépôt : sans
       elles, l'image est cassée le jour où l'un des trois est tiré.
 - [ ] **2.4 — Codes déjà publics** (décision Hamza) : les codes encore actifs écrits dans
@@ -299,7 +299,7 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
 
 ## 🎁 À faire pour la prochaine mise à jour (2.4) — demandes de Hamza du 2026-12-25
 
-- [ ] **Accueil : un pop-up « Voir ton récap 2026 »** qui ouvre « Ton année » sur le profil
+- [x] **Accueil : un pop-up « Voir ton récap 2026 »** qui ouvre « Ton année » sur le profil
       (`profile/year_recap/`). ⏰ Le récap n'existe que du 20 décembre au **31 janvier**
       (`recapSeason()`, `recap_data.js`) : le pop-up doit sortir avant, sinon il attendra
       décembre 2027. À prévoir :

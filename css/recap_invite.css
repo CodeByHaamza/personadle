@@ -1,0 +1,144 @@
+/* Invitation à ouvrir « Ton année » sur l'accueil (js/recap_invite.js). */
+
+.recap-invite {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(3, 8, 30, 0.72);
+  animation: recapInviteFade 0.25s ease-out;
+}
+.recap-invite.hidden {
+  display: none;
+}
+
+.recap-invite__card {
+  position: relative;
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  padding: 118px 28px 24px;
+  overflow: hidden;
+  color: #fff;
+  text-align: left;
+  background: linear-gradient(200deg, #2b7bff 0%, #1231a8 42%, #070d3d 100%);
+  border: 2px solid #9fd0ff;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: recapInviteRise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+/* La lune de Persona 3, coupée par le bord de la carte */
+.recap-invite__card::before {
+  content: "";
+  position: absolute;
+  top: -84px;
+  right: -34px;
+  width: 190px;
+  height: 190px;
+  background: radial-gradient(circle at 38% 40%, #fff 0 45%, #cfe6ff 78%, #a8cdfb 100%);
+  border-radius: 50%;
+  opacity: 0.92;
+}
+.recap-invite__year {
+  position: absolute;
+  top: 14px;
+  left: 22px;
+  font-family: "Montserrat", sans-serif;
+  font-size: 104px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -6px;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.recap-invite h2 {
+  position: relative;
+  margin: 0 0 6px;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #fff;
+}
+.recap-invite__text {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #dceaff;
+}
+.recap-invite__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #dceaff;
+}
+.recap-invite__stats strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.1;
+  color: #fff;
+}
+.recap-invite__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.recap-invite__actions > * {
+  display: inline-flex;
+  flex: 1 1 150px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.recap-invite__open {
+  color: #0a1c6b;
+  background: #fff;
+  border: 2px solid #fff;
+}
+.recap-invite__open:hover {
+  color: #0a1c6b;
+  background: #cfe6ff;
+}
+.recap-invite__later,
+.recap-invite__later:hover {
+  color: #fff;
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
+.recap-invite__later:hover {
+  border-color: #fff;
+}
+.recap-invite__actions > :focus-visible {
+  outline: 3px solid #ffd76a;
+  outline-offset: 2px;
+}
+
+@keyframes recapInviteFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes recapInviteRise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap-invite,
+  .recap-invite__card {
+    animation: none;
+  }
+}

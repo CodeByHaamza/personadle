@@ -11,6 +11,28 @@
 
 ---
 
+## 2026-12-29 — Accueil : une fenêtre invite à ouvrir « Ton année »
+
+Le bilan n'est ouvert que du 20 décembre au 31 janvier, et beaucoup de joueurs ne passent pas par
+leur profil : ils ne l'auraient jamais vu.
+
+### Décisions
+
+- **Une fois par année et par appareil** (`recapInviteSeen`), pour un joueur connecté qui a joué cette
+  année-là. **Un invité ne voit rien** : il n'a pas de bilan, et l'invitation à créer un compte existe
+  déjà en fin de partie.
+- **Le badge reste à gagner.** L'accueil lit le bilan par code ami, comme un visiteur : le lire pour soi
+  accorde `velvet_memories`, qui serait tombé avant que le joueur ait ouvert quoi que ce soit.
+- **Jamais par-dessus une autre fenêtre** : elle attend que maintenance, cadeau, série perdue ou
+  Nouveautés soient fermés (`screenIsBusy()`).
+
+### Détails techniques
+
+- `js/recap_invite.js`, `css/recap_invite.css` (chargé seulement quand la fenêtre s'ouvre).
+- `recapSeason()` passe dans `profile/year_recap/recap_season.js` : depuis `recap_data.js`, l'accueil
+  aurait téléchargé tout le dataset de personnages pour une comparaison de dates.
+- Le bouton mène à `profile.html?recap=<année>&open=1` : `open=1` ouvre le bilan dès que le compte est connu.
+
 ## 2026-12-29 — Badges et titres Persona 3 : conditions branchées
 
 | Récompense | À trouver |

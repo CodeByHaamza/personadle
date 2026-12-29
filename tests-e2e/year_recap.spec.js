@@ -87,6 +87,31 @@ test.describe("Ton année", () => {
     await anon.dispose();
   });
 
+  test("l'accueil invite une fois, sans donner le badge, et le bouton ouvre le bilan", async ({
+    browser,
+  }) => {
+    const v = await registerUser("invite");
+    await play(v, "classic", "Aigis");
+    const ctx = await browser.newContext({ storageState: await v.ctx.storageState() });
+    const page = await ctx.newPage();
+    // En pleine saison, quel que soit le jour où la suite tourne
+    await page.clock.setFixedTime(new Date(`${YEAR}-12-27T12:00:00Z`));
+    await gotoSettled(page, "/index.html");
+    const invite = page.locator("#recapInvite");
+    await expect(invite).toBeVisible({ timeout: 15_000 });
+    await expect(invite).toContainText(YEAR);
+    const badges = await (await call(v.ctx, "get", "/api/badges")).json();
+    expect(Number(badges.find((b) => b.slug === "velvet_memories").is_unlocked)).toBe(0);
+
+    await invite.locator("a").click();
+    await expect(page.locator("#yearRecapModal")).toBeVisible({ timeout: 15_000 });
+    await gotoSettled(page, "/index.html");
+    await page.waitForTimeout(2500);
+    await expect(invite).toHaveCount(0);
+    await ctx.close();
+    await v.ctx.dispose();
+  });
+
   test("ouvrir SON bilan donne le badge, une fois ; le lire chez un autre ou le réclamer, non", async () => {
     const reader = await registerUser("lecteur");
     const url = `/api/user/year_recap?year=${YEAR}`;
