@@ -11,6 +11,25 @@
 
 ---
 
+## 2026-12-29 — Badges et titres Persona 3 : conditions branchées
+
+| Récompense | À trouver |
+|---|---|
+| `three_evokers` (badge, rare) | Wonder SEES, Makoto Yuki et Kotone Shiomi en All-Out Attack |
+| `velvet_trial` (badge, rare) | Elizabeth et Caroline & Justine en All-Out Attack et en Silhouette |
+| `beyond_the_velvet_door` (badge, epic) | Elizabeth en Classique, Émoji, Silhouette, All-Out Attack |
+| `elizabeth_shall_we_proceed` (titre, epic) | Elizabeth en Expert : Classique, Silhouette, All-Out Attack |
+| `wonder_take_it_back` (titre, rare) | Wonder SEES en All-Out Attack Expert |
+
+- Cinq ensembles de plus dans `PERSONADLE_TARGET_SETS` ; aucun nouveau `condition_type`.
+- **Les deux titres n'ont pas de miroir côté page** : `characterModeMap` ne connaît pas l'Expert, une
+  victoire en normal aurait réclamé le titre et reçu un 403 à chaque visite. La réconciliation du
+  serveur les accorde.
+- **Go Beyond ne se durcit pas** : Wonder a une sixième attaque, le titre en demande toujours cinq.
+  Son texte les nomme maintenant (6 langues, base et repli de `titles-ui.js`).
+- Migration 061, jouée deux fois sur une base neuve montée avec l'ancien `bdd_mysql.sql` : `badges` et
+  `titles` sont identiques au nouveau.
+
 ## 2026-12-29 — Visuels du lot Persona 3 : trois badges, deux titres
 
 Images seulement : ni base, ni conditions, ni affichage en jeu pour l'instant.
@@ -49,8 +68,7 @@ Premier lot de contenu « Persona 3 » de la 2.4. Le mode passe de 77 à 80 pers
 ### À savoir
 
 - **Avant la release : téléverser les trois animations sur R2** (`allOutAttack/`), voir `TODO.md`.
-- Le titre Go Beyond garde ses cinq attaques de Wonder ; son texte (« ses cinq All-Out Attack ») est à
-  reformuler avec le lot des badges.
+- Le titre Go Beyond garde ses cinq attaques de Wonder ; son texte est reformulé avec le lot des badges.
 
 ---
 

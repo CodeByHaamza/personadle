@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1824 tests Vitest (109 suites), 469 méthodes PHPUnit, 355 tests E2E,
+> Vérifié le 2026-08-26 : 1829 tests Vitest (109 suites), 470 méthodes PHPUnit, 355 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -51,6 +51,10 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
       d'abord sur la copie du serveur maison pour mesurer sa durée. Puis
       `INSERT IGNORE INTO schema_migrations (version) VALUES ('058_game_sessions_is_daily')`,
       et lancer une fois le cron du classement pour recalculer le cache.
+- [ ] **2.4 — Jouer `sql/migrations/061_persona_3_badges_titles.sql`** (trois badges, deux titres
+      Persona 3, texte de Go Beyond). Avant ou après le `git pull`, sans effet sur le reste : tant
+      qu'elle n'est pas jouée, ces récompenses n'existent pas. Rejouable. Puis
+      `INSERT IGNORE INTO schema_migrations (version) VALUES ('061_persona_3_badges_titles')`.
 - [x] **2.4 — Vue par défaut du classement** : « parties du jour » (tranché par Hamza le
       2026-12-25). « Toutes les parties » reste au choix dans la page. « Depuis toujours » ne
       compte donc que ce que le serveur a enregistré, pas les stats d'avant le backend.

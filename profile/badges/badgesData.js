@@ -113,6 +113,23 @@ export const TARGET_SETS = {
     ["classic", ["Tatsuya Suou", "Maya Amano"], 2],
     ["silhouette", ["Tatsuya Suou", "Maya Amano"], 2],
   ],
+  // ── 2.4 : Persona 3 (migration 061) ───────────────────────────────────────
+  // Les titres `elizabeth_expert` et `wonder_sees_expert` n'ont pas de miroir :
+  // characterModeMap ignore l'Expert, on tenterait l'unlock trop tôt (403).
+  // La réconciliation du serveur les accorde.
+  three_evokers: [
+    ["alloutattack", ["Wonder SEES ( Nagisa Kamishiro )", "Makoto Yuki", "Kotone Shiomi"], 3],
+  ],
+  velvet_trial: [
+    ["alloutattack", ["Elizabeth", "Caroline & Justine"], 2],
+    ["silhouette", ["Elizabeth", "Caroline & Justine"], 2],
+  ],
+  beyond_the_velvet_door: [
+    ["classic", ["Elizabeth"], 1],
+    ["emoji", ["Elizabeth"], 1],
+    ["silhouette", ["Elizabeth"], 1],
+    ["alloutattack", ["Elizabeth"], 1],
+  ],
 };
 
 /**
@@ -1272,6 +1289,39 @@ export const badgesList = [
       "The same year, the same dorm, the same ending — told twice. Remember to live, remember to die: you found them both, everywhere there was to look.",
     secret: false,
     check: (stats, profile) => targetSetMet(profile, "memento_vivere_mori"),
+  },
+  {
+    id: "three_evokers",
+    name: "Three Evokers",
+    category: BADGE_CATEGORIES.ACHIEVEMENT,
+    img: BADGE_IMG_BASE + "Badge_Three_Evokers.webp",
+    condition: "Find Wonder in his S.E.E.S. uniform, Makoto Yuki and Kotone Shiomi in All-Out Attack",
+    description:
+      "Three leaders, three Evokers, one moon. None of them flinched.",
+    secret: false,
+    check: (stats, profile) => targetSetMet(profile, "three_evokers"),
+  },
+  {
+    id: "velvet_trial",
+    name: "Velvet Trial",
+    category: BADGE_CATEGORIES.ACHIEVEMENT,
+    img: BADGE_IMG_BASE + "Badge_Velvet_Trial.webp",
+    condition: "Find Elizabeth and Caroline & Justine in All-Out Attack and in Silhouette",
+    description:
+      "The attendants of the Velvet Room do not test guests lightly. You recognized them by their strike, then by their shadow.",
+    secret: false,
+    check: (stats, profile) => targetSetMet(profile, "velvet_trial"),
+  },
+  {
+    id: "beyond_the_velvet_door",
+    name: "Beyond the Velvet Door",
+    category: BADGE_CATEGORIES.ACHIEVEMENT,
+    img: BADGE_IMG_BASE + "Badge_Beyond_The_Velvet_Door.webp",
+    condition: "Find Elizabeth in Classic, Emoji, Silhouette and All-Out Attack",
+    description:
+      "She left the room to see the world. You found her everywhere she went.",
+    secret: false,
+    check: (stats, profile) => targetSetMet(profile, "beyond_the_velvet_door"),
   },
   {
     id: "her_own_orpheus",
