@@ -11,6 +11,18 @@
 
 ---
 
+## 2026-12-29 — Visuels du lot Persona 3 : trois badges, deux titres
+
+Images seulement : ni base, ni conditions, ni affichage en jeu pour l'instant.
+
+- Badges `Badge_Three_Evokers`, `Badge_Velvet_Trial`, `Badge_Beyond_The_Velvet_Door` ; titres
+  `elizabeth_shall_we_proceed`, `wonder_take_it_back`.
+- `scripts/festive_art/persona_3.mjs` monte les personnages du jeu dans des cadres fournis
+  (`scripts/festive_art/sources/`). `Badge_Beyond_The_Velvet_Door` est une image fournie telle quelle.
+- `build_festive_art.mjs` donne à ce lot sa propre table d'images : `makoto` ou `kotone` y visent
+  d'autres fichiers que dans le lot des fêtes. Le script rend tout : il réencode aussi les visuels
+  des fêtes, à ne pas committer s'ils n'ont pas changé.
+
 ## 2026-12-29 — Trois All-Out Attack : Elizabeth, Wonder SEES, Anri Lumina
 
 Premier lot de contenu « Persona 3 » de la 2.4. Le mode passe de 77 à 80 personnages.

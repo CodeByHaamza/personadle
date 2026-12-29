@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as scenes from "./festive_art/scenes.mjs";
 import * as holidays from "./festive_art/holidays.mjs";
+import * as persona3 from "./festive_art/persona_3.mjs";
 
 const BADGES = { ...scenes.BADGES, ...holidays.BADGES };
 const FRAMES = { ...scenes.FRAMES, ...holidays.FRAMES };
@@ -37,6 +38,11 @@ for (const [name, draw] of Object.entries(FRAMES))
 const season = out("img/season");
 for (const [name, draw] of Object.entries(holidays.GARLANDS))
   writeFileSync(join(season, `garland_${name}.svg`), draw(ART) + "\n");
+
+// Le lot Persona 3 a sa propre distribution : certains noms (makoto, kotone…) y visent d'autres images
+const ART_P3 = Object.fromEntries(
+  Object.entries(persona3.CAST).map(([name, path]) => [name, dataUri(path, "webp")])
+);
 
 const FONTS = {
   Cinzel: "google/cinzel_normal_latin_3.woff2",
@@ -94,6 +100,12 @@ await Promise.all([
   ),
   ...Object.entries(holidays.TITLES).map(([n, d]) =>
     render(d, 1146, 284, join(out("profile/titles"), `${n}.webp`), 0.9)
+  ),
+  ...Object.entries(persona3.BADGES).map(([n, d]) =>
+    render(() => d(ART_P3), 1024, 1024, join(out("profile/badges/images"), `${n}.webp`), 0.88)
+  ),
+  ...Object.entries(persona3.TITLES).map(([n, d]) =>
+    render(() => d(ART_P3), 1146, 284, join(out("profile/titles"), `${n}.webp`), 0.9)
   ),
   ...Object.entries(scenes.WALLPAPERS).map(([n, d]) =>
     render(d, 1080, 1920, join(out("profile/Wallpaper/festive"), `${n}.webp`), 0.86)
