@@ -162,4 +162,23 @@ describe("initFullMoon", () => {
     await initFullMoon();
     expect($("#fullMoon")).toBeNull();
   });
+
+  it("rappelle la récompense tant qu'aucun ami ne l'a reçue", async () => {
+    const { list } = window._personadleApi.friends;
+    fullMoon.mockResolvedValue(state({ me: done, status: "after" }));
+    vi.useFakeTimers({ now: new Date("2027-01-23T10:00:00Z") });
+    const visit = async (friendList) => {
+      list.mockResolvedValue({ friends: friendList });
+      const open = initFullMoon();
+      await vi.advanceTimersByTimeAsync(3000);
+      await open;
+      const shown = !!$("#fullMoon");
+      $(".moon-close")?.click();
+      return shown;
+    };
+    expect(await visit([])).toBe(true);
+    expect(await visit([]), "sans ami, une fois suffit").toBe(false);
+    expect(await visit(friends), "un ami ajouté entre-temps").toBe(true);
+    expect(await visit(friends), "fermée sans choisir").toBe(true);
+  });
 });

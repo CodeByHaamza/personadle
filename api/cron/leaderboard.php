@@ -171,24 +171,24 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
 
     $periodStartDt = $periodStart . ' 00:00:00';
 
-    $upsert = $pdo->prepare("
+    $insert = $pdo->prepare("
         INSERT INTO leaderboard_cache
             (user_id, mode, period, metric, is_expert, score, rank_position, period_start, updated_at)
         VALUES
             (:user_id, :mode, :period, :metric, :expert, :score, :rank, :period_start, NOW())
-        ON DUPLICATE KEY UPDATE
-            score         = VALUES(score),
-            rank_position = VALUES(rank_position),
-            updated_at    = NOW()
     ");
 
     // Une transaction par classement : sans elle, chaque ligne attend le disque
     // (4 min 15 pour 9 400 lignes sur la préprod), et un joueur qui ouvre la page
     // pendant le calcul lit un classement à moitié réécrit.
+    // On vide avant de remplir : un joueur sorti du calcul (compte supprimé, 501e, ou
+    // qui n'avait que des Rejouer avant la 2.4) garderait sinon son ancien rang.
     $pdo->beginTransaction();
     try {
+        $pdo->prepare('DELETE FROM leaderboard_cache WHERE mode = ? AND period = ? AND metric = ? AND is_expert = ?')
+            ->execute([$mode, $period, $metric, $expertOnly ? 1 : 0]);
         foreach ($rows as $i => $row) {
-            $upsert->execute([
+            $insert->execute([
                 ':user_id'      => $row['user_id'],
                 ':mode'         => $mode,
                 ':period'       => $period,

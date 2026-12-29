@@ -89,18 +89,26 @@ function personadle_moon_request(int $k): array
     return [$key, PERSONADLE_MOON_REQUESTS[$key]];
 }
 
+/**
+ * Les membres du S.E.E.S. parmi des noms de cibles. Une variante porte le nom avant la parenthèse
+ * (« Junpei Iori (P4AU) », « Aigis ( P3FES ) ») ou dedans (« Tenue ( Porteur ) ») : on lit les deux.
+ *
+ * @param list<string> $names
+ * @return list<string>
+ */
+function personadle_moon_sees_among(array $names): array
+{
+    $who = array_merge(...array_map(static fn(string $n): array => array_map('trim', explode('(', rtrim($n, ' )'))), $names));
+    return array_values(array_intersect(PERSONADLE_MOON_SEES, $who));
+}
+
 /** Avancement d'un joueur sur une requête, dans les parties gagnées ce jour-là. */
 function personadle_moon_progress(PDO $pdo, int $userId, string $date, string $request): int
 {
     if ($request === 'sees') {
         $s = $pdo->prepare("SELECT DISTINCT target_name FROM game_sessions WHERE user_id = ? AND played_date = ? AND result = 'win'");
         $s->execute([$userId, $date]);
-        // « Wonder SEES ( Nagisa Kamishiro ) » : une tenue compte pour celui qui la porte
-        $who = array_map(
-            static fn(string $name): string => preg_match('/\( (.+) \)$/', $name, $m) ? $m[1] : $name,
-            $s->fetchAll(PDO::FETCH_COLUMN)
-        );
-        return count(array_intersect(PERSONADLE_MOON_SEES, $who));
+        return count(personadle_moon_sees_among($s->fetchAll(PDO::FETCH_COLUMN)));
     }
     $s = $pdo->prepare(
         $request === 'modes'
@@ -113,13 +121,23 @@ function personadle_moon_progress(PDO $pdo, int $userId, string $date, string $r
 }
 
 /**
+ * Quand la récompense d'une pleine lune peut être donnée : la nuit et le lendemain, bornes UTC.
+ *
+ * @return array{0:string, 1:string}
+ */
+function personadle_moon_claim_window(string $date): array
+{
+    $tomorrow = (new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
+    return [personadle_paris_day_bounds_utc($date)[0], personadle_paris_day_bounds_utc($tomorrow)[1]];
+}
+
+/**
  * L'ami déjà choisi par ce joueur pour cette pleine lune, ou null.
  *
  * @return array{friend_id:int, pseudo:string, xp:int}|null
  */
 function personadle_moon_claim(PDO $pdo, int $userId, string $date): ?array
 {
-    $tomorrow = (new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
     $s = $pdo->prepare(
         "SELECT u.id AS friend_id, u.pseudo, i.xp_gained AS xp
          FROM social_link_interactions i
@@ -128,7 +146,7 @@ function personadle_moon_claim(PDO $pdo, int $userId, string $date): ?array
          WHERE i.initiator_id = ? AND i.action_type = 'full_moon' AND i.created_at >= ? AND i.created_at < ?
          LIMIT 1"
     );
-    $s->execute([$userId, personadle_paris_day_bounds_utc($date)[0], personadle_paris_day_bounds_utc($tomorrow)[1]]);
+    $s->execute([$userId, ...personadle_moon_claim_window($date)]);
     $r = $s->fetch(PDO::FETCH_ASSOC);
     return $r ? ['friend_id' => (int) $r['friend_id'], 'pseudo' => (string) $r['pseudo'], 'xp' => (int) $r['xp']] : null;
 }

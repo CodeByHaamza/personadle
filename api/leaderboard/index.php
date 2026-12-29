@@ -429,11 +429,9 @@ function buildPeriodLeaderboard(PDO $pdo, string $mode, string $period, string $
     // classement normal se mélangeraient dans la même page de résultats.
     $cacheStmt = $pdo->prepare("
         SELECT lc.user_id, lc.score, lc.rank_position,
-               u.pseudo, u.friend_code,
-               p.avatar_data, p.avatar_border_color, p.selected_badges
+               u.pseudo, u.friend_code
         FROM leaderboard_cache lc
         JOIN users u ON u.id = lc.user_id AND u.is_deleted = 0
-        LEFT JOIN profiles p ON p.user_id = lc.user_id
         WHERE lc.mode      = :mode
           AND lc.period    = :period
           AND lc.metric    = :metric
@@ -469,15 +467,27 @@ function buildPeriodLeaderboard(PDO $pdo, string $mode, string $period, string $
         }
         $cacheRows = array_slice($cacheRows, $offset, $limit);
 
+        // Les profils de la page seulement : un avatar pèse 157 Ko en moyenne
+        $profiles = [];
+        if ($cacheRows !== []) {
+            $s = $pdo->prepare(
+                'SELECT user_id, avatar_data, avatar_border_color, selected_badges FROM profiles
+                 WHERE user_id IN (' . implode(',', array_fill(0, count($cacheRows), '?')) . ')'
+            );
+            $s->execute(array_column($cacheRows, 'user_id'));
+            $profiles = array_column($s->fetchAll(PDO::FETCH_ASSOC), null, 'user_id');
+        }
+
         // Reformater pour correspondre à la structure attendue par formatAndSend
-        $rows = array_map(function ($r) {
+        $rows = array_map(static function (array $r) use ($profiles): array {
+            $profile = $profiles[$r['user_id']] ?? [];
             return [
                 'id'                  => $r['user_id'],
                 'pseudo'              => $r['pseudo'],
                 'friend_code'         => $r['friend_code'],
-                'avatar_data'         => $r['avatar_data'],
-                'avatar_border_color' => $r['avatar_border_color'],
-                'selected_badges'     => $r['selected_badges'],
+                'avatar_data'         => $profile['avatar_data'] ?? null,
+                'avatar_border_color' => $profile['avatar_border_color'] ?? null,
+                'selected_badges'     => $profile['selected_badges'] ?? null,
                 'score'               => $r['score'],
                 'total_games'         => null,  // non disponible depuis le cache
             ];
