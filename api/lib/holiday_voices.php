@@ -2,7 +2,7 @@
 /**
  * api/lib/holiday_voices.php — ce que dit l'annonce quotidienne pendant les fêtes.
  *
- * Douze jours par an, une réplique écrite pour la date remplace la voix tirée par la
+ * Les jours de fête et les soirs de pleine lune, une réplique écrite pour la date remplace la voix tirée par la
  * rotation de api/cron/discord-daily.php. Le personnage est l'une des voix déjà
  * déclarées là-bas (même nom, même avatar) : rien d'autre à héberger.
  *
@@ -12,6 +12,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/condition_check.php'; // personadle_easter_sunday()
+require_once __DIR__ . '/full_moon.php';
 
 /** Nouvel An lunaire : aucune formule simple, la table se prolonge à la main. */
 const PERSONADLE_LUNAR_NEW_YEAR = [2027 => '02-06', 2028 => '01-26', 2029 => '02-13', 2030 => '02-03'];
@@ -127,7 +128,14 @@ function personadle_holiday_line(DateTimeInterface $day): ?array
             'relance' => "Votre vœu pour cette année ? / Your wish for this year?",
             'recap'   => $year - 1,
         ],
-        default => null,
+        default => $day->format('Y-m-d') !== personadle_full_moon_near($day->format('Y-m-d'))['date'] ? null : [
+            'nom'     => 'Elizabeth',
+            'titre'   => '🌕 La lune est pleine',
+            'fr'      => "J'ai une requête à vous confier. Elle se referme à minuit, et la récompense fera grandir un de vos liens d'un seul coup. Je vous attends sur l'accueil.",
+            'en'      => "I have a request for you. It closes at midnight, and the reward will strengthen one of your bonds all at once. I await you on the home page.",
+            'relance' => "Quel lien choisirez-vous ? / Which bond will you choose?",
+            'recap'   => null,
+        ],
     };
 }
 

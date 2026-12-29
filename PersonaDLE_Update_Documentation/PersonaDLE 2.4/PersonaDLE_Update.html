@@ -1854,6 +1854,23 @@
             .aoa-card-elizabeth .card-stars span, .aoa-card-sees .card-stars span,
             .aoa-card-lumina .card-stars span { animation: none; }
         }
+        /* ── Soirée de pleine lune : la Dark Hour, toujours de nuit, quel que soit le thème ── */
+        .moon-night {
+            position: relative; overflow: hidden;
+            display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 26px; align-items: center;
+            margin: 22px 0; padding: 26px 28px; border-radius: 14px; color: #f3f7ff;
+            background:
+                radial-gradient(circle at 123px 125px, rgba(214, 240, 120, .55), transparent 210px),
+                linear-gradient(125deg, #1d6a45 0%, #0c4038 42%, #03191c 100%);
+        }
+        .moon-night img { width: 100%; margin: 0; border-radius: 0; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
+        .moon-night blockquote { margin: 0 0 14px; background: rgba(1, 11, 13, .55); border-color: #e9f7a6; color: #f3f7ff; }
+        .moon-night h3 { margin: 0 0 6px; color: #e9f7a6; }
+        .moon-night ul { margin: 0; }
+        @media (max-width: 600px) {
+            .moon-night { grid-template-columns: 1fr; padding: 22px 18px; }
+            .moon-night img { width: 170px; }
+        }
 </style>
 </head>
 <body>
@@ -2036,8 +2053,8 @@
          BADGES ET TITRES PERSONA 3
     ═══════════════════════════════════ -->
 
-    <div data-i18n-block="fr"><h1>🌕 Trois badges et deux titres</h1></div>
-    <div data-i18n-block="en"><h1>🌕 Three badges and two titles</h1></div>
+    <div data-i18n-block="fr"><h1>🃏 Trois badges et deux titres</h1></div>
+    <div data-i18n-block="en"><h1>🃏 Three badges and two titles</h1></div>
 
     <div data-i18n-block="fr">
         <p>Un lot aux couleurs de Persona 3. Les victoires que vous avez déjà comptent : si une
@@ -2088,6 +2105,73 @@
             <div data-i18n-block="fr"><p class="tc-condition">Trouve Wonder SEES en All-Out Attack Expert</p></div>
             <div data-i18n-block="en"><p class="tc-condition">Find Wonder SEES in Expert All-Out Attack</p></div>
         </div>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════════════════════════
+         SOIRÉES DE PLEINE LUNE
+    ═══════════════════════════════════ -->
+
+    <div data-i18n-block="fr"><h1>🌕 Les soirées de pleine lune</h1></div>
+    <div data-i18n-block="en"><h1>🌕 Full moon nights</h1></div>
+
+    <div data-i18n-block="fr">
+        <p>Une fois par mois, le jour de la vraie pleine lune, le site passe à l'heure sombre et
+        <strong>Elizabeth</strong> vous confie une requête. La première : <strong>vendredi 22 janvier
+        2027</strong>.</p>
+    </div>
+    <div data-i18n-block="en">
+        <p>Once a month, on the day of the real full moon, the site slips into the Dark Hour and
+        <strong>Elizabeth</strong> has a request for you. The first one: <strong>Friday, January 22,
+        2027</strong>.</p>
+    </div>
+
+    <div class="moon-night">
+        <img src="../../img/season/mascot_full_moon.webp" alt="Elizabeth" loading="lazy">
+        <div data-i18n-block="fr">
+            <blockquote><p>« Levez donc les yeux : la lune est pleine. »</p></blockquote>
+            <h3>Trois requêtes, à tour de rôle</h3>
+            <ul>
+                <li>Trouver 3 membres du S.E.E.S. différents, dans n'importe quel mode</li>
+                <li>Gagner dans 4 modes différents</li>
+                <li>Gagner 3 parties en trois essais ou moins</li>
+            </ul>
+        </div>
+        <div data-i18n-block="en">
+            <blockquote><p>“Do look up: the moon is full.”</p></blockquote>
+            <h3>Three requests, taking turns</h3>
+            <ul>
+                <li>Find 3 different members of S.E.E.S., in any mode</li>
+                <li>Win in 4 different modes</li>
+                <li>Win 3 games in three tries or fewer</li>
+            </ul>
+        </div>
+    </div>
+
+    <div data-i18n-block="fr">
+        <ul>
+            <li><strong>La récompense</strong> : +150 XP de Social Link avec l'ami de votre choix,
+                et +200 chacun si vous vous choisissez l'un l'autre. Vous avez jusqu'au lendemain
+                soir pour la prendre.</li>
+            <li><strong>Le classement de la nuit</strong> : votre première partie du jour dans chaque
+                mode, normal et Expert, donc 12 victoires au plus. À égalité, le moins d'essais
+                l'emporte. Le podium est annoncé le lendemain sur le Discord.</li>
+            <li>La fenêtre s'ouvre seule le soir venu ; ensuite, cliquez sur Elizabeth à côté du logo.
+                Il faut un compte pour participer.</li>
+        </ul>
+    </div>
+    <div data-i18n-block="en">
+        <ul>
+            <li><strong>The reward</strong>: +150 Social Link XP with the friend of your choice, and
+                +200 each if you choose one another. You have until the following evening to claim
+                it.</li>
+            <li><strong>The ranking of the night</strong>: your first game of the day in each mode,
+                normal and Expert, so 12 wins at most. Ties go to the fewest tries. The podium is
+                announced on Discord the next day.</li>
+            <li>The window opens by itself that day; after that, click Elizabeth next to the logo.
+                You need an account to take part.</li>
+        </ul>
     </div>
 
     <hr>

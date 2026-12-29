@@ -966,7 +966,8 @@ function renderMessage(msg) {
       actions = `<button class="fr-btn fr-btn--view js-mark-read" data-mid="${msg.id}">${tf("friends.mark_read", "✓ Mark read")}</button>`;
     }
   } else if (msg.type === "gift") {
-    const which = msg.content === "gift_white_day" ? "white_day" : "chocolate";
+    const which =
+      { gift_white_day: "white_day", full_moon: "full_moon" }[msg.content] ?? "chocolate";
     content = `<span class="fr-msg-content">${tf(`friends.gift_${isReceived ? "msg" : "to"}_${which}`, "🎁")}</span>`;
     if (isUnread) {
       actions = `<button class="fr-btn fr-btn--view js-mark-read" data-mid="${msg.id}">${tf("friends.mark_read", "✓ Mark read")}</button>`;
