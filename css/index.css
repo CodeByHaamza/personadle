@@ -3717,6 +3717,145 @@ body.darkmode .cny-theme .version-header:hover {
 }
 
 /* =====================================================
+   THÈME 2.4 — Dark Hour (Persona 3)
+   -----------------------------------------------------
+   Fermée : la nuit bleue de Persona 3. Ouverte ou survolée : il est minuit, le ciel
+   vire au vert et la lune grossit. Les deux ciels sont superposés, seule l'opacité
+   du second change.
+   ===================================================== */
+
+.dark-hour-theme {
+  border: 2px solid #1c5fd0 !important;
+  background-color: #f1f7ff;
+}
+
+.dark-hour-theme .version-header {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border-bottom: 3px solid #37b6f0;
+  background: linear-gradient(118deg, #071a4a 0%, #1c5fd0 62%, #37b6f0 100%) !important;
+}
+
+.dark-hour-theme .version-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 160% at 84% 40%, rgba(150, 214, 110, 0.55) 0%, transparent 70%),
+    linear-gradient(118deg, #03191c 0%, #0c4038 48%, #2c7a4c 100%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.dark-hour-moon {
+  position: absolute;
+  top: 50%;
+  right: 62px;
+  width: 58px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 34%, rgba(150, 160, 70, 0.34) 0 9%, transparent 11%),
+    radial-gradient(circle at 34% 60%, rgba(150, 160, 70, 0.28) 0 13%, transparent 15%),
+    radial-gradient(circle at 40% 36%, #fffde6 0%, #f4eea0 60%, #cfd873 100%);
+  box-shadow: 0 0 26px 6px rgba(255, 250, 200, 0.4);
+  transform: translateY(-50%);
+  transition: transform 0.6s cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+
+.dark-hour-theme .version-header:hover::before,
+.dark-hour-theme.active .version-header::before {
+  opacity: 1;
+}
+
+.dark-hour-theme .version-header:hover .dark-hour-moon,
+.dark-hour-theme.active .dark-hour-moon {
+  transform: translateY(-50%) scale(1.75);
+}
+
+.dark-hour-theme .v2-header-inner,
+.dark-hour-theme .version-arrow {
+  position: relative;
+  z-index: 1;
+}
+
+.dark-hour-theme .v2-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dark-hour-mark {
+  flex-shrink: 0;
+  width: 58px;
+  height: auto;
+  margin: 0;
+}
+
+.dark-hour-theme .version-title,
+.dark-hour-theme .version-date,
+.dark-hour-theme .version-arrow {
+  color: #fff !important;
+  text-shadow: 0 1px 6px rgba(2, 12, 40, 0.75);
+}
+
+.dark-hour-quote {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 3px solid #1c5fd0;
+  background: rgba(28, 95, 208, 0.08);
+  font-style: italic;
+}
+
+.dark-hour-theme .version-content ul li strong {
+  color: #1a4fae;
+}
+
+.dark-hour-btn {
+  background-color: #1c5fd0 !important;
+  color: #fff !important;
+  border: 1px solid #164aa3 !important;
+}
+
+.dark-hour-btn:hover {
+  background-color: #164aa3 !important;
+}
+
+body.darkmode .dark-hour-theme {
+  background-color: #08122a;
+  border-color: #3f86ec !important;
+}
+
+body.darkmode .dark-hour-theme .version-content ul li strong {
+  color: #7cc4ff;
+}
+
+@media (max-width: 600px) {
+  /* La lune reste dans le coin : le titre passe sur deux lignes et viendrait dessus */
+  .dark-hour-moon {
+    top: 0;
+    right: -8px;
+    width: 46px;
+    transform: translateY(-14px);
+  }
+  .dark-hour-theme .version-header:hover .dark-hour-moon,
+  .dark-hour-theme.active .dark-hour-moon {
+    transform: translateY(-14px) scale(1.35);
+  }
+  .dark-hour-mark {
+    width: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark-hour-moon,
+  .dark-hour-theme .version-header::before {
+    transition: none;
+  }
+}
+
+/* =====================================================
    THÈME 2.3 — Pink Ribbon (Kotone Shiomi, Persona 3 Portable)
    -----------------------------------------------------
    La palette de la page Nouveautés 2.3 : le rose du ruban de Kotone, et le

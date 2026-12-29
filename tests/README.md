@@ -17,7 +17,7 @@
 
 ```
                  ╱╲
-                ╱  ╲      Playwright E2E — 358 tests (stack Docker réelle)
+                ╱  ╲      Playwright E2E — 359 tests (stack Docker réelle)
                ╱────╲     smoke (5) + API badges/streak (2) + Social Link ami→XP→rang (6)
               ╱      ╲
              ╱────────╲   PHPUnit — 477 méthodes (33 fichiers, dont intégration vraie MariaDB)
