@@ -67,8 +67,7 @@ Le test `tests/php/DatabaseIntegrationTest.php` garde-fou cette cohérence en CI
 ## 🌿 Workflow Git
 
 - **`develop`** = branche de travail (toutes les features).
-- **`main`** = production (le déploiement Hostinger se fait **uniquement** depuis
-  `main`, via `.github/workflows/cd.yml`, manuel).
+- **`main`** = production : Hostinger la récupère tout seul à chaque merge.
 - Flux : feature → `develop` → (PR) → `main`.
 - **Une PR de feature ne vise jamais `main` directement.** Le déploiement Hostinger est un
   `git pull` automatique depuis `main` : court-circuiter `develop`, c'est mettre en prod du
@@ -119,11 +118,10 @@ une étiquette "sans risque".
   codes HTTP corrects, `requireAuth()`/`requireAdmin()` sur les endpoints d'état.
 - **i18n** : ajouter la clé dans `lang/en.json` (source de vérité) en premier.
 - **Tout ajout/correction notable** → documenter dans deux fichiers distincts (voir CLAUDE.md §9),
-  dans le dossier de la version **en cours** (aujourd'hui la 2.1) :
-  `PersonaDLE_Update_Documentation/PersonaDLE 2.1/DEV_CHANGELOG.md` (changelog dev, détail par
+  dans le dossier de la version **en cours** (aujourd'hui la 2.4) :
+  `PersonaDLE_Update_Documentation/PersonaDLE 2.4/DEV_CHANGELOG.md` (changelog dev, détail par
   commit) et, seulement si le changement est visible pour un joueur,
-  `PersonaDLE_Update_Documentation/PersonaDLE 2.1/PersonaDLE_Update.html` (changelog joueur,
-  highlights). Le dossier `PersonaDLE 2.0/` ne reçoit plus que des correctifs de la 2.0 en
-  prod. Il n'existe pas de `PersonaDLE_Update.md` pour la v2.0 ni la v2.1.
+  `PersonaDLE_Update_Documentation/PersonaDLE 2.4/PersonaDLE_Update.html` (changelog joueur,
+  highlights). Les dossiers des versions déjà livrées ne bougent plus.
 
 Voir `CLAUDE.md` pour les pièges critiques détaillés.

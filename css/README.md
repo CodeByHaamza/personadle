@@ -28,10 +28,11 @@ Chaque **mode de jeu** a en plus son propre CSS dans son dossier (`classiqueMode
 
 | Domaine        | Feuilles                                                                           |
 | -------------- | ---------------------------------------------------------------------------------- |
-| Navigation/UI  | `bottomNav.css` · `filterMenu.css` · `langSelector.css` · `settings-modal.css`     |
+| Navigation/UI  | `bottomNav.css` · `filterMenu.css` · `langSelector.css` · `settings-modal.css` · `mobile_layout.css` · `site_notices.css` |
 | Social & défis | `social-link.css` · `rank10-effect.css` · `challenge-banner.css` · `challenge-notif.css` · `challenge-result.css` · `stats-compare.css` |
-| Animations     | `calling-card.css` · `p3-evoker-anim.css` · `tv-friend-anim.css` · `divine-gift.css` |
-| Divers         | `streak-recovery.css` · `wallpaper-notification.css` · `faq.css`                    |
+| Animations     | `calling-card.css` · `p3-evoker-anim.css` · `tv-friend-anim.css` · `divine-gift.css` · `expert-unlock.css` |
+| Saisons        | `season.css` · `full_moon.css` · `recap_invite.css`                                |
+| Divers         | `streak-recovery.css` · `wallpaper-notification.css` · `title-notification.css` · `faq.css` · `fonts.css` (généré) |
 
 ---
 
@@ -40,7 +41,7 @@ Chaque **mode de jeu** a en plus son propre CSS dans son dossier (`classiqueMode
 Chargé par **toutes les pages** (versionné pour casser le cache au déploiement) :
 
 ```html
-<link rel="stylesheet" href="../css/global.css?v=3" />
+<link rel="stylesheet" href="../css/global.css?v=1a2b3c4d" />
 ```
 
 | Section            | Contenu                                                                       |
@@ -57,7 +58,7 @@ Chargé par **toutes les pages** (versionné pour casser le cache au déploiemen
 | Dark mode          | classe `.darkmode` sur `<body>` — surcharge toutes les couleurs               |
 | Responsive         | media queries mobile / tablette                                               |
 
-> Le suffixe `?v=N` force le rechargement du CSS après une mise à jour — à incrémenter à chaque déploiement notable.
+> Le suffixe `?v=` est l'empreinte du fichier, posée par `npm run assets:stamp`. Ne pas l'éditer à la main.
 
 ---
 

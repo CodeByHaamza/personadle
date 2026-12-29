@@ -11,6 +11,15 @@
 
 ---
 
+## 2026-12-30 — Documentation remise à jour pour la 2.4
+
+- `TODO.md` et `ROADMAP.md` parlaient encore de la 2.1 comme de la prochaine version. Le premier ne garde que
+  la release, les serveurs et la dette ; le second, ce qui vient et les idées. Le reste est dans git.
+- README : la 2.4, et l'image « What's new » aux couleurs de Persona 3.
+- Index complétés (`js/`, `css/`, `api/`, `scripts/`, `sql/`, `tests-e2e/`), PHP 8.2 partout, `DEPLOY.md`
+  débarrassé des étapes propres à la 2.1, les cinq crons et leurs vraies heures.
+- La sortie avance à décembre 2026 (accueil et page joueur).
+
 ## 2026-12-30 — Relecture complète avant la sortie
 
 - **Pleine lune** : les tenues « (P4AU) » et « ( P3FES ) » comptent pour le S.E.E.S.

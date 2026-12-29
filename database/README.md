@@ -24,7 +24,7 @@ indépendance et forcerait un schéma unique artificiel. La frontière retenue :
 | `silhouetteMode/database/`              | `silhouetteCharacters.js`, `persona.js`, `portraitsMapSilhouette.js`, `img/` | Silhouette uniquement     |
 | `personaeMode/database/`                | `personaeCharacters.js`, `persona.js`, `portraitsMapPersonae.js`, `img/` | Personae uniquement       |
 | `allOutAttackMode/database/`            | `aoaCharacters.js`, `personas_allOut.js`, `portraitsMap.js`, `allOutAttack/`, `img/` | AllOutAttack uniquement   |
-| `musicsMode/database/`                  | `musicTitles.js`, `songs.js`, `music/`, `img/`                        | Music uniquement (schéma différent : musiques, pas personnages) |
+| `musicsMode/database/`                  | `songs.js`, `expert_lyrics.js`, `music/`, `img/`                      | Music uniquement (schéma différent : musiques, pas personnages) |
 
 **Règle pratique** : si une donnée est nécessaire pour Classique OU réutilisée telle quelle par
 plusieurs modes (portraits), elle vit à la racine. Si un mode a son propre sous-ensemble ou

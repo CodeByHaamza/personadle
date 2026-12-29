@@ -4,9 +4,9 @@
 
 <img src="https://img.shields.io/badge/MariaDB-10.6%2B-003545?style=for-the-badge&logo=mariadb&logoColor=white" alt="MariaDB">
 <img src="https://img.shields.io/badge/MySQL-8.0%20compatible-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
-<img src="https://img.shields.io/badge/23-tables-success?style=for-the-badge" alt="23 tables">
+<img src="https://img.shields.io/badge/32-tables-success?style=for-the-badge" alt="32 tables">
 
-> **Schéma relationnel 23 tables.** `bdd_mysql.sql` = **source de vérité** (chargé par Docker,
+> **Schéma relationnel, 32 tables.** `bdd_mysql.sql` = **source de vérité** (chargé par Docker,
 > gardé par un test de contrat). Migrations incrémentales dans `migrations/`.
 
 </div>
@@ -21,22 +21,23 @@
 | `hostinger_procedure.sql`     | Procédure stockée `gain_social_link_xp` (CLI MariaDB uniquement)       |
 | `seed_test_data.sql`          | Données de test (users, profiles, sessions, amis, badges débloqués — pas de Social Links) |
 | `explication.md`              | Description détaillée de chaque table (partielle — écrit avant plusieurs tables récentes) |
-| `migrations/`                 | Migrations incrémentales numérotées (000→020) + `README.md`            |
+| `migrations/`                 | Migrations incrémentales numérotées + `README.md`                       |
 
 > 🛡️ **Garde-fou** : `tests/php/DatabaseIntegrationTest.php` échoue si une table/colonne utilisée
 > par le code manque dans `bdd_mysql.sql` → empêche la dérive Docker ↔ prod ↔ code.
 
 ---
 
-## 🧱 Les 23 tables
+## 🧱 Les 32 tables
 
 | Domaine        | Tables                                                                               |
 | -------------- | ------------------------------------------------------------------------------------ |
-| Comptes        | `users` · `profiles` · `user_stats` · `game_sessions`                                |
-| Récompenses    | `badges` · `badges_unlocked` · `titles` · `user_titles` · `wallpapers` · `user_wallpapers` |
+| Comptes        | `users` · `profiles` · `user_stats` · `user_stats_expert` · `game_sessions` · `remember_tokens` |
+| Récompenses    | `badges` · `badges_unlocked` · `titles` · `user_titles` · `wallpapers` · `user_wallpapers` · `expert_unlocks_granted` · `challenge_wins` · `worn_items` |
 | Événements     | `event_codes` · `event_codes_redeemed`                                               |
 | Social         | `friendships` · `social_links` · `social_link_ranks` · `social_link_interactions` · `social_link_rankup_notifs` |
 | Système        | `leaderboard_cache` · `messages` · `deletion_requests` · `rate_limits` · `error_log` · `admin_audit_log` |
+| Modération     | `user_notices` · `admin_notes` · `announcements` · `site_settings`                   |
 
 ---
 
@@ -57,7 +58,7 @@ mutuel + rank-up. Label `proc_body:` requis par MariaDB.
 
 ## ⚠️ Pièges MySQL ↔ MariaDB
 
-| Point                          | MySQL 8.0 (local)         | MariaDB 10.6+ (prod)                         |
+| Point                          | MySQL 8.0                 | MariaDB (dev et prod)                         |
 | ------------------------------ | ------------------------- | -------------------------------------------- |
 | `ADD COLUMN IF NOT EXISTS`     | ❌ non supporté           | ✅ extension MariaDB                          |
 | `rank` (mot réservé)           | `` `rank` `` obligatoire  | idem                                         |

@@ -120,6 +120,20 @@ npx playwright show-report                                          # diffs côt
 
 Usage prévu : figer l'état **avant** une refonte de layout, relire chaque diff pendant.
 
+### Le reste, par sujet
+
+| Sujet | Specs |
+| ----- | ----- |
+| Mode Expert | `expert-gate` (porte d'entrée), `expert-classic`, `expert-emoji`, `expert-aoa`, `expert-silhouette`, `expert-personae`, `expert-music` |
+| Parties et stats | `daily_target`, `sessions-same-day`, `stats_usecases`, `filters_usecases`, `classic_replay_button` |
+| Défis | `challenge_usecases`, `challenge-supersede` |
+| Déblocages | `unlocks_usecases`, `unlocks_wonder_shujin`, `badge_cafe_leblanc`, `titles_i18n` |
+| Classement | `leaderboard_my_rank`, `leaderboard_bonds` |
+| Profil | `profile_atelier`, `profile_no_overwrite`, `profile_payload`, `badges_reorder`, `badge_inspect`, `avatars_animated_filter`, `settings_modal` |
+| Saisons | `holidays`, `full_moon` (pile lancée avec `FULL_MOON_TODAY=1`), `year_recap` |
+| Téléphone | `mobile_input_visible`, `mobile_streak_usecases`, `classic_mobile_layout`, `profil_debordement_mobile`, `news_modal` |
+| Partout | `hidden_is_hidden` : ce qui est marqué caché l'est vraiment, sur chaque page |
+
 ### `compendium.spec.js` — le carnet de collection (2.2)
 
 Ce que l'unitaire ne voit pas : la route `.htaccess` `GET /api/user/compendium` (publique par

@@ -5,9 +5,8 @@ Historique des évolutions de schéma, numérotation chronologique `NNN_descript
 > 🚨 **Ce dossier n'est PAS le reflet de la prod.** Cette ligne disait
 > « déjà appliquées en prod » — c'était vrai à l'époque du dépôt mono-branche, ça ne
 > l'est plus : une migration est écrite sur `develop` et n'atteint la prod qu'à la
-> release suivante. Au 2026-09-01, **029 → 038 attendent encore d'être jouées** (la
-> prod s'arrête à la 028), et cette formule a directement contribué à ce qu'elles
-> soient oubliées de la checklist de release.
+> release suivante. En septembre 2026, cette formule a fait oublier les 029 à 038 dans la
+> checklist de release.
 >
 > **La seule source fiable, c'est la base elle-même** — table créée par la 026 :
 >
