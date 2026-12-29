@@ -69,7 +69,7 @@ requête, et les joueurs sont classés sur la nuit.
 - `GET /api/user/full_moon` (public, `me` vaut `null` pour un invité) ; `js/full_moon.js` et
   `css/full_moon.css` ne sont chargés que ce jour-là. La fenêtre s'ouvre d'elle-même deux fois au plus
   par lune (`fullMoonSeen` : la requête, puis la récompense), jamais par-dessus une autre.
-- Discord (`discord-daily.php`) : Elizabeth parle le jour même, sauf si une fête a déjà sa voix ;
+- Discord : voir l’entrée « Elizabeth prévient la veille » ci-dessus ;
   le podium est ajouté au message du lendemain.
 - **`FULL_MOON_TODAY=1`** (Docker, `.env`) fait de chaque jour une pleine lune, pour essayer. La CI le
   pose pour `tests-e2e/full_moon.spec.js`. **Jamais en prod** : `api/config.php` n'a rien à recevoir.
