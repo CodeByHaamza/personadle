@@ -310,7 +310,7 @@ Le merge dans `develop` ne déploie rien. C'est la PR `develop → main` qui dé
     inviter à créer un compte (à trancher) ;
   - textes dans les six langues (`lang/en.json` d'abord), 390 px et ordinateur, mouvement réduit
     respecté, tests Vitest et E2E.
-- [ ] **Changelog joueur : sortir de la page 2.3 (Kotone) ce qui y a été greffé.** Les deux
+- [x] **Changelog joueur : sortir de la page 2.3 (Kotone) ce qui y a été greffé.** Les deux
       sections « 2.3.5 — Les fêtes, et votre année 2026 » et « 2.3.5 — Sur téléphone, et à
       partager » de `PersonaDLE 2.3/PersonaDLE_Update.html` vont dans la page de la 2.4, avec la
       2.3.6 (images allégées, Personae Expert, Futaba PQ2). La page 2.3 redevient celle de Kotone.
