@@ -11,6 +11,14 @@
 
 ---
 
+## 2026-12-29 — Discord : Elizabeth prévient la veille, et le vrai Ren
+
+- **Pleine lune** : Elizabeth prend la parole la veille et le jour même, sans cron de plus (`discord-daily.php`).
+  Le champ 🌕 donne la requête exacte, avec les mots de `lang/fr.json` et `lang/en.json`, puis le podium le
+  lendemain. Il part aussi quand une fête a pris la voix du jour (`personadle_moon_announcement()`).
+- **Joker de Persona 5** s'affichait avec l'avatar de celui de Persona 2 (`JOKER.webp`). Il signe désormais
+  Ren Amamiya, avec `Joker.jpg`.
+
 ## 2026-12-29 — « Nouveautés » devient un calendrier, et l'entrée 2.4
 
 - **La fenêtre** : les chibis partent (demande de Hamza, images supprimées), le titre se penche, la date du

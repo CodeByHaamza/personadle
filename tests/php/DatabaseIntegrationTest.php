@@ -1745,8 +1745,13 @@ final class DatabaseIntegrationTest extends TestCase
         $board = personadle_moon_leaderboard(self::$pdo, '2027-01-22', $c, 1);
         $this->assertCount(1, $board['top']);
         $this->assertSame($c, $board['me']['user_id'] ?? null, 'sa ligne le suit hors du haut du tableau');
-        $this->assertStringContainsString('🥇', (string) personadle_moon_announcement(self::$pdo, new DateTimeImmutable('2027-01-23')));
-        $this->assertNull(personadle_moon_announcement(self::$pdo, new DateTimeImmutable('2027-01-22')));
+        $say = fn(string $d) => personadle_moon_announcement(self::$pdo, new DateTimeImmutable("$d 08:00", new DateTimeZone('Europe/Paris')));
+        $this->assertStringContainsString('🥇', $say('2027-01-23')['value']);
+        $this->assertNull($say('2027-01-20'));
+        $this->assertStringContainsString('S.E.E.S.', $say('2027-01-21')['value'], 'la requête, dès la veille');
+        $this->assertSame($say('2027-01-21')['value'], $say('2027-01-22')['value']);
+        $this->assertNotSame($say('2027-01-21')['name'], $say('2027-01-22')['name']);
+        $this->assertStringContainsString('+150 XP', $say('2028-07-06')['value'], 'même quand Tanabata a la parole');
     }
 
     public function testWornItemsCountDaysNotGames(): void
