@@ -11,6 +11,19 @@
 
 ---
 
+## 2026-12-29 — « Nouveautés » devient un calendrier, et l'entrée 2.4
+
+- **La fenêtre** : les chibis partent (demande de Hamza, images supprimées), le titre se penche, la date du
+  jour s'affiche comme en jeu, et chaque version s'accroche à son mois le long d'une ligne du temps. Sur
+  téléphone, la ligne disparaît et la date revient sous le titre.
+- **L'entrée 2.4** (`.dark-hour-theme`, six langues) : nuit bleue fermée ; ouverte ou survolée, le ciel vire au
+  vert de la Dark Hour et la lune grossit.
+- **Pour ajouter une version** : un `.news-month` juste avant son `.version-item`, vide si c'est le même mois
+  que la version du dessus.
+- **Corrigé, déjà là avant** : sur téléphone, le titre français poussait la croix hors de l'écran, le
+  sélecteur de langue recouvrait la fenêtre, et `max-height: 1000px` coupait le lien vers la page complète
+  des versions longues. Vérifié par `tests-e2e/news_modal.spec.js`.
+
 ## 2026-12-29 — Pages joueur : la 2.3 redevient celle de Kotone, la 2.4 passe en bleu
 
 La 2.3.5 et la 2.3.6 avaient été racontées dans la page 2.3, faute de page à elles.
@@ -20,7 +33,6 @@ La 2.3.5 et la 2.3.6 avaient été racontées dans la page 2.3, faute de page à
 - **2.3.6** racontée dans la 2.4 (images allégées, Personae Expert) ; les portraits de Futaba y étaient déjà.
 - La page 2.4 quitte le rose de la 2.3 pour les couleurs de Persona 3. 272 règles CSS héritées des pages
   précédentes, sans élément à habiller, sont retirées (91 Ko → 35 Ko), hauteur de page inchangée.
-- **À la sortie** : ajouter l'entrée 2.4 à la fenêtre « Nouveautés » (`index.html`).
 
 ## 2026-12-29 — Soirées de pleine lune : la requête d'Elizabeth et le classement de la nuit
 
