@@ -100,6 +100,28 @@ describe("createMidGameGuard", () => {
     expect(pending()).toHaveLength(1);
   });
 
+  it("after deselect all, the give-up keeps the filters the target was drawn with", () => {
+    let filters = ["P5"];
+    const g = createMidGameGuard({
+      scope: SCOPE,
+      modeKey: "classic",
+      sessionMode: "Classic",
+      isExpert: false,
+      getState: () => ({
+        attempts: 2,
+        gameOver: false,
+        targetName: "Ann Takamaki",
+        startedAt: Date.now(),
+        filters,
+      }),
+      confirmFn: () => true,
+    });
+    g.beforeFilterChange([]);
+    filters = [];
+    g.beforeFilterChange(["P3"]);
+    expect(pending()[0].active_filters).toEqual(["P5"]);
+  });
+
   it("Replay mid-game follows the same rule", () => {
     const state = { attempts: 3, gameOver: false, targetName: "Ann Takamaki" };
     expect(guards(state, () => false).beforeReplay()).toBe(false);

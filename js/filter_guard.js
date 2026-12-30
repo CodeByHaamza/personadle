@@ -70,6 +70,10 @@ export function createMidGameGuard({
   getState,
   confirmFn = (msg) => window.confirm(msg),
 }) {
+  // Filtres du tirage, retenus quand « tout décocher » vide la liste sans relancer :
+  // le serveur recalcule la cible du jour avec ceux qu'on lui envoie.
+  let drawnWith = null;
+
   const leave = (confirmKey, confirmFallback) => {
     const st = getState();
     const inProgress =
@@ -92,7 +96,7 @@ export function createMidGameGuard({
         result: "giveup",
         attempts: st.attempts,
         timeMs: timeSpent * 1000,
-        filters: st.filters ?? [],
+        filters: drawnWith ?? st.filters ?? [],
         clientSessionId: markGameLogged(scope),
       })
     );
@@ -106,16 +110,25 @@ export function createMidGameGuard({
   };
 
   return {
-    beforeFilterChange: (next) =>
-      !restartsWith(next) ||
-      leave(
+    beforeFilterChange: (next) => {
+      if (!restartsWith(next)) {
+        drawnWith ??= getState().filters ?? null;
+        return true;
+      }
+      const ok = leave(
         "ui.filter_midgame_confirm",
         "Changing filters now ends this game: it will count as a give-up in your stats. Change anyway?"
-      ),
-    beforeReplay: () =>
-      leave(
+      );
+      if (ok) drawnWith = null;
+      return ok;
+    },
+    beforeReplay: () => {
+      const ok = leave(
         "ui.replay_midgame_confirm",
         "Replaying now ends this game: it will count as a give-up in your stats. Start a new one anyway?"
-      ),
+      );
+      if (ok) drawnWith = null;
+      return ok;
+    },
   };
 }

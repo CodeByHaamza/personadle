@@ -571,6 +571,23 @@ describe("session expirée pendant une partie", () => {
     expect(JSON.parse(localStorage.getItem("pendingSessions") || "[]")).toEqual([]);
   });
 
+  it("…même avec plus de 5 parties en retard : son mode et son jour passent en tête", async () => {
+    route("/auth/me", res(200, { user: ME_USER }));
+    await initAuth();
+    const { buildGameSession, savePendingSession } = await import("../js/gameCore.js");
+    const joue = (mode, targetName) =>
+      savePendingSession(buildGameSession({ mode, targetName, result: "win", attempts: 3 }));
+    route("/sessions", new TypeError("Failed to fetch"));
+    for (const n of ["M1", "M2", "M3", "M4", "M5", "M6"]) await joue("music", n);
+    await joue("classic", "Yu");
+
+    route("/sessions", res(201, { id: 1 }));
+    await joue("classic", "Ann");
+    const reste = JSON.parse(localStorage.getItem("pendingSessions")).map((s) => s.target_name);
+    expect(reste).not.toContain("Yu");
+    expect(reste).not.toContain("Ann");
+  });
+
   it("la file rejouée avec une session expirée (401) garde les parties pour plus tard", async () => {
     route("/auth/me", res(200, { user: ME_USER }));
     await initAuth();

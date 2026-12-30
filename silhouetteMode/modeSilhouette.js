@@ -678,15 +678,11 @@ function giveUp() {
 }
 
 /**
- * Resets all game state and picks a new character.
- * Called by the Replay button and the daily reset.
+ * Resets all game state and picks a new character. N'arme PAS l'enregistrement :
+ * au chargement, elle peut redonner la cible du jour déjà comptée (cible effacée par
+ * un défi). Pour une vraie nouvelle partie (filtre, Rejouer, nouveau jour) : newRound().
  */
 function resetGame(random = false) {
-  // Nouvelle cible = nouvelle partie, quel que soit le chemin (filtre compris) :
-  // sinon elle gardait l'identifiant de l'abandon et n'était jamais enregistrée.
-  startGame(STATS_SCOPE);
-  sessionStartTime = Date.now();
-
   const nav = document.getElementById("modeNavigationContainer");
   if (nav) nav.style.display = "none";
 
@@ -741,7 +737,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (newActive.length === 0) return;
     // Partie enregistrée (finie, ou abandonnée à l'instant) : sa réponse est connue,
     // on en tire une autre. Sinon la cible du jour, re-tirée dans le nouveau pool.
-    resetGame(isGameLogged(STATS_SCOPE));
+    newRound(isGameLogged(STATS_SCOPE));
   });
   activeFilters = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
@@ -776,6 +772,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.removeItem(EXPERT.key("silhouetteTarget"));
     localStorage.removeItem(EXPERT.key("silhouetteAttempts"));
     localStorage.removeItem(EXPERT.key("silhouetteGameOver"));
+    startGame(STATS_SCOPE);
+    sessionStartTime = Date.now();
     resetGame(random);
   };
   resetBtn.addEventListener("click", () => {

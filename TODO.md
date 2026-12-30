@@ -4,7 +4,7 @@
 > produit sont dans [`ROADMAP.md`](ROADMAP.md), le détail des lots dans le `DEV_CHANGELOG.md` de la
 > version en cours. Une ligne cochée disparaît à la release suivante : l'historique git la garde.
 >
-> Vérifié le 2026-12-30 : 1878 tests Vitest (111 suites), 479 méthodes PHPUnit, 375 tests E2E,
+> Vérifié le 2026-12-30 : 1880 tests Vitest (111 suites), 479 méthodes PHPUnit, 375 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -58,6 +58,9 @@ merge `develop → main` déploie le code tout seul, **jamais la base** : les mi
       un nom présent dans le pool du mode (`api/data/daily_pools.json`).
 - [ ] **Stats qui reculent après une coupure réseau** : les parties en file (`pendingSessions`) ne sont
       pas décomptées à l'affichage, et `pullProfileFromCloud()` écrase le local.
+- [ ] **Personae et Musique ré-arment la partie du jour après un défi** : le défi efface la cible, le
+      chargement suivant redonne celle du jour, déjà jouée, avec un nouvel identifiant. Elle compte une
+      seconde fois dans « toutes les parties » (jamais dans celles du jour).
 - [ ] **`personadle_expert_stats_by_mode()` fait du N+1** : un recalcul de série par mode. À
       matérialiser si la page profil ralentit.
 - [ ] **Page Classique défilée de ~215 px au chargement en CI** (1280×720), jamais reproduit en local.

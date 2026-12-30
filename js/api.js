@@ -276,15 +276,20 @@ export const api = {
      * Synchronise les sessions en attente stockées dans localStorage.
      * Mutex _syncLock : une seule exécution simultanée (évite la race condition
      * entre gameCore.savePendingSession, auth.initAuth et cloud-sync.pullProfileFromCloud).
+     * Un appel pendant un envoi attend la fin de celui-ci.
      */
-    syncPending: async () => {
-      if (api.stats._syncLock) return;
+    syncPending: () => {
+      if (api.stats._syncLock) return api.stats._syncRun;
       api.stats._syncLock = true;
-      let pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
-      if (!pending.length) {
+      api.stats._syncRun = api.stats._sendPending().finally(() => {
         api.stats._syncLock = false;
-        return;
-      }
+      });
+      return api.stats._syncRun;
+    },
+    _syncRun: Promise.resolve(),
+    _sendPending: async () => {
+      let pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
+      if (!pending.length) return;
 
       // Normalize legacy mode names stored before the server enum was finalised
       const _modeAlias = { shadow: "silhouette", classic: "classic" };
@@ -301,10 +306,7 @@ export const api = {
       // les stats du compte connecté (le serveur ne connaît que le cookie).
       const ownsEntry = window._personadleOwnsQueuedEntry ?? (() => true);
       const mine = pending.filter((s) => ownsEntry(s));
-      if (!mine.length) {
-        api.stats._syncLock = false;
-        return;
-      }
+      if (!mine.length) return;
 
       // Clé d'idempotence rétro-active : les sessions mises en file AVANT la
       // migration 032 n'en ont pas, et l'unique key par jour qui les protégeait
@@ -390,7 +392,6 @@ export const api = {
         "pendingSessions",
         JSON.stringify(now.filter((s) => !settled.has(s.client_session_id)))
       );
-      api.stats._syncLock = false;
     },
     _syncLock: false,
   },

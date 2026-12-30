@@ -1336,12 +1336,15 @@ export async function savePendingSession(session) {
       // Le serveur tient la première partie REÇUE d'un mode pour celle du jour
       // (is_daily). Si une partie plus ancienne attend en file, celle-ci passe derrière.
       if (_hasEarlierQueued(session)) {
-        _queuePendingSession(session);
+        _queuePendingSession(session, { withItsDay: true });
+        await api.stats.syncPending();
+        // Un envoi déjà en cours a pu finir sans elle : un second passage la prend
+        if (_hasEarlierQueued(session)) await api.stats.syncPending();
       } else {
         await api.stats.postSession(session);
+        // Success — also sync any previously queued offline sessions
+        await api.stats.syncPending();
       }
-      // Success — also sync any previously queued offline sessions
-      await api.stats.syncPending();
     } catch (err) {
       if (err?.status === 409) return; // Session already recorded (e.g. challenge replay)
       // Offline or other server error — queue to localStorage for later sync
@@ -1391,22 +1394,31 @@ export function ownsQueuedEntry(entry, accountId = currentAccountId()) {
   return owner == null || String(owner) === String(accountId ?? "");
 }
 
-/** Une partie du même mode, du même jour et de la même dimension attend-elle déjà ? */
+/** Même mode, même jour, même dimension : l'ordre d'envoi décide de la partie du jour. */
+const _sameDailySlot = (a, b) =>
+  ownsQueuedEntry(a) &&
+  a.mode === b.mode &&
+  a.played_date === b.played_date &&
+  !!a.is_expert === !!b.is_expert;
+
 function _hasEarlierQueued(session) {
   const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
-  return pending.some(
-    (s) =>
-      ownsQueuedEntry(s) &&
-      s.mode === session.mode &&
-      s.played_date === session.played_date &&
-      !!s.is_expert === !!session.is_expert
-  );
+  return pending.some((s) => _sameDailySlot(s, session));
 }
 
-function _queuePendingSession(session) {
+/**
+ * @param {object} session
+ * @param {{withItsDay?: boolean}} [o] true = la partie et celles de son mode ce jour-là
+ *   passent en tête de file, dans leur ordre : syncPending() n'en envoie que 5 à la fois.
+ */
+function _queuePendingSession(session, { withItsDay = false } = {}) {
   const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
   pending.push({ ...session, _owner: currentAccountId() });
-  localStorage.setItem("pendingSessions", JSON.stringify(pending));
+  const first = withItsDay ? pending.filter((s) => _sameDailySlot(s, session)) : [];
+  localStorage.setItem(
+    "pendingSessions",
+    JSON.stringify([...first, ...pending.filter((s) => !first.includes(s))])
+  );
 }
 
 /**

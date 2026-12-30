@@ -29,7 +29,7 @@
 - **Podium Discord du dimanche** (et badge « Top of the Ranks ») : parties du jour seulement, comme le
   classement vers lequel il renvoie.
 - **Silhouette** : après un filtre changé en pleine partie, la partie suivante n'était pas enregistrée
-  (`startGame()` ne vivait que dans le bouton Rejouer ; il est dans `resetGame()`, comme ailleurs).
+  (le filtre passe maintenant par `newRound()`, comme le bouton Rejouer).
 - **Émoji** : `resetGame()` efface l'état « partie finie ». Sinon le rechargement suivant affichait la réponse
   de la nouvelle cible et enregistrait une victoire que personne n'avait jouée.
 - **File hors ligne** : une partie du même mode et du même jour déjà en file part avant la suivante. Le serveur
@@ -37,7 +37,8 @@
 - **Codes événement** : le quotidien Discord annonce aussi ceux qui donnent un titre, seul ou avec un badge.
 - **Page classement** : une réponse dépassée par un autre clic est ignorée (elle faussait les flèches ▲▼), et les
   amitiés n'ont plus de flèche comparée à un rang de joueur.
-- **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée.
+- **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée. Un
+  appel pendant un envoi attend sa fin au lieu de ne rien faire.
 - **All-Out Attack, Silhouette, Personae** : après un abandon par filtre, qui donne la réponse, la cible
   suivante est tirée au hasard. Avant, le même personnage revenait.
 - **Admin** : le dernier code d'une récompense `manual` se désactive mais ne se supprime plus. Sans lui,
