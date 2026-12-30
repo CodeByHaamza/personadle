@@ -8,13 +8,15 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/discord_webhook.php';
+require_once __DIR__ . '/leaderboard_metrics.php';
 
 /**
  * Podium d'une dimension (normal ou Expert) : les 3 meilleurs par victoires
  * depuis `$from` (Y-m-d, lundi de la semaine — même fenêtre que period=week du
- * classement). Égalité → le moins de parties d'abord (plus efficace), puis
- * pseudo. Comptes supprimés exclus. Le littéral is_expert vient d'un bool,
- * jamais d'une entrée externe.
+ * classement) et, comme sa vue par défaut, sur les parties du jour seulement
+ * (PERSONADLE_LEADERBOARD_DEFAULT_SCOPE) : le message y renvoie. Égalité → le
+ * moins de parties d'abord (plus efficace), puis pseudo. Comptes supprimés exclus.
+ * Le littéral is_expert vient d'un bool, jamais d'une entrée externe.
  *
  * @return list<array{id:int, pseudo:string, wins:int, games:int, avatar:?string}>
  */
@@ -32,7 +34,8 @@ function personadle_weekly_podium(PDO $pdo, string $from, bool $expert): array
          JOIN users u ON u.id = gs.user_id
          LEFT JOIN profiles pr ON pr.user_id = u.id
          WHERE gs.played_date >= ?
-           AND gs.is_expert = " . ($expert ? 1 : 0) . "
+           AND gs.is_expert = " . ($expert ? 1 : 0)
+        . (PERSONADLE_LEADERBOARD_DEFAULT_SCOPE === 'daily' ? ' AND gs.is_daily = 1' : '') . "
            AND u.is_deleted = 0
          GROUP BY u.id, u.pseudo, pr.avatar_src, pr.avatar_data
          HAVING wins > 0

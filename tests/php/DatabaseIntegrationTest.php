@@ -1514,6 +1514,10 @@ final class DatabaseIntegrationTest extends TestCase
         self::$pdo->exec("UPDATE users SET is_deleted = 1 WHERE id = {$g}");               // compte supprimé
         $this->insertSession($h, 'silhouette', '2100-01-05', 'H1', 'win', 1, 1000, false); // H : 1 / 1
 
+        // Rejouer ne compte pas : même vue que le classement, vers lequel le message renvoie
+        self::$pdo->exec("UPDATE game_sessions SET is_daily = 1 WHERE played_date >= '2100-01-01'");
+        foreach ([1, 2, 3] as $i) $this->insertSession($h, 'silhouette', '2100-01-05', "R{$i}", 'win', 1, 1000, false);
+
         $normal = personadle_weekly_podium(self::$pdo, $monday, false);
         $this->assertSame(
             [[$pseudo($b), 3, 3], [$pseudo($a), 3, 4], [$pseudo($h), 1, 1]],

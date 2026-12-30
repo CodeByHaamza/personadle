@@ -4,7 +4,7 @@
 > produit sont dans [`ROADMAP.md`](ROADMAP.md), le détail des lots dans le `DEV_CHANGELOG.md` de la
 > version en cours. Une ligne cochée disparaît à la release suivante : l'historique git la garde.
 >
-> Vérifié le 2026-12-30 : 1868 tests Vitest (111 suites), 478 méthodes PHPUnit, 359 tests E2E,
+> Vérifié le 2026-12-30 : 1870 tests Vitest (111 suites), 478 méthodes PHPUnit, 368 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---

@@ -37,7 +37,7 @@ import {
 
 // Collapsible opus filter panel (shared across all modes)
 import { initFilterMenu } from "../js/filterMenu.js";
-import { createMidGameFilterGuard } from "../js/filter_guard.js";
+import { createMidGameGuard } from "../js/filter_guard.js";
 import { closeAutocompleteList, removeFromAutocomplete } from "../js/autocomplete.js";
 import { checkChallengeCompletion } from "../js/challenge-result.js";
 import { trackUniqueDay } from "../profile/badges/badgesManager.js";
@@ -335,20 +335,27 @@ function displayedEmojis() {
 }
 
 /**
- * Reveals emoji hints one by one based on the number of attempts so far.
- * Each incorrect guess unveils the next emoji in the sequence.
+ * Reveals emoji hints one by one: the first is free, each wrong guess unveils the next.
  */
 function updateEmojiHint() {
   const displayZone = document.getElementById("emojiDisplay");
   displayZone.innerHTML = "";
   displayedEmojis()
-    .slice(0, attempts)
+    .slice(0, attempts + 1)
     .forEach((e) => {
       const span = document.createElement("span");
       span.textContent = e;
       span.classList.add("emoji-unit");
       displayZone.appendChild(span);
     });
+}
+
+/**
+ * `attemptsEmoji` garde son format d'origine : essais + 1 (le premier émoji est
+ * offert). Une partie commencée avant la 2.4 reprend donc au bon compte.
+ */
+function saveAttempts() {
+  localStorage.setItem(EXPERT.key("attemptsEmoji"), attempts + 1);
 }
 
 /** Updates the give-up counter display and activates it at the threshold. */
@@ -369,8 +376,9 @@ function updateCounters() {
  *
  * @param {string}  name         - Guessed character name
  * @param {boolean} [forceReveal=false] - True when Give Up is triggered
+ * @param {boolean} [restoring=false] - True when a finished game is redrawn after a reload
  */
-function checkEmojiGuess(name, forceReveal = false) {
+function checkEmojiGuess(name, forceReveal = false, restoring = false) {
   const displayZone = document.getElementById("emojiDisplay");
   const winMessage = document.getElementById("winMessage");
   const victoryBox = document.getElementById("victoryBox");
@@ -393,10 +401,11 @@ function checkEmojiGuess(name, forceReveal = false) {
   // victoire au premier essai envoyait donc `attempts = 0`, faussant le badge
   // Critical Strike, la métrique « victoires parfaites » du classement, et le
   // score transmis avec un défi lancé depuis l'Émoji.
-  // Exclu sur `forceReveal` (abandon) : aucune réponse n'a été donnée.
-  if (!forceReveal) {
+  // Exclu sur `forceReveal` (abandon) : aucune réponse n'a été donnée. Exclu aussi
+  // à la restauration : chaque F5 après une victoire ajoutait un essai.
+  if (!forceReveal && !restoring) {
     attempts++;
-    localStorage.setItem(EXPERT.key("attemptsEmoji"), attempts);
+    saveAttempts();
   }
 
   if (guess.nom.toLowerCase() === target.nom.toLowerCase() || forceReveal) {
@@ -554,7 +563,7 @@ function resetGame(random = false) {
   personas.push(...pool.map((c) => c.nom));
 
   gameOver = false;
-  attempts = 1;
+  attempts = 0;
   if (random) {
     const _prevEmoji = target;
     const _emojiCandidates =
@@ -566,7 +575,7 @@ function resetGame(random = false) {
     target = dailyEmojiCharacter();
   }
   if (target) localStorage.setItem(EXPERT.key("targetEmoji"), JSON.stringify(target));
-  localStorage.setItem(EXPERT.key("attemptsEmoji"), attempts);
+  saveAttempts();
 
   updateEmojiHint();
   updateCounters();
@@ -617,24 +626,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     resetGame(true);
   });
   activeOpus = _filterApi.getActive();
-  // Changer de filtre en cours de partie = abandon, après avertissement (2.4,
-  // lot 12, js/filter_guard.js) : sinon on esquivait une cible ratée sans que
-  // l'abandon compte.
-  _filterApi.setBeforeChange(
-    createMidGameFilterGuard({
-      scope: STATS_SCOPE,
-      modeKey: "emoji",
-      sessionMode: modeName,
-      isExpert: EXPERT.isExpert,
-      getState: () => ({
-        attempts,
-        gameOver,
-        targetName: target?.nom ?? null,
-        filters: activeOpus,
-        startedAt: sessionStartTime,
-      }),
-    })
-  );
+  // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
+  // avertissement (2.4, lot 12, js/filter_guard.js) : sinon on esquivait une cible
+  // ratée sans que l'abandon compte.
+  const midGameGuard = createMidGameGuard({
+    scope: STATS_SCOPE,
+    modeKey: "emoji",
+    sessionMode: modeName,
+    isExpert: EXPERT.isExpert,
+    getState: () => ({
+      attempts,
+      gameOver,
+      targetName: target?.nom ?? null,
+      filters: activeOpus,
+      startedAt: sessionStartTime,
+    }),
+  });
+  _filterApi.setBeforeChange(midGameGuard.beforeFilterChange);
 
   // ── Build initial character pool ──
   const poolInit = filterCharacterPool();
@@ -662,9 +670,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _challengeChar = resolveChallengeTarget("emoji", ALL_EMOJI_CHARS);
   if (_challengeChar) target = _challengeChar;
 
-  attempts = parseInt(localStorage.getItem(EXPERT.key("attemptsEmoji"))) || 1;
+  attempts = Math.max(0, (parseInt(localStorage.getItem(EXPERT.key("attemptsEmoji"))) || 1) - 1);
   localStorage.setItem(EXPERT.key("targetEmoji"), JSON.stringify(target));
-  localStorage.setItem(EXPERT.key("attemptsEmoji"), attempts);
+  saveAttempts();
 
   // Bind autocomplete (single bind; personas mutated on wrong guess)
   initializeAutocomplete(textbar, personas);
@@ -676,7 +684,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Restore finished game state
   const restoredGameOver = localStorage.getItem(EXPERT.key("emojiGameOver")) === "true";
   if (restoredGameOver && target?.nom) {
-    checkEmojiGuess(target.nom, localStorage.getItem(EXPERT.key("emojiForceReveal")) === "true");
+    const wasGiveUp = localStorage.getItem(EXPERT.key("emojiForceReveal")) === "true";
+    checkEmojiGuess(target.nom, wasGiveUp, true);
   }
 
   // « Défier un ami » dès l'arrivée (retour joueur 2.2), score « par » tant que
@@ -703,6 +712,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // ── Replay button ──
   resetButton.addEventListener("click", () => {
+    if (!midGameGuard.beforeReplay()) return;
     localStorage.removeItem(EXPERT.key("targetEmoji"));
     localStorage.removeItem(EXPERT.key("attemptsEmoji"));
     localStorage.removeItem(EXPERT.key("emojiGameOver"));

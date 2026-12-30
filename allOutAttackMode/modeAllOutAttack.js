@@ -31,7 +31,7 @@ import {
 
 // Collapsible opus filter panel (shared across all modes)
 import { initFilterMenu } from "../js/filterMenu.js";
-import { createMidGameFilterGuard } from "../js/filter_guard.js";
+import { createMidGameGuard } from "../js/filter_guard.js";
 import { checkChallengeCompletion } from "../js/challenge-result.js";
 import { closeAutocompleteList, removeFromAutocomplete } from "../js/autocomplete.js";
 import { checkUnlocksAfterGame } from "../js/unlock-notify.js";
@@ -286,14 +286,14 @@ const challengePool = () => personas.filter((n) => n !== target);
  * Uses the fast AOA_BY_NAME lookup for O(1) access.
  * @returns {string[]}
  */
-function getFilteredPersonas() {
+function getFilteredPersonas(filters = activeOpusFilters) {
   const result = [];
   for (const name of originalPersonas) {
     const entry = AOA_BY_NAME.get(name);
     if (!entry) continue;
-    if (entry.opus.some((op) => activeOpusFilters.includes(op))) result.push(name);
+    if (entry.opus.some((op) => filters.includes(op))) result.push(name);
   }
-  if (!result.length) console.warn("⚠️ No characters match current filters:", activeOpusFilters);
+  if (!result.length) console.warn("⚠️ No characters match current filters:", filters);
   return result;
 }
 
@@ -845,25 +845,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     resetGame();
   });
   activeOpusFilters = _filterApi.getActive();
-  // Changer de filtre en cours de partie = abandon, après avertissement (2.4,
-  // lot 12, js/filter_guard.js) : sinon on esquivait une cible ratée sans que
-  // l'abandon compte.
-  _filterApi.setBeforeChange(
-    createMidGameFilterGuard({
-      scope: STATS_SCOPE,
-      modeKey: "alloutattack",
-      sessionMode: "AllOutAttack",
+  // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
+  // avertissement (2.4, lot 12, js/filter_guard.js) : sinon on esquivait une cible
+  // ratée sans que l'abandon compte.
+  const midGameGuard = createMidGameGuard({
+    scope: STATS_SCOPE,
+    modeKey: "alloutattack",
+    sessionMode: "AllOutAttack",
     statsMode: "All Out Attack",
-      isExpert: EXPERT.isExpert,
-      getState: () => ({
-        attempts,
-        gameOver,
-        targetName: target ?? null,
-        filters: activeOpusFilters,
-        startedAt: sessionStartTime,
-      }),
-    })
-  );
+    isExpert: EXPERT.isExpert,
+    restartsWith: (next) => getFilteredPersonas(next).length > 0,
+    getState: () => ({
+      attempts,
+      gameOver,
+      targetName: target ?? null,
+      filters: activeOpusFilters,
+      startedAt: sessionStartTime,
+    }),
+  });
+  _filterApi.setBeforeChange(midGameGuard.beforeFilterChange);
 
   personas = getFilteredPersonas();
   setTimeout(() => smartPreload(personas, "low"), 1500);
@@ -942,6 +942,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   guessButton.addEventListener("click", handleGuess);
   document.getElementById("giveUpButton").addEventListener("click", giveUp);
   document.getElementById("resetButton").addEventListener("click", () => {
+    if (!midGameGuard.beforeReplay()) return;
     localStorage.removeItem(EXPERT.key("aoaTarget"));
     localStorage.removeItem(EXPERT.key("aoaAttempts"));
     localStorage.removeItem(EXPERT.key("aoaGameOver"));

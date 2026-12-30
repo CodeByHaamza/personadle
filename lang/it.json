@@ -51,6 +51,7 @@
     "expert_unlocked_title": "Modalità Esperto sbloccata!",
     "expert_unlocked_hint": "Il pulsante ⚡ ora è tuo.",
     "filter_midgame_confirm": "Cambiare i filtri ora termina questa partita: conterà come un abbandono nelle tue statistiche. Cambiare comunque?",
+    "replay_midgame_confirm": "Rigiocare ora termina questa partita: conterà come un abbandono nelle tue statistiche. Iniziarne una nuova comunque?",
     "filter_midgame_done": "Partita contata come abbandono — era {{target}}."
   },
   "modes": {

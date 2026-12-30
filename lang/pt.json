@@ -51,6 +51,7 @@
     "expert_unlocked_title": "Modo Especialista desbloqueado!",
     "expert_unlocked_hint": "O botão ⚡ agora é teu.",
     "filter_midgame_confirm": "Mudar os filtros agora termina esta partida: vai contar como desistência nas tuas estatísticas. Mudar mesmo assim?",
+    "replay_midgame_confirm": "Jogar de novo agora termina esta partida: vai contar como desistência nas tuas estatísticas. Começar outra mesmo assim?",
     "filter_midgame_done": "Partida contada como desistência — era {{target}}."
   },
   "modes": {

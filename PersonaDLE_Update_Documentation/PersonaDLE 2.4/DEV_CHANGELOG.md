@@ -11,6 +11,28 @@
 
 ---
 
+## 2026-12-30 — Deuxième relecture : le compte des essais, Rejouer, le podium Discord
+
+- **Émoji comptait un essai de trop**, en prod depuis le 2 septembre (#89) : le compteur partait de 1 et la
+  bonne réponse l'incrémentait aussi. Plus aucune victoire du premier coup n'était enregistrée (0 en octobre,
+  novembre et décembre). `attempts` part de 0 comme dans les cinq autres modes. Le format stocké ne change pas
+  (`attemptsEmoji` = essais + 1) : une partie en cours reprend au bon compte. Recharger la page après une
+  victoire n'ajoute plus d'essai. Le bouton Abandonner s'ouvre à 8 vrais essais (5 en Expert), comme les
+  règles le disent, et non 7. Les parties passées ne sont pas corrigées.
+- **Rejouer en pleine partie = abandon**, avec le même avertissement que les filtres
+  (`createMidGameGuard()`, ex-`createMidGameFilterGuard()`). Sinon la partie rejouée devenait « la première
+  du jour », celle que compte le classement.
+- **« Tout décocher »** donnait la réponse et comptait un abandon alors que la partie restait ouverte. Le garde
+  reçoit maintenant la liste demandée et ne fait rien si elle ne relance rien ; il agit au filtre suivant.
+- **Classement Expert** : « meilleure série » par période avec « toutes les parties » renvoyait une liste, sous
+  la note qui dit qu'elle n'existe pas. Vide partout.
+- **Podium Discord du dimanche** (et badge « Top of the Ranks ») : parties du jour seulement, comme le
+  classement vers lequel il renvoie.
+- Test : `tests-e2e/attempts_and_replay.spec.js` gagne une vraie partie dans les six modes.
+
+Angle mort assumé : avant le premier essai, Rejouer et les filtres restent libres. On peut donc encore passer
+une cible sans l'avoir tentée.
+
 ## 2026-12-30 — Documentation remise à jour pour la 2.4
 
 - `TODO.md` et `ROADMAP.md` parlaient encore de la 2.1 comme de la prochaine version. Le premier ne garde que

@@ -9,7 +9,6 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import {
-  BASELINE_TTL_MS,
   deltaBadge,
   periodInstance,
   rankDelta,

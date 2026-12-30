@@ -51,6 +51,7 @@
     "expert_unlocked_title": "Expert mode unlocked!",
     "expert_unlocked_hint": "The ⚡ button is yours now.",
     "filter_midgame_confirm": "Changing filters now ends this game: it will count as a give-up in your stats. Change anyway?",
+    "replay_midgame_confirm": "Replaying now ends this game: it will count as a give-up in your stats. Start a new one anyway?",
     "filter_midgame_done": "Game counted as a give-up — it was {{target}}."
   },
   "modes": {
