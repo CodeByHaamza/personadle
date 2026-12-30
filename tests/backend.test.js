@@ -218,40 +218,55 @@ describe("savePendingSession — online (API available)", () => {
     window._personadleApi = undefined;
   });
 
-  it("posts session to API and does NOT write to localStorage", async () => {
-    const postSession = vi.fn().mockResolvedValue({ session_id: 42, stats: {} });
-    const syncPending = vi.fn().mockResolvedValue(undefined);
-
-    window._personadleApi = {
-      stats: { postSession, syncPending },
-    };
-
-    const session = buildGameSession({
-      mode: "alloutattack",
-      targetName: "Shadow",
-      result: "win",
-      attempts: 2,
+  it("met la partie en file, puis vide la file par l'API", async () => {
+    let queuedAtSend = null;
+    const syncPending = vi.fn(async () => {
+      queuedAtSend = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
+      localStorage.setItem("pendingSessions", "[]");
     });
+    window._personadleApi = { stats: { postSession: vi.fn(), syncPending } };
 
-    await savePendingSession(session);
+    await savePendingSession(
+      buildGameSession({
+        mode: "alloutattack",
+        targetName: "Shadow",
+        result: "win",
+        attempts: 2,
+      })
+    );
 
-    // L'API doit avoir été appelée
-    expect(postSession).toHaveBeenCalledOnce();
-    expect(postSession).toHaveBeenCalledWith(session);
-
-    // syncPending est appelé après pour vider la queue offline
     expect(syncPending).toHaveBeenCalledOnce();
+    expect(queuedAtSend.map((s) => s.target_name)).toEqual(["Shadow"]);
+    // Un seul chemin d'envoi : un POST direct pourrait doubler une partie plus ancienne
+    expect(window._personadleApi.stats.postSession).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem("pendingSessions"))).toHaveLength(0);
+  });
 
-    // Rien dans localStorage
-    const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
-    expect(pending).toHaveLength(0);
+  it("stockage plein : la partie part quand même, directement", async () => {
+    const postSession = vi.fn().mockResolvedValue({ session_id: 1 });
+    window._personadleApi = { stats: { postSession, syncPending: vi.fn() } };
+    const session = buildGameSession({
+      mode: "music",
+      targetName: "Last Surprise",
+      result: "win",
+      attempts: 1,
+    });
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    try {
+      await savePendingSession(session);
+    } finally {
+      full.mockRestore();
+    }
+    expect(postSession).toHaveBeenCalledWith(session);
   });
 
   it("falls back to localStorage if API call throws (offline-first)", async () => {
     window._personadleApi = {
       stats: {
-        postSession: vi.fn().mockRejectedValue(new Error("Network error")),
-        syncPending: vi.fn(),
+        postSession: vi.fn(),
+        syncPending: vi.fn().mockRejectedValue(new Error("Network error")),
       },
     };
 

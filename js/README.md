@@ -21,6 +21,8 @@
 | --------------- | -------------------------------------------------------------------------- |
 | `gameCore.js`   | Utilitaires partagés par les 6 modes (dates Paris, normalisation, sessions)|
 | `api.js`        | Client REST + bridge `window._personadleApi` (anti-import-circulaire)      |
+| `challenge_core.js` | Défis entre amis, extraits de `gameCore.js` qui les ré-exporte (importer depuis `gameCore.js`) |
+| `error_reporter.js` | Remonte les erreurs JavaScript non rattrapées (`POST /api/client_errors`) |
 | `i18n.js`       | Chargement des langues, `t('key', { vars })`, fallback                     |
 
 ### Auth & synchronisation
@@ -35,12 +37,26 @@
 
 | Fichier               | Rôle                                              |
 | --------------------- | ------------------------------------------------- |
-| `social-link.js`      | Rangs 1-10 (Stranger → True Confidant), XP, halo  |
+| `social-link.js`      | Rangs (Stranger → True Confidant au 10, puis sans limite), XP, halo |
 | `challenge-banner.js` | Bannière de défi quotidien                        |
 | `challenge-notif.js`  | Réception / acceptation d'un défi                 |
 | `challenge-result.js` | Comparaison des résultats d'un défi               |
 | `notifications.js`    | Cloche de notifications (défis, amis, rank-ups)   |
 | `divine-gift.js`      | Animation de don d'objets par un admin            |
+| `unlock-notify.js`    | Badges, titres et fonds d'écran gagnés, vérifiés après chaque partie |
+| `expert-unlock-anim.js` | Le cadenas qui explose à l'ouverture d'un Mode Expert |
+| `site_notices.js`     | Maintenance, annonces et messages de l'équipe, sur toute page |
+
+### Saisons & partage
+
+| Fichier           | Rôle                                                                       |
+| ----------------- | -------------------------------------------------------------------------- |
+| `season.js`       | Décor des fêtes et des pleines lunes ; `?season=<id>` pour l'essayer        |
+| `ambience.js`     | Le canvas derrière la page : neige, pétales, thèmes de profil              |
+| `full_moon.js`    | Soirée de pleine lune : requête d'Elizabeth, récompense, classement        |
+| `recap_invite.js` | L'invitation à ouvrir « Ton année », sur l'accueil                          |
+| `share_result.js` | « Partager mon résultat », en emojis et sans révéler la réponse             |
+| `share_day.js`    | « Partager ma journée », quand les six modes sont faits                     |
 
 ### Animations d'amitié
 
@@ -58,6 +74,9 @@
 | `filterMenu.js`     | Menu de filtres opus (P3, P4, P5…), utilisé par les 6 modes |
 | `settings-modal.js` | Modale de paramètres (langue, thème, a11y)    |
 | `stats-compare.js`  | Comparaison de stats entre amis               |
+| `daily_status.js`   | Quels modes ont été joués aujourd'hui (pastilles ✓) |
+| `home_mobile.js`    | L'accueil sur téléphone                       |
+| `filter_guard.js`   | Changer de filtre ou rejouer en pleine partie vaut un abandon |
 | `autocomplete.js`   | Fermeture/suppression d'entrées de la liste d'autocomplétion |
 | `silhouette_mask.js` | Noircit une image **dans ses pixels** (canvas hors écran) — anti-triche du mode Silhouette : un `filter` CSS ne protège pas du « clic droit → Copier l'image » |
 | `lang-selector.js`  | Sélecteur de langue (dropdown drapeaux)        |

@@ -366,6 +366,47 @@ final class LeaderboardMetricsTest extends TestCase
         );
     }
 
+    public function testDailyPriorIgnoresReplays(): void
+    {
+        // La vue « parties du jour » lisse vers la moyenne des parties du jour : avec
+        // les Rejouer dedans, le ratio était tiré vers un repère d'une autre vue.
+        $uid = $this->makeUser('x6');
+        $this->sessions($uid, 30, 30);
+        self::$pdo->prepare('UPDATE game_sessions SET is_daily = 0 WHERE user_id = ?')->execute([$uid]);
+        self::$pdo->prepare(
+            'INSERT INTO game_sessions (user_id, mode, is_expert, is_daily, played_date, target_name, result, attempts)
+             VALUES (?, "classic", 0, 1, CURRENT_DATE, "X", "giveup", 1)'
+        )->execute([$uid]);
+
+        $this->assertLessThan(
+            personadle_leaderboard_prior(self::$pdo, 'classic', false),
+            personadle_leaderboard_prior(self::$pdo, 'classic', false, true)
+        );
+    }
+
+    // ── Période en cours ──────────────────────────────────────────────────────
+
+    public function testPeriodStartFollowsParisMidnight(): void
+    {
+        $at = static fn (string $utc) => new DateTimeImmutable($utc, new DateTimeZone('UTC'));
+
+        // 22:59 UTC = 23:59 à Paris, 23:00 UTC = minuit : le jour change là, pas en UTC
+        $this->assertSame('2026-12-30', personadle_leaderboard_period_start('day', $at('2026-12-30 22:59:00')));
+        $this->assertSame('2026-12-31', personadle_leaderboard_period_start('day', $at('2026-12-30 23:00:00')));
+        $this->assertSame('2027-01-01', personadle_leaderboard_period_start('month', $at('2026-12-31 23:00:00')));
+        // Un dimanche appartient à la semaine du lundi précédent
+        $this->assertSame('2026-12-21', personadle_leaderboard_period_start('week', $at('2026-12-27 12:00:00')));
+        $this->assertSame('2026-12-28', personadle_leaderboard_period_start('week', $at('2026-12-28 12:00:00')));
+        $this->assertNull(personadle_leaderboard_period_start('ever'));
+    }
+
+    public function testCacheIsReadForTheCurrentPeriodOnly(): void
+    {
+        // Entre minuit et le passage du cron, le cache contient encore la veille.
+        $src = (string) file_get_contents(__DIR__ . '/../../api/leaderboard/index.php');
+        $this->assertMatchesRegularExpression('/FROM leaderboard_cache lc[^"]*lc\.period_start = :period_start/', $src);
+    }
+
     public function testExpertHasNoStreakMetricOnPurpose(): void
     {
         // Renvoyer null et non une expression : une série se compte en jours
@@ -416,5 +457,46 @@ final class LeaderboardMetricsTest extends TestCase
             if ((int) $r['user_id'] === $uid) $score = (int) $r['score'];
         }
         $this->assertSame(2, $score, 'les 5 jours normaux ne doivent pas compter dans la série Expert');
+    }
+
+    // ── Page de classement : scores d'abord, profils ensuite ──────────────────
+
+    public function testPageJoinsTheProfileAndKeepsOrderAndPagination(): void
+    {
+        $ids = [$this->makeUser('a'), $this->makeUser('b'), $this->makeUser('c')];
+        $this->sessions($ids[0], 3, 1);
+        $this->sessions($ids[1], 3, 3);
+        $this->sessions($ids[2], 3, 2);
+        self::$pdo->prepare('DELETE FROM profiles WHERE user_id IN (?, ?, ?)')->execute($ids);
+        self::$pdo->prepare('INSERT INTO profiles (user_id, avatar_data) VALUES (?, ?)')->execute([$ids[1], 'avatar-b']);
+
+        $scores = "SELECT u.id, u.pseudo, SUM(gs.result = 'win') AS score, COUNT(*) AS total_games
+                   FROM game_sessions gs JOIN users u ON u.id = gs.user_id
+                   WHERE u.id IN (" . implode(',', $ids) . ')
+                   GROUP BY u.id, u.pseudo ORDER BY score DESC, u.pseudo ASC';
+        $page = fn (int $limit, int $offset): array => self::$pdo
+            ->query(personadle_leaderboard_page_sql($scores, $limit, $offset))->fetchAll(PDO::FETCH_ASSOC);
+
+        $first = $page(2, 0);
+        $this->assertSame([$ids[1], $ids[2]], array_map('intval', array_column($first, 'id')));
+        $this->assertSame('avatar-b', $first[0]['avatar_data']);
+        $this->assertNull($first[1]['avatar_data'], 'un joueur sans profil reste classé');
+        $this->assertSame(3, (int) $first[0]['total_games']);
+        $this->assertSame([$ids[0]], array_map('intval', array_column($page(2, 2), 'id')));
+    }
+
+    public function testNoLeaderboardQueryGroupsByTheAvatar(): void
+    {
+        // `avatar_data` pèse 157 Ko en moyenne : dans un GROUP BY joint à
+        // game_sessions, il est recopié pour chaque partie (40 s mesurées sur une
+        // copie de la prod). Invisible en local, d'où ce garde-fou sur le source.
+        $root = __DIR__ . '/../../api/';
+        foreach (['leaderboard/index.php', 'cron/leaderboard.php', 'lib/leaderboard_metrics.php'] as $file) {
+            $this->assertDoesNotMatchRegularExpression(
+                '/GROUP BY[^\n;]*avatar_data/',
+                (string) file_get_contents($root . $file),
+                "{$file} regroupe sur avatar_data"
+            );
+        }
     }
 }

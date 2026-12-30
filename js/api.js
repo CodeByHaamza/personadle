@@ -178,6 +178,16 @@ export const api = {
     expertStatus: () => get("/user/expert-status"),
 
     /**
+     * Les déblocages les plus proches (badges, titres, Modes Expert), classés par
+     * avancement — panneau « Prochains déblocages » du profil (2.4, lot 11).
+     * @param {string} lang
+     * @returns {Promise<{items: {kind: "badge"|"title"|"expert", slug: string, name: ?string,
+     *   image: ?string, description: ?string, condition_type: string, condition_mode: ?string,
+     *   current: number, required: number}[]}>}
+     */
+    nextUnlocks: (lang = "en") => get(`/user/next-unlocks?lang=${encodeURIComponent(lang)}`),
+
+    /**
      * Met à jour le profil (avatar, pseudo, thème, wallpaper…).
      * @param {number} userId
      * @param {object} data
@@ -227,10 +237,19 @@ export const api = {
      * @param {number} year
      * @returns {Promise<{user: object, recap: object}>}
      */
-    yearRecap: (year) => get(`/user/year_recap?year=${encodeURIComponent(year)}`),
+    yearRecap: (year, code) =>
+      get(
+        `/user/year_recap?year=${encodeURIComponent(year)}${code ? `&code=${encodeURIComponent(code)}` : ""}`
+      ),
 
     /** Fêtes en cours et à venir, avec l'avancement du joueur (api/lib/holidays.php). */
     holidays: () => get("/user/holidays"),
+
+    /**
+     * Soirée de pleine lune : requête, avancement, classement (api/lib/full_moon.php). Public.
+     * `brief` : sans le classement et ses avatars, quand on veut juste savoir où en est le joueur.
+     */
+    fullMoon: ({ brief = false } = {}) => get(`/user/full_moon${brief ? "?brief=1" : ""}`),
   },
 
   // ── Statistiques & sessions de jeu ───────────────────
@@ -245,7 +264,14 @@ export const api = {
      * Enregistre une session de jeu terminée côté serveur.
      * @param {object} session - Objet buildGameSession()
      */
-    postSession: (session) => post("/sessions", session),
+    postSession: (session) =>
+      apiCall("/sessions", {
+        method: "POST",
+        body: JSON.stringify(session),
+        // Une requête qui ne répond jamais bloquerait toutes les parties suivantes.
+        // Renvoyée plus tard, elle n'est pas comptée deux fois (client_session_id).
+        signal: AbortSignal.timeout?.(20000),
+      }),
 
     /**
      * « Tes amis aujourd'hui » : première partie du jour de chaque ami sur un
@@ -260,15 +286,20 @@ export const api = {
      * Synchronise les sessions en attente stockées dans localStorage.
      * Mutex _syncLock : une seule exécution simultanée (évite la race condition
      * entre gameCore.savePendingSession, auth.initAuth et cloud-sync.pullProfileFromCloud).
+     * Un appel pendant un envoi attend la fin de celui-ci.
      */
-    syncPending: async () => {
-      if (api.stats._syncLock) return;
+    syncPending: () => {
+      if (api.stats._syncLock) return api.stats._syncRun;
       api.stats._syncLock = true;
-      let pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
-      if (!pending.length) {
+      api.stats._syncRun = api.stats._sendPending().finally(() => {
         api.stats._syncLock = false;
-        return;
-      }
+      });
+      return api.stats._syncRun;
+    },
+    _syncRun: Promise.resolve(),
+    _sendPending: async () => {
+      let pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
+      if (!pending.length) return;
 
       // Normalize legacy mode names stored before the server enum was finalised
       const _modeAlias = { shadow: "silhouette", classic: "classic" };
@@ -284,12 +315,8 @@ export const api = {
       // intactes, jusqu'à ce qu'il se reconnecte — sinon elles atterrissaient dans
       // les stats du compte connecté (le serveur ne connaît que le cookie).
       const ownsEntry = window._personadleOwnsQueuedEntry ?? (() => true);
-      const foreign = pending.filter((s) => !ownsEntry(s));
       const mine = pending.filter((s) => ownsEntry(s));
-      if (!mine.length) {
-        api.stats._syncLock = false;
-        return;
-      }
+      if (!mine.length) return;
 
       // Clé d'idempotence rétro-active : les sessions mises en file AVANT la
       // migration 032 n'en ont pas, et l'unique key par jour qui les protégeait
@@ -332,11 +359,18 @@ export const api = {
       // priorité : mieux vaut résorber lentement que réintroduire des 429.
       const BATCH = 5;
       const batch = pending.slice(0, BATCH);
-      const deferred = pending.slice(BATCH);
 
       const remaining = [];
+      // Par créneau, et pas par partie : la première reçue du jour est celle qui compte,
+      // les suivantes du même mode ne doivent pas passer devant elle.
+      const slot = (s) => `${s.mode}|${s.played_date}|${!!s.is_expert}`;
+      const locked = new Set();
       for (let i = 0; i < batch.length; i++) {
         const raw = batch[i];
+        if (locked.has(slot(raw))) {
+          remaining.push(raw);
+          continue;
+        }
         const session = normalize(raw);
         try {
           await api.stats.postSession(session);
@@ -346,6 +380,15 @@ export const api = {
 
           remaining.push(raw); // network/server error — keep for later
 
+          // Refus propre à cette partie (Expert pas encore débloqué, peut-être parce que
+          // la victoire qui l'ouvre attend derrière) : les suivantes, elles, peuvent passer.
+          if (e?.data?.code === "expert_locked") {
+            locked.add(slot(raw));
+            continue;
+          }
+
+          // Sans statut (hors ligne, délai dépassé), 401 ou 403 (visiteur, session
+          // expirée) : les suivantes échoueraient aussi.
           // 429 (rate limit) ou 5xx : le serveur demande d'ARRÊTER, pas de
           // réessayer avec l'élément suivant. Poursuivre la boucle relançait une
           // requête immédiatement, qui re-déclenchait un 429, et ainsi de suite
@@ -356,10 +399,10 @@ export const api = {
           //
           // On garde donc le reste SANS l'essayer : la file est conservée intacte
           // pour le prochain passage, quand la fenêtre de limitation sera écoulée.
-          if (e?.status === 429 || e?.status >= 500) {
+          if (!e?.status || [401, 403, 429].includes(e.status) || e.status >= 500) {
             remaining.push(...batch.slice(i + 1));
             console.warn(
-              `⚠️ Sync interrompue (${e.status}) — ${remaining.length} session(s) gardées pour plus tard`
+              `⚠️ Sync interrompue (${e?.status || "réseau"}) — ${remaining.length} session(s) gardées pour plus tard`
             );
             break;
           }
@@ -367,11 +410,20 @@ export const api = {
           console.warn("⚠️ Session sync failed:", e.message);
         }
       }
+      // Une partie peut entrer dans la file pendant ces envois (savePendingSession) :
+      // on relit, et on ne retire que les parties réglées ici.
+      const kept = new Set(remaining.map((s) => s.client_session_id));
+      const settled = new Set(batch.map((s) => s.client_session_id).filter((id) => !kept.has(id)));
+      const now = JSON.parse(localStorage.getItem("pendingSessions") || "[]").filter(
+        (s) => !settled.has(s.client_session_id)
+      );
+      // Les parties verrouillées passent en fin de file, sinon cinq d'entre elles
+      // rempliraient chaque lot.
+      const isLocked = (s) => locked.has(slot(s));
       localStorage.setItem(
         "pendingSessions",
-        JSON.stringify([...remaining, ...deferred, ...foreign])
+        JSON.stringify([...now.filter((s) => !isLocked(s)), ...now.filter(isLocked)])
       );
-      api.stats._syncLock = false;
     },
     _syncLock: false,
   },
@@ -453,10 +505,13 @@ export const api = {
       friends_only = 0,
       expert = 0,
       view = "",
+      scope = "",
     } = {}) =>
       get(
         `/leaderboard/?mode=${mode}&period=${period}&metric=${metric}&limit=${limit}&offset=${offset}` +
           `&friends_only=${friends_only}&expert=${expert}` +
+          // 'daily' | 'all' (2.4, lot 16) ; vide = choix par défaut du serveur.
+          (scope ? `&scope=${encodeURIComponent(scope)}` : "") +
           // `view=bonds` classe des AMITIÉS et non des joueurs : mode, période et
           // métrique y sont ignorés côté serveur, mais restent envoyés — la
           // signature de l'appel ne change pas selon la dimension choisie.

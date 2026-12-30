@@ -27,9 +27,9 @@ $modes = ['all', ...PERSONADLE_MODES];
 
 // 'ever' exclu : l'API le calcule live depuis user_stats, jamais depuis le cache.
 $periods = [
-    'day'   => (clone $now)->setTime(0, 0, 0)->format('Y-m-d'),
-    'week'  => (clone $now)->modify('monday this week')->setTime(0, 0, 0)->format('Y-m-d'),
-    'month' => (clone $now)->modify('first day of this month')->setTime(0, 0, 0)->format('Y-m-d'),
+    'day'   => personadle_leaderboard_period_start('day', $now),
+    'week'  => personadle_leaderboard_period_start('week', $now),
+    'month' => personadle_leaderboard_period_start('month', $now),
 ];
 
 $metrics = ['wins', 'winrate', 'streak', 'perfect', 'games'];
@@ -51,8 +51,7 @@ foreach ($modes as $mode) {
     foreach ($periods as $period => $periodStart) {
         foreach ($dimensions as $expertOnly) {
             // Purger les entrées des périodes précédentes (ex: semaine passée).
-            // L'API ne filtre pas sur period_start — sans ce nettoyage, d'anciens
-            // rangs s'accumulent et faussent les résultats.
+            // L'API ne les lit plus (elle filtre sur period_start) : c'est du ménage.
             //
             // `is_expert` fait partie du filtre de purge : sans lui, le passage sur
             // une dimension effacerait les lignes périmées de L'AUTRE aussi, ce qui
@@ -111,6 +110,10 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
     $expertFilter = 'AND gs.is_expert = ' . ($expertOnly ? 1 : 0);
 
     // ── Le classement compte des PARTIES, volontairement ─────────────────────
+    // ⚠️ 2.4, lot 16 : le cache ne compte plus que les PARTIES DU JOUR (is_daily),
+    // vue par défaut du classement ; « toutes les parties » (la règle ci-dessous)
+    // reste une vue au choix, calculée en direct — voir
+    // PERSONADLE_LEADERBOARD_DEFAULT_SCOPE (api/lib/leaderboard_metrics.php).
     // Décision produit (Hamza) : « toutes les parties comptent » vaut aussi pour le
     // classement. 100 victoires jouées dans la journée valent 100 — compter des
     // jours distincts pénaliserait le joueur assidu, qui est précisément celui que
@@ -127,10 +130,11 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
 
     if ($metric === 'streak') {
         // La série n'est pas une agrégation : elle a sa propre requête.
-        $sql = personadle_period_streak_scores_sql($modeFilter, '', ':period_start', $expertOnly)
-            . ' ORDER BY score DESC LIMIT 500';
+        $sql = 'SELECT s.* FROM ('
+            . personadle_period_streak_scores_sql($modeFilter, '', ':period_start', $expertOnly)
+            . ') s JOIN users su ON su.id = s.user_id ORDER BY s.score DESC, su.pseudo ASC LIMIT 500';
     } else {
-        $prior     = personadle_leaderboard_prior($pdo, $mode, $expertOnly);
+        $prior     = personadle_leaderboard_prior($pdo, $mode, $expertOnly, true);
         $scoreExpr = personadle_period_score_expr($metric, $prior);
         if ($scoreExpr === null) return; // métrique inconnue : rien à recalculer
 
@@ -149,10 +153,16 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
               -- stockées séparément : sans ce filtre, les parties Expert gonfleraient
               -- le classement du mode normal.
               {$expertFilter}
+              -- Le cache est la vue « parties du jour » (migration 058, 2.4 lot 16) :
+              -- un Rejouer n'y fait pas monter. « Toutes les parties » est calculée
+              -- en direct par l'API.
+              AND gs.is_daily = 1
             {$modeFilter}
             GROUP BY gs.user_id
             HAVING score IS NOT NULL AND score > 0 {$participation}
-            ORDER BY score DESC
+            -- Ex æquo dans le même ordre que le calcul en direct (api/leaderboard/index.php) :
+            -- sinon les rangs bougeaient d'une heure à l'autre, et les flèches ▲▼ avec.
+            ORDER BY score DESC, u.pseudo ASC
             LIMIT 500
         ";
     }
@@ -163,27 +173,37 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
 
     $periodStartDt = $periodStart . ' 00:00:00';
 
-    $upsert = $pdo->prepare("
+    $insert = $pdo->prepare("
         INSERT INTO leaderboard_cache
             (user_id, mode, period, metric, is_expert, score, rank_position, period_start, updated_at)
         VALUES
             (:user_id, :mode, :period, :metric, :expert, :score, :rank, :period_start, NOW())
-        ON DUPLICATE KEY UPDATE
-            score         = VALUES(score),
-            rank_position = VALUES(rank_position),
-            updated_at    = NOW()
     ");
 
-    foreach ($rows as $i => $row) {
-        $upsert->execute([
-            ':user_id'      => $row['user_id'],
-            ':mode'         => $mode,
-            ':period'       => $period,
-            ':metric'       => $metric,
-            ':expert'       => $expertOnly ? 1 : 0,
-            ':score'        => $row['score'],
-            ':rank'         => $i + 1,
-            ':period_start' => $periodStartDt,
-        ]);
+    // Une transaction par classement : sans elle, chaque ligne attend le disque
+    // (4 min 15 pour 9 400 lignes sur la préprod), et un joueur qui ouvre la page
+    // pendant le calcul lit un classement à moitié réécrit.
+    // On vide avant de remplir : un joueur sorti du calcul (compte supprimé, 501e, ou
+    // qui n'avait que des Rejouer avant la 2.4) garderait sinon son ancien rang.
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('DELETE FROM leaderboard_cache WHERE mode = ? AND period = ? AND metric = ? AND is_expert = ?')
+            ->execute([$mode, $period, $metric, $expertOnly ? 1 : 0]);
+        foreach ($rows as $i => $row) {
+            $insert->execute([
+                ':user_id'      => $row['user_id'],
+                ':mode'         => $mode,
+                ':period'       => $period,
+                ':metric'       => $metric,
+                ':expert'       => $expertOnly ? 1 : 0,
+                ':score'        => $row['score'],
+                ':rank'         => $i + 1,
+                ':period_start' => $periodStartDt,
+            ]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
     }
 }

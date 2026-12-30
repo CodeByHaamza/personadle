@@ -279,7 +279,9 @@ export function titleConditionText(t) {
       return (
         {
           wonder_go_beyond:
-            "Find all five of Wonder's All-Out Attacks, Wonder in Classic and Emoji, Jánošík in Personae (normal and Expert), and every P5X song in Music (normal and Expert)",
+            "Find five of Wonder's All-Out Attacks (classic, Chinese New Year, Velvet, Summer and Shujin), Wonder in Classic and Emoji, Jánošík in Personae (normal and Expert), and every P5X song in Music (normal and Expert)",
+          elizabeth_expert: "Find Elizabeth in Expert, in Classic, Silhouette and All-Out Attack",
+          wonder_sees_expert: "Find Wonder in his S.E.E.S. uniform in Expert All-Out Attack",
         }[t.condition_mode] ?? "Find a specific set of characters"
       );
     case "weekly_clean_modes":
@@ -400,7 +402,8 @@ async function checkAndUnlockTitles(profile, saveProfile) {
     if (!confirmed) continue;
 
     title.is_unlocked = 1;
-    profile.unlockedTitles.push(title.slug);
+    // La synchro du profil a pu l'ajouter pendant la réponse
+    profile.unlockedTitles = [...new Set([...(profile.unlockedTitles ?? []), title.slug])];
     saveProfile();
     // Annonce une seule fois par titre sur cet appareil, même si le profil local
     // est reconstruit entre-temps — même mécanisme que _seenBadgeAnimIds.
@@ -455,6 +458,12 @@ function _titleImgSrc(title) {
   return `${base}/${p}`;
 }
 
+/** Traduction avec repli (CLAUDE.md §5 : t() renvoie la clé si elle manque). */
+function _notifT(key, fallback) {
+  const r = window.i18n?.t?.(key);
+  return r != null && r !== key ? r : fallback;
+}
+
 function _showTitleNotification(title) {
   const imgSrc = _titleImgSrc(title);
   const cond = titleConditionText(title);
@@ -462,7 +471,7 @@ function _showTitleNotification(title) {
   const notif = document.createElement("div");
   notif.className = "title-notification";
   notif.innerHTML = `
-    <div class="title-notif-header">🏅 Title Unlocked!</div>
+    <div class="title-notif-header">${_notifT("profile.title_unlocked_notif", "🏅 Title Unlocked!")}</div>
     <img class="title-notif-img" src="${imgSrc}" alt="${title.name}">
     <div class="title-notif-footer">
       <strong>${title.name}</strong>

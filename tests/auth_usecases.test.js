@@ -432,6 +432,39 @@ describe("déconnexion", () => {
     expect(JSON.parse(localStorage.getItem("streakRecovery") || "{}").previousStreak ?? 0).toBe(0);
   });
 
+  it("la journée de jeu suit le compte : gardée s'il revient, effacée pour un autre", async () => {
+    const gone = [
+      "dailyResults",
+      "dailyDone_Classic",
+      "gameId_Classic",
+      "gameLogged_Classic",
+      "gameDay_ClassicExpert",
+      "guessLog_Music",
+      "target",
+      "guessHistory",
+      "emojiGameOver",
+      "aoaExpert_aoaTarget",
+      "musicExpertTarget",
+    ];
+    const { claimDayState } = await import("../js/gameCore.js");
+    gone.forEach((k) => localStorage.setItem(k, "x"));
+    localStorage.setItem("filters_Classic", '["P3"]');
+    localStorage.removeItem("dayStateOwner");
+    claimDayState(1);
+    // Un visiteur qui se connecte garde sa journée
+    gone.forEach((k) => expect(localStorage.getItem(k), k).toBe("x"));
+    route("/auth/logout", res(200, { ok: true }));
+    clickLogout();
+    await vi.waitFor(() => expect(window._currentUser).toBeNull());
+    // Sinon se déconnecter puis revenir rendait la même cible, avec zéro essai
+    claimDayState(1);
+    gone.forEach((k) => expect(localStorage.getItem(k), k).toBe("x"));
+
+    claimDayState(2);
+    gone.forEach((k) => expect(localStorage.getItem(k), k).toBeNull());
+    expect(localStorage.getItem("filters_Classic")).toBe('["P3"]'); // un réglage d'appareil
+  });
+
   it("le défi en cours du compte A (case activeChallenge) est libéré, ses filtres rendus", async () => {
     localStorage.setItem("filters_Classic", JSON.stringify(["P5"])); // filtres installés par le défi
     localStorage.setItem(
@@ -541,13 +574,51 @@ describe("session expirée pendant une partie", () => {
     expect(pending[0].target_name).toBe("Yu");
   });
 
-  it("409 (déjà enregistrée) : rien n'est mis en file, pas d'erreur", async () => {
+  it("409 (déjà enregistrée) : rien ne reste en file, pas d'erreur", async () => {
     route("/auth/me", res(200, { user: ME_USER }));
     await initAuth();
     const { buildGameSession, savePendingSession } = await import("../js/gameCore.js");
     route("/sessions", res(409, { error: "duplicate" }));
     await savePendingSession(buildGameSession({ mode: "classic", targetName: "Yu", result: "win", attempts: 3 }));
-    expect(localStorage.getItem("pendingSessions")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("pendingSessions"))).toEqual([]);
+  });
+
+  it("une partie du jour restée en file part AVANT le Rejouer du même mode", async () => {
+    route("/auth/me", res(200, { user: ME_USER }));
+    await initAuth();
+    const { buildGameSession, savePendingSession } = await import("../js/gameCore.js");
+    const joue = (mode, targetName) =>
+      savePendingSession(buildGameSession({ mode, targetName, result: "win", attempts: 3 }));
+    route("/sessions", new TypeError("Failed to fetch"));
+    await joue("classic", "Yu");
+
+    route("/sessions", res(201, { id: 1 }));
+    const from = fetch.mock.calls.length;
+    await joue("classic", "Ann");
+    const envoyees = fetch.mock.calls
+      .slice(from)
+      .filter(([url, o]) => o?.method === "POST" && String(url).includes("/sessions"))
+      .map(([, o]) => JSON.parse(o.body).target_name);
+    // Le serveur prend la première reçue pour la partie du jour (is_daily)
+    expect(envoyees).toEqual(["Yu", "Ann"]);
+    expect(JSON.parse(localStorage.getItem("pendingSessions") || "[]")).toEqual([]);
+  });
+
+  it("…même avec plus de 5 parties en retard : son mode et son jour passent en tête", async () => {
+    route("/auth/me", res(200, { user: ME_USER }));
+    await initAuth();
+    const { buildGameSession, savePendingSession } = await import("../js/gameCore.js");
+    const joue = (mode, targetName) =>
+      savePendingSession(buildGameSession({ mode, targetName, result: "win", attempts: 3 }));
+    route("/sessions", new TypeError("Failed to fetch"));
+    for (const n of ["M1", "M2", "M3", "M4", "M5", "M6"]) await joue("music", n);
+    await joue("classic", "Yu");
+
+    route("/sessions", res(201, { id: 1 }));
+    await joue("classic", "Ann");
+    const reste = JSON.parse(localStorage.getItem("pendingSessions")).map((s) => s.target_name);
+    expect(reste).not.toContain("Yu");
+    expect(reste).not.toContain("Ann");
   });
 
   it("la file rejouée avec une session expirée (401) garde les parties pour plus tard", async () => {

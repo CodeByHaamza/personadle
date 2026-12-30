@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { api } from "../js/api.js";
+import { savePendingSession } from "../js/gameCore.js";
 
 /**
  * syncPendingBackoff.test.js — La file de sessions ne s'auto-entretient plus.
@@ -48,6 +49,28 @@ beforeEach(() => {
 afterEach(() => {
   localStorage.clear();
   api.stats._syncLock = false;
+});
+
+describe("syncPending — partie ajoutée pendant l'envoi", () => {
+  it("la garde pour le passage suivant au lieu de l'écraser", async () => {
+    queue(1);
+    let finish;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((r) => (finish = () => r(reply(201)))))
+    );
+    const running = api.stats.syncPending();
+    await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
+
+    localStorage.setItem(
+      "pendingSessions",
+      JSON.stringify([...readQueue(), { mode: "music", client_session_id: "cid-late" }])
+    );
+    finish();
+    await running;
+    expect(readQueue().map((s) => s.client_session_id)).toEqual(["cid-late"]);
+    vi.unstubAllGlobals();
+  });
 });
 
 describe("syncPending — plafond par passage", () => {
@@ -123,12 +146,41 @@ describe("syncPending — arrêt sur 429 / 5xx", () => {
 
   it("s'arrête aussi sur une erreur serveur (503)", async () => {
     queue(4);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(503, { message: "Database unavailable" })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(reply(503, { message: "Database unavailable" }))
+    );
 
     await api.stats.syncPending();
 
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(readQueue()).toHaveLength(4);
+  });
+
+  it.each([401, 403])("s'arrête sur un %i : visiteur ou session expirée", async (status) => {
+    queue(5);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(status)));
+    await api.stats.syncPending();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(readQueue()).toHaveLength(5);
+  });
+
+  it("une partie Expert verrouillée laisse passer les suivantes et va en fin de file", async () => {
+    // Hors ligne, la partie Expert peut précéder la victoire normale qui l'ouvre
+    const items = queue(4);
+    items[0].is_expert = items[2].is_expert = true;
+    localStorage.setItem("pendingSessions", JSON.stringify(items));
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(reply(403, { error: "locked", code: "expert_locked" }))
+        .mockResolvedValueOnce(reply(201))
+        .mockResolvedValueOnce(reply(503))
+    );
+    await api.stats.syncPending();
+    expect(fetch, "cid-2, même créneau que cid-0, attend son tour").toHaveBeenCalledTimes(3);
+    expect(readQueue().map((s) => s.client_session_id)).toEqual(["cid-3", "cid-0", "cid-2"]);
   });
 
   it("vide la file quand tout passe", async () => {
@@ -158,5 +210,61 @@ describe("syncPending — arrêt sur 429 / 5xx", () => {
 
     expect(fetch).toHaveBeenCalledTimes(3);
     expect(readQueue()).toEqual([]);
+  });
+});
+
+/**
+ * Le serveur tient la première partie REÇUE d'un mode pour celle du jour (is_daily).
+ * Un envoi lent ne doit donc jamais être doublé par la partie suivante.
+ */
+describe("savePendingSession — un seul envoi à la fois", () => {
+  const game = (id, extra = {}) => ({
+    mode: "music",
+    played_date: "2026-12-30",
+    is_expert: true, // pas de statistiques de la communauté : seuls les envois sont comptés
+    client_session_id: id,
+    ...extra,
+  });
+  const sent = () => fetch.mock.calls.map(([, o]) => JSON.parse(o.body).client_session_id);
+
+  beforeEach(() => (window._personadleApi = api));
+  afterEach(() => {
+    window._personadleApi = undefined;
+    vi.unstubAllGlobals();
+  });
+
+  it("la partie suivante attend la réponse de la première", async () => {
+    const answers = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((r) => answers.push(() => r(reply(201)))))
+    );
+    const first = savePendingSession(game("a"));
+    const second = savePendingSession(game("b"));
+    await vi.waitFor(() => expect(answers).toHaveLength(1));
+    expect(sent()).toEqual(["a"]);
+
+    answers[0]();
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    answers[1]();
+    await Promise.all([first, second]);
+    expect(sent()).toEqual(["a", "b"]);
+    expect(readQueue()).toEqual([]);
+  });
+
+  it("visiteur sans compte : une seule requête refusée, même avec une longue file", async () => {
+    queue(8);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(401)));
+    await savePendingSession(game("a"));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(readQueue()).toHaveLength(9);
+  });
+
+  it("les parties du même mode et du même jour passent devant le reste de la file", async () => {
+    queue(8);
+    localStorage.setItem("pendingSessions", JSON.stringify([...readQueue(), game("matin")]));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(201)));
+    await savePendingSession(game("soir"));
+    expect(sent().slice(0, 2)).toEqual(["matin", "soir"]);
   });
 });

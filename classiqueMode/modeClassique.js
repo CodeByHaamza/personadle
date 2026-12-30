@@ -37,6 +37,7 @@ import {
 
 // Collapsible opus filter panel (shared across all modes)
 import { initFilterMenu } from "../js/filterMenu.js";
+import { createMidGameGuard } from "../js/filter_guard.js";
 import { closeAutocompleteList, removeFromAutocomplete } from "../js/autocomplete.js";
 import { checkChallengeCompletion } from "../js/challenge-result.js";
 import { trackUniqueDay } from "../profile/badges/badgesManager.js";
@@ -719,10 +720,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("filters_Classic", ALL_OPUS, (newActive) => {
     activeOpus = newActive;
     if (newActive.length === 0) return;
-    resetButton.click();
+    newRound(midGameGuard.drawsAtRandom());
   });
   // Synchronise activeOpus avec ce qu'initFilterMenu a chargé depuis localStorage
   activeOpus = _filterApi.getActive();
+  // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
+  // avertissement (2.4, lot 12, js/filter_guard.js) : sinon on esquivait une cible
+  // ratée sans que l'abandon compte.
+  const midGameGuard = createMidGameGuard({
+    scope: STATS_SCOPE,
+    modeKey: "classic",
+    sessionMode: modeName,
+    isExpert: EXPERT.isExpert,
+    getState: () => ({
+      attempts,
+      gameOver,
+      targetName: target?.nom ?? null,
+      filters: activeOpus,
+      startedAt: sessionStartTime,
+    }),
+  });
+  _filterApi.setBeforeChange(midGameGuard.beforeFilterChange);
 
   filterCharacterPool();
   // Lié une seule fois — filterCharacterPool() mute `personas` en place,
@@ -962,7 +980,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       nav.classList.remove("reveal-style");
     }
   };
-  resetButton.addEventListener("click", () => newRound(true));
+  resetButton.addEventListener("click", () => {
+    if (midGameGuard.beforeReplay()) newRound(midGameGuard.drawsAtRandom());
+  });
 
   // ── Daltonian mode toggle ──
   daltonianToggle?.addEventListener("click", () => {

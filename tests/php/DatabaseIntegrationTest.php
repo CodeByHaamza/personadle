@@ -266,6 +266,32 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'wonder_go_beyond'));
     }
 
+    public function testPersona3TitlesOnlyCountExpertWins(): void
+    {
+        require_once __DIR__ . '/../../api/lib/condition_check.php';
+        $u = $this->makeUser('p3');
+        // En normal : les badges, jamais les titres.
+        foreach (['classic', 'emoji', 'silhouette', 'alloutattack'] as $mode) $this->winTarget($u, $mode, 'Elizabeth', 0);
+        $this->winTarget($u, 'alloutattack', 'Wonder SEES ( Nagisa Kamishiro )', 0);
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'beyond_the_velvet_door'));
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'elizabeth_expert'));
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'wonder_sees_expert'));
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'velvet_trial'), 'les jumelles manquent');
+
+        $this->winTarget($u, 'classic', 'Elizabeth', 1);
+        $this->winTarget($u, 'silhouette', 'Elizabeth', 1);
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'elizabeth_expert'), "il manque l'All-Out Attack");
+        $this->winTarget($u, 'alloutattack', 'Elizabeth', 1);
+        $this->winTarget($u, 'alloutattack', 'Wonder SEES ( Nagisa Kamishiro )', 1);
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'elizabeth_expert'));
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'wonder_sees_expert'));
+
+        $this->winTarget($u, 'alloutattack', 'Caroline & Justine', 0);
+        $this->assertFalse(personadle_target_set_met(self::$pdo, $u, 'velvet_trial'), 'les jumelles en Silhouette manquent');
+        $this->winTarget($u, 'silhouette', 'Caroline & Justine', 0);
+        $this->assertTrue(personadle_target_set_met(self::$pdo, $u, 'velvet_trial'));
+    }
+
     public function testEveryTargetSetNameExistsInTheDailyPools(): void
     {
         // Les noms des ensembles sont des target_name EXACTS : un personnage renommé
@@ -733,6 +759,15 @@ final class DatabaseIntegrationTest extends TestCase
             $this->assertStringContainsString('`TESTNOEL`', $txt);
             $this->assertStringContainsString("jusqu'au 26 décembre", $txt);
             $this->assertStringContainsString('until December 26', $txt);
+
+            // Badge et titre, puis titre seul (migration 057)
+            $title = self::$pdo->query("SELECT slug, name_fr FROM titles WHERE name_fr <> '' ORDER BY id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            self::$pdo->prepare("UPDATE event_codes SET title_slug = ? WHERE code = 'TESTNOEL'")->execute([$title['slug']]);
+            $kinds = fn(): array => array_column(array_filter(personadle_rewards_for_date(self::$pdo, $day('2026-12-20')), fn($r) => $r['how'] === 'code'), 'kind');
+            $this->assertSame(['badge', 'title'], $kinds());
+            self::$pdo->exec("UPDATE event_codes SET badge_id = NULL WHERE code = 'TESTNOEL'");
+            $this->assertSame(['title'], $kinds());
+            $this->assertStringContainsString('le titre **', personadle_rewards_announcement(personadle_rewards_for_date(self::$pdo, $day('2026-12-20'))));
         } finally {
             self::$pdo->exec("DELETE FROM event_codes WHERE code IN ('TESTNOEL','TESTOFF')");
         }
@@ -1488,6 +1523,10 @@ final class DatabaseIntegrationTest extends TestCase
         self::$pdo->exec("UPDATE users SET is_deleted = 1 WHERE id = {$g}");               // compte supprimé
         $this->insertSession($h, 'silhouette', '2100-01-05', 'H1', 'win', 1, 1000, false); // H : 1 / 1
 
+        // Rejouer ne compte pas : même vue que le classement, vers lequel le message renvoie
+        self::$pdo->exec("UPDATE game_sessions SET is_daily = 1 WHERE played_date >= '2100-01-01'");
+        foreach ([1, 2, 3] as $i) $this->insertSession($h, 'silhouette', '2100-01-05', "R{$i}", 'win', 1, 1000, false);
+
         $normal = personadle_weekly_podium(self::$pdo, $monday, false);
         $this->assertSame(
             [[$pseudo($b), 3, 3], [$pseudo($a), 3, 4], [$pseudo($h), 1, 1]],
@@ -1645,6 +1684,95 @@ final class DatabaseIntegrationTest extends TestCase
         $this->assertNull($code($b, $a, 'gift_white_day', '2030-03-14'));
         $this->assertSame(403, $code($a, $b, 'gift_white_day', '2030-03-14'), 'rien reçu, rien à rendre');
         $this->assertSame(403, $code($b, $a, 'gift_white_day', '2030-02-14'));
+    }
+
+    public function testFullMoonRequestsAreReadFromTheNight(): void
+    {
+        require_once __DIR__ . '/../../api/lib/full_moon.php';
+        $u     = $this->makeUser('moon');
+        $today = (string) self::$pdo->query('SELECT CURDATE()')->fetchColumn();
+        $count = fn(string $request, ?string $day = null) => personadle_moon_progress(self::$pdo, $u, $day ?? $today, $request);
+
+        $this->winTarget($u, 'classic', 'Aigis', 0, 3);
+        $this->winTarget($u, 'emoji', 'Aigis', 0, 4);                             // déjà trouvée, et un essai de trop
+        $this->winTarget($u, 'alloutattack', 'Shadow Suit ( Mitsuru Kirijo )', 1); // une tenue compte pour qui la porte
+        $this->winTarget($u, 'alloutattack', 'Elizabeth');
+        $this->assertSame([2, 3, 3], [$count('sees'), $count('modes'), $count('swift')]);
+        $this->assertSame(0, $count('modes', '2001-01-09'), 'une autre nuit ne compte pas');
+    }
+
+    public function testFullMoonRewardIsGivenOncePerNight(): void
+    {
+        require_once __DIR__ . '/../../api/lib/full_moon.php';
+        require_once __DIR__ . '/../../api/lib/social_link_interaction.php';
+        [$a, $b, $c] = [$this->makeUser('ma'), $this->makeUser('mb'), $this->makeUser('mc')];
+        $on     = fn(string $d) => new DateTimeImmutable("$d 21:00:00", new DateTimeZone('Europe/Paris'));
+        $refuse = fn(int $who, string $d) => personadle_moon_refusal(self::$pdo, $who, $who, $on($d))[0] ?? null;
+        $won    = function (int $who, string $d): void {
+            foreach (['Aigis', 'Koromaru', 'Ken Amada'] as $name) $this->winTarget($who, 'classic', $name);
+            self::$pdo->prepare('UPDATE game_sessions SET played_date = ? WHERE user_id = ?')->execute([$d, $who]);
+        };
+        // 22 janvier 2027 : la requête du S.E.E.S.
+        $this->assertSame(403, $refuse($a, '2027-01-22'), 'requête pas remplie');
+        $won($a, '2027-01-22');
+        $this->assertSame(403, $refuse($a, '2027-01-21'), 'la lune n’est pas pleine');
+        $this->assertNull($refuse($a, '2027-01-22'));
+        $this->assertNull($refuse($a, '2027-01-23'), 'encore à prendre le lendemain');
+        $this->assertSame(403, $refuse($a, '2027-01-24'));
+
+        $gain = personadle_perform_social_link_interaction(self::$pdo, $a, $b, 'full_moon');
+        $this->assertSame([150, 150], [$gain['xp_gained'], $gain['new_xp']]);
+        self::$pdo->exec("UPDATE social_link_interactions SET created_at = '2027-01-22 20:30:00' WHERE social_link_id = {$gain['link_id']}");
+        $this->assertSame(409, $refuse($a, '2027-01-22'), 'un seul ami par pleine lune, quel qu’il soit');
+        $this->assertSame(409, $refuse($a, '2027-01-23'));
+        $this->assertSame($b, personadle_moon_claim(self::$pdo, $a, '2027-01-22')['friend_id'] ?? null);
+        $this->assertNull(personadle_moon_claim(self::$pdo, $b, '2027-01-22'), 'recevoir n’empêche pas de choisir');
+
+        // Ils se choisissent tous les deux : 200 chacun
+        [$d, $e] = [$this->makeUser('md'), $this->makeUser('me')];
+        personadle_perform_social_link_interaction(self::$pdo, $d, $e, 'full_moon');
+        $this->assertSame(400, personadle_perform_social_link_interaction(self::$pdo, $e, $d, 'full_moon')['new_xp']);
+        $this->assertNull(personadle_moon_claim(self::$pdo, $c, '2027-01-22'));
+
+        // L'un le soir, l'autre le lendemain : 200 chacun aussi
+        [$f, $g] = [$this->makeUser('mf'), $this->makeUser('mg')];
+        $link    = personadle_perform_social_link_interaction(self::$pdo, $f, $g, 'full_moon')['link_id'];
+        self::$pdo->exec("UPDATE social_link_interactions SET created_at = created_at - INTERVAL 1 DAY WHERE social_link_id = $link");
+        $yesterday = (new DateTimeImmutable('yesterday', new DateTimeZone('Europe/Paris')))->format('Y-m-d');
+        $late      = personadle_perform_social_link_interaction(self::$pdo, $g, $f, 'full_moon', personadle_moon_claim_window($yesterday));
+        $this->assertSame([200, 400], [$late['xp_gained'], $late['new_xp']]);
+    }
+
+    public function testFullMoonRankingCountsDailyWinsThenFewestTries(): void
+    {
+        require_once __DIR__ . '/../../api/lib/full_moon.php';
+        [$a, $b, $c, $gone] = [$this->makeUser('ra'), $this->makeUser('rb'), $this->makeUser('rc'), $this->makeUser('rd')];
+        $this->winTarget($a, 'classic', 'Aigis', 0, 5);
+        $this->winTarget($a, 'classic', 'Aigis', 1, 4);
+        $this->winTarget($b, 'classic', 'Aigis', 0, 2);
+        $this->winTarget($b, 'emoji', 'Aigis', 0, 2);
+        $this->winTarget($c, 'classic', 'Aigis', 0, 1);
+        $this->winTarget($gone, 'classic', 'Aigis', 0, 1);
+        self::$pdo->exec("UPDATE users SET is_deleted = 1 WHERE id = $gone");
+        self::$pdo->exec("UPDATE game_sessions SET played_date = '2027-01-22', is_daily = 1 WHERE user_id IN ($a, $b, $c, $gone)");
+        // Des rejouées à la pelle ne font pas monter
+        for ($i = 0; $i < 4; $i++) $this->winTarget($c, 'emoji', 'Koromaru', 0, 1);
+        self::$pdo->exec("UPDATE game_sessions SET played_date = '2027-01-22' WHERE user_id = $c");
+
+        $rows = array_column(personadle_moon_ranking(self::$pdo, '2027-01-22'), null, 'user_id');
+        $this->assertSame([$b, $a, $c], array_values(array_intersect(array_keys($rows), [$a, $b, $c, $gone])));
+        $this->assertSame([2, 9], [$rows[$a]['wins'], $rows[$a]['attempts']]);
+
+        $board = personadle_moon_leaderboard(self::$pdo, '2027-01-22', $c, 1);
+        $this->assertCount(1, $board['top']);
+        $this->assertSame($c, $board['me']['user_id'] ?? null, 'sa ligne le suit hors du haut du tableau');
+        $say = fn(string $d) => personadle_moon_announcement(self::$pdo, new DateTimeImmutable("$d 08:00", new DateTimeZone('Europe/Paris')));
+        $this->assertStringContainsString('🥇', $say('2027-01-23')['value']);
+        $this->assertNull($say('2027-01-20'));
+        $this->assertStringContainsString('S.E.E.S.', $say('2027-01-21')['value'], 'la requête, dès la veille');
+        $this->assertSame($say('2027-01-21')['value'], $say('2027-01-22')['value']);
+        $this->assertNotSame($say('2027-01-21')['name'], $say('2027-01-22')['name']);
+        $this->assertStringContainsString('+150 XP', $say('2028-07-06')['value'], 'même quand Tanabata a la parole');
     }
 
     public function testWornItemsCountDaysNotGames(): void

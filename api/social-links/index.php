@@ -8,7 +8,7 @@
  *
  * Format body POST : { "action_type": "visit_profile" | "share_streak" | "share_score"
  *                                    | "play_same_day" | "compare_stats" | "challenge"
- *                                    | "gift_chocolate" | "gift_white_day" }
+ *                                    | "gift_chocolate" | "gift_white_day" | "full_moon" }
  *
  * Règles :
  *   - Une action est possible max 1× par jour par couple d'amis (sauf play_same_day auto)
@@ -23,6 +23,7 @@ require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../lib/social_link.php';
 require_once __DIR__ . '/../lib/social_link_interaction.php';
 require_once __DIR__ . '/../lib/friend_gifts.php';
+require_once __DIR__ . '/../lib/full_moon.php';
 
 // XP par action (solo | mutuel) — table + calcul extraits dans api/lib/social_link.php
 // (testable en PHPUnit sans MySQL, cf. tests/php/SocialLinkTest.php). L'orchestration
@@ -130,17 +131,25 @@ if ($method === 'POST' && $slIdx !== false
     $stmtFriend->execute([$authId, $friendId, $friendId, $authId]);
     if (!$stmtFriend->fetch()) jsonError('Not friends', 403);
 
+    $today  = new DateTimeImmutable('now', new DateTimeZone('Europe/Paris'));
     $isGift = isset(PERSONADLE_GIFTS[$actionType]);
     if ($isGift) {
-        $refusal = personadle_gift_refusal($pdo, $authId, $friendId, $actionType, new DateTimeImmutable('now', new DateTimeZone('Europe/Paris')));
+        $refusal = personadle_gift_refusal($pdo, $authId, $friendId, $actionType, $today);
         if ($refusal !== null) jsonError($refusal[1], $refusal[0]);
     }
 
     $pdo->beginTransaction();
     try {
-        $interaction = personadle_perform_social_link_interaction($pdo, $authId, $friendId, $actionType);
+        $isMoon  = $actionType === 'full_moon';
+        $refusal = $isMoon ? personadle_moon_refusal($pdo, $authId, $friendId, $today) : null;
+        if ($refusal !== null) {
+            $pdo->rollBack();
+            jsonError($refusal[1], $refusal[0]);
+        }
+        $window      = $isMoon ? personadle_moon_claim_window(personadle_moon_state($today)['date']) : null;
+        $interaction = personadle_perform_social_link_interaction($pdo, $authId, $friendId, $actionType, $window);
         // Le cadeau arrive dans la Boîte ; `content` porte l'action, le texte se traduit côté client
-        if ($isGift) {
+        if ($isGift || $isMoon) {
             $pdo->prepare("INSERT INTO messages (sender_id, receiver_id, type, content, status) VALUES (?, ?, 'gift', ?, 'unread')")
                 ->execute([$authId, $friendId, $actionType]);
         }

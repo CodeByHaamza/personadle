@@ -24,6 +24,7 @@ import {
   setGiveUpEnabled,
   startGame,
   isGameLogged,
+  parisDateKey,
   markGameLogged,
   expertContext,
   setupExpertToggle,
@@ -31,6 +32,7 @@ import {
 
 // Collapsible opus filter panel (shared across all modes)
 import { initFilterMenu } from "../js/filterMenu.js";
+import { createMidGameGuard } from "../js/filter_guard.js";
 import { checkChallengeCompletion } from "../js/challenge-result.js";
 import { trackUniqueDay } from "../profile/badges/badgesManager.js";
 import { checkUnlocksAfterGame } from "../js/unlock-notify.js";
@@ -196,6 +198,21 @@ function setFlashVisible(visible) {
   silhouetteImg.style.opacity = visible ? "1" : "0";
 }
 
+/**
+ * Personnages dont le premier flash est déjà parti aujourd'hui. Changer de filtre avant
+ * le premier essai peut ramener la cible du jour : elle revient sans flash gratuit.
+ */
+const FLASHED_KEY = `flashed_${STATS_SCOPE}`;
+
+function flashedToday() {
+  try {
+    const seen = JSON.parse(localStorage.getItem(FLASHED_KEY));
+    return seen?.day === parisDateKey() ? seen.names : [];
+  } catch {
+    return [];
+  }
+}
+
 function saveFlashCredits() {
   localStorage.setItem(EXPERT.key("silhouetteFlashes"), String(flashCredits));
 }
@@ -213,6 +230,10 @@ function triggerFlash() {
   if (!EXPERT.isExpert || gameOver || flashCredits <= 0) return;
   flashCredits--;
   saveFlashCredits();
+  localStorage.setItem(
+    FLASHED_KEY,
+    JSON.stringify({ day: parisDateKey(), names: [...flashedToday(), target.nom] })
+  );
   updateFlashButton();
 
   clearTimeout(flashTimer);
@@ -268,7 +289,8 @@ function pickCharacter(random = false) {
   // abandonne dans l'intervalle.
   revealSrc = null;
   if (EXPERT.isExpert) {
-    flashCredits = 1;
+    const isDaily = !random && !_challengeChar;
+    flashCredits = isDaily && flashedToday().includes(target.nom) ? 0 : 1;
     saveFlashCredits();
     setFlashVisible(false);
     updateFlashButton();
@@ -677,8 +699,9 @@ function giveUp() {
 }
 
 /**
- * Resets all game state and picks a new character.
- * Called by the Replay button and the daily reset.
+ * Resets all game state and picks a new character. N'arme PAS l'enregistrement :
+ * au chargement, elle peut redonner la cible du jour déjà comptée (cible effacée par
+ * un défi). Pour une vraie nouvelle partie (filtre, Rejouer, nouveau jour) : newRound().
  */
 function resetGame(random = false) {
   const nav = document.getElementById("modeNavigationContainer");
@@ -733,9 +756,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("silhouetteActiveFilters", ALL_OPUS, (newActive) => {
     activeFilters = newActive;
     if (newActive.length === 0) return;
-    resetGame();
+    newRound(midGameGuard.drawsAtRandom());
   });
   activeFilters = _filterApi.getActive();
+  // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
+  // avertissement (2.4, lot 12, js/filter_guard.js) : sinon on esquivait une cible
+  // ratée sans que l'abandon compte.
+  const midGameGuard = createMidGameGuard({
+    scope: STATS_SCOPE,
+    modeKey: "silhouette",
+    sessionMode: modeName,
+    isExpert: EXPERT.isExpert,
+    getState: () => ({
+      attempts,
+      gameOver,
+      targetName: target?.nom ?? null,
+      filters: activeFilters,
+      startedAt: sessionStartTime,
+    }),
+  });
+  _filterApi.setBeforeChange(midGameGuard.beforeFilterChange);
   applyDarkModeStyles();
 
   guessBtn.addEventListener("click", handleGuess);
@@ -755,7 +795,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     sessionStartTime = Date.now();
     resetGame(random);
   };
-  resetBtn.addEventListener("click", () => newRound(true));
+  resetBtn.addEventListener("click", () => {
+    if (midGameGuard.beforeReplay()) newRound(midGameGuard.drawsAtRandom());
+  });
 
   // Bind autocomplete to the sorted persona name list
   initializeAutocomplete(

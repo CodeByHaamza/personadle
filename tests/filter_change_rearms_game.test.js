@@ -40,8 +40,37 @@ describe("changement de filtre", () => {
   it.each(Object.entries(MODES))("%s : relance la partie par le reset du mode", (mode, file) => {
     const body = filterCallbackBody(readFileSync(join(ROOT, file), "utf8"));
     expect(body, `${file} : initFilterMenu() introuvable`).not.toBeNull();
-    expect(/resetGame\(|resetButton\.click\(\)/.test(body)).toBe(true);
+    expect(/resetGame\(|newRound\(|resetButton\.click\(\)/.test(body)).toBe(true);
   });
+
+  it.each(Object.entries(MODES))("%s : ce reset arme une nouvelle partie", (mode, file) => {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    // Classique et Silhouette arment dans newRound(), les autres dans resetGame().
+    const newRound = source.indexOf("const newRound = (random)");
+    const start = newRound === -1 ? source.indexOf("function resetGame(") : newRound;
+    const body = source.slice(start, source.indexOf(newRound === -1 ? "\n}" : "\n  };", start));
+    expect(body, `${file} : la nouvelle partie doit appeler startGame()`).toContain(
+      "startGame(STATS_SCOPE)"
+    );
+    // Silhouette appelait resetGame() depuis le filtre : la partie suivante gardait
+    // l'identifiant de l'abandon et n'était pas enregistrée.
+    if (newRound !== -1) expect(filterCallbackBody(source)).not.toContain("resetGame(");
+  });
+
+  // Deux changements de suite après la partie du jour : isGameLogged() ne connaît que
+  // la partie quittée, et la cible du jour, déjà jouée, revenait au second.
+  // Avant cette partie, à l'inverse, on rejoue la cible du jour : Rejouer et filtres
+  // laissaient sinon tirer jusqu'à un personnage connu, compté pour la partie du jour.
+  it.each(Object.entries(MODES))(
+    "%s : au hasard seulement après la partie du jour",
+    (mode, file) => {
+      const source = readFileSync(join(ROOT, file), "utf8");
+      expect(filterCallbackBody(source)).toMatch(
+        /(resetGame|newRound)\(midGameGuard\.drawsAtRandom\(\)\)/
+      );
+      expect(source).not.toMatch(/(resetGame|newRound)\(true\)/);
+    }
+  );
 
   it("alloutattack : ne retire plus la cible à la main (c'est ce qui sautait startGame)", () => {
     const body = filterCallbackBody(readFileSync(join(ROOT, MODES.alloutattack), "utf8"));

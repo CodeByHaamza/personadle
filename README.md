@@ -7,7 +7,7 @@
 [![Play](https://img.shields.io/badge/▶%20play-personadle.net-E60012?style=for-the-badge&labelColor=0D0D0D)](https://personadle.net)
 [![Release](https://img.shields.io/github/v/release/CodeByHaamza/personadle?style=for-the-badge&label=release&color=E60012&labelColor=0D0D0D)](https://github.com/CodeByHaamza/personadle/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/CodeByHaamza/personadle/ci.yml?branch=develop&style=for-the-badge&label=CI&labelColor=0D0D0D)](https://github.com/CodeByHaamza/personadle/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-1773%20passing-FFFFFF?style=for-the-badge&logo=vitest&logoColor=white&labelColor=0D0D0D)](tests/README.md)
+[![Tests](https://img.shields.io/badge/Tests-1904%20passing-FFFFFF?style=for-the-badge&logo=vitest&logoColor=white&labelColor=0D0D0D)](tests/README.md)
 [![Discord](https://img.shields.io/badge/Discord-the%20Velvet%20Room-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=0D0D0D)](https://discord.gg/wpMdGGDp3y)
 [![License](https://img.shields.io/badge/code-MIT-FFFFFF?style=for-the-badge&labelColor=0D0D0D)](LICENSE.txt)
 
@@ -62,7 +62,7 @@ Real games, recorded on the site and dressed in the colours of each Persona.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="./.github/readme/mode_personae.webp" width="100%" alt="Personae mode: Apollo belongs to Tatsuya Suou"><br><b>Personae</b><br>Here is the Persona. Who wields it?<br>From Orpheus to the Kanzato brothers.</td>
-    <td width="50%" valign="top"><img src="./.github/readme/mode_music.webp" width="100%" alt="Music mode: a few seconds of Dream of Butterfly"><br><b>Music</b><br>Press play, name the track.<br>80+ songs, from Persona 1 to 5X, Q and Q2 included.</td>
+    <td width="50%" valign="top"><img src="./.github/readme/mode_music.webp" width="100%" alt="Music mode: a few seconds of Dream of Butterfly"><br><b>Music</b><br>Press play, name the track.<br>100 songs, from Persona 1 to 5X, Q and Q2 included.</td>
   </tr>
 </table>
 
@@ -79,7 +79,7 @@ the Persona's real myth with its name masked. Expert keeps its own targets, stat
 <table>
   <tr>
     <td width="32%" rowspan="2" valign="top" align="center"><img src="./.github/readme/recap.webp" width="100%" alt="Your year: an animated recap that goes through the look of every Persona game"><br><b>Your year</b><br><sub>An animated recap, each page in the style of a Persona game. Save it as an image or a video.</sub></td>
-    <td width="68%" valign="top"><img src="./.github/readme/screen_profile.webp" width="100%" alt="Profile page with statistics, title and badges"><br><b>Profile</b><br><sub>89 badges, titles, animated avatar frames, 39 wallpapers and a profile song.</sub></td>
+    <td width="68%" valign="top"><img src="./.github/readme/screen_profile.webp" width="100%" alt="Profile page with statistics, title and badges"><br><b>Profile</b><br><sub>92 badges, titles, animated avatar frames, 39 wallpapers and a profile song.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="./.github/readme/screen_leaderboard.webp" width="100%" alt="Leaderboard with its podium"><br><b>Leaderboard</b><br><sub>By mode, by period, in Normal or Expert, among everyone or only your friends.</sub></td>
@@ -99,19 +99,35 @@ Also: progress synced across devices, dark mode, a colour-blind palette, and an 
 
 <a id="news"></a>
 
-<img src="./.github/readme/head_news.svg" width="100%" alt="What's new — 2.3, the Kotone Shiomi update">
+<img src="./.github/readme/head_news.svg" width="100%" alt="What's new — 2.4, the Persona 3 update">
 
-**2.3.5, December 2026.** _Your year_, an animated recap to share as an image or a video; 15 badges, 9 titles and 25 animated avatar frames for the holidays, with seasonal decorations, a community goal and gifts between friends. Also: share your result as emojis, install the site as an app, and play on a phone without scrolling.
+**2.4, December 2026.** The Persona 3 update.
 
-**2.3.6, December 2026.** Badges, wallpapers and title banners weigh 13 MB instead of 301 MB. In Personae Expert, the picture now follows your answer (Yosuke shows his Susano-o, Masao shows his). Futaba joins the Persona Q portraits, and the profile no longer scrolls sideways on phones.
+- **Three new All-Out Attacks**: Elizabeth leaves the Velvet Room, Wonder puts on the S.E.E.S. uniform, Anri comes in her Lumina outfit. With them, three badges and two titles.
+- **Full moon nights**: on the day of the real full moon, the site slips into the Dark Hour. Elizabeth has a request, the reward strengthens a Social Link of your choice, and the night has its own ranking. First one: January 22, 2027.
+- **Leaderboard**: only your first game of the day counts by default, your own rank stays in sight, and arrows show who moved since your last visit.
+- **Sharing**: your result or your whole day as emojis, without spoiling the answer.
+- **On your profile**: _Almost there_ lists the rewards you are closest to.
+- **On phones**: every mode fits without scrolling, and the site installs as an app.
 
-**2.3, September 2026.** The Kotone Shiomi update.
+<details>
+<summary>2.3.5 and 2.3.6 — the holidays, and a lighter site</summary>
+
+- 2.3.6: badges, wallpapers and title banners weigh 13 MB instead of 301 MB. In Personae Expert, the picture follows your answer. Futaba joins the Persona Q portraits, and the profile no longer scrolls sideways on phones.
+- 2.3.5: _Your year_, an animated recap to share as an image or a video; 15 badges, 9 titles and 25 animated avatar frames for the holidays, with seasonal decorations, a community goal and gifts between friends.
+
+</details>
+
+<details>
+<summary>2.3 — the Kotone Shiomi update</summary>
 
 - **Kotone Shiomi** joins All-Out Attack with her _Persona 5: The Phantom X_ animation, and her P5X portrait replaces the old one everywhere.
 - **Friendship ranking**: a Social Link dimension that ranks bonds rather than players, with its own podium. Social Link XP no longer stops at rank 10.
 - **Badges**: reorder your pinned ones by drag, click one to read its details, and an eye on every badge in the workshop. Five new badges and the _Déjà Vu_ title.
 - **146 new profile pictures** (204 → 350), an _Animated_ tab, and _Sun_ from Persona 3 Portable in Music mode.
 - **Lighter**: opening your profile went from 125.6 MB to 13.5 MB, and the heaviest All-Out Attack round from 80.2 MB to 3.2 MB.
+
+</details>
 
 <details>
 <summary>2.3.1 to 2.3.4 — fixes</summary>
@@ -135,8 +151,8 @@ Also: progress synced across devices, dark mode, a colour-blind palette, and an 
 </details>
 
 📦 **[All releases with notes →](https://github.com/CodeByHaamza/personadle/releases)** ·
-📖 Player changelogs: [2.3](./PersonaDLE_Update_Documentation/PersonaDLE%202.3/PersonaDLE_Update.html) · [2.2](./PersonaDLE_Update_Documentation/PersonaDLE%202.2/PersonaDLE_Update.html) · [2.1](./PersonaDLE_Update_Documentation/PersonaDLE%202.1/PersonaDLE_Update.html) ·
-🔧 Dev changelogs: [2.3](./PersonaDLE_Update_Documentation/PersonaDLE%202.3/DEV_CHANGELOG.md) · [2.2](./PersonaDLE_Update_Documentation/PersonaDLE%202.2/DEV_CHANGELOG.md) · [2.1](./PersonaDLE_Update_Documentation/PersonaDLE%202.1/DEV_CHANGELOG.md) · [2.0](./PersonaDLE_Update_Documentation/PersonaDLE%202.0/DEV_CHANGELOG.md)
+📖 Player changelogs: [2.4](./PersonaDLE_Update_Documentation/PersonaDLE%202.4/PersonaDLE_Update.html) · [2.3](./PersonaDLE_Update_Documentation/PersonaDLE%202.3/PersonaDLE_Update.html) · [2.2](./PersonaDLE_Update_Documentation/PersonaDLE%202.2/PersonaDLE_Update.html) · [2.1](./PersonaDLE_Update_Documentation/PersonaDLE%202.1/PersonaDLE_Update.html) ·
+🔧 Dev changelogs: [2.4](./PersonaDLE_Update_Documentation/PersonaDLE%202.4/DEV_CHANGELOG.md) · [2.3](./PersonaDLE_Update_Documentation/PersonaDLE%202.3/DEV_CHANGELOG.md) · [2.2](./PersonaDLE_Update_Documentation/PersonaDLE%202.2/DEV_CHANGELOG.md) · [2.1](./PersonaDLE_Update_Documentation/PersonaDLE%202.1/DEV_CHANGELOG.md) · [2.0](./PersonaDLE_Update_Documentation/PersonaDLE%202.0/DEV_CHANGELOG.md)
 
 <br>
 
@@ -160,8 +176,8 @@ Service worker              Cron: leaderboard cache, Discord daily & weekly post
 | ------------- | ------------------------------------------------------------------------------------------------- |
 | **Front end** | HTML5 · CSS3 (one file per component, dark mode) · Vanilla JavaScript ES6+                        |
 | **Back end**  | PHP 8.2 REST API — `GET/POST/PATCH/DELETE /api/{resource}`, JSON, proper status codes             |
-| **Database**  | MariaDB 10.6+ / MySQL 8.0 — 32-table relational schema, 1773+ unit tests keep the contract honest |
-| **i18n**      | EN · FR · ES · DE · IT · PT (1546 keys each), `en.json` is the source of truth                    |
+| **Database**  | MariaDB 10.6+ / MySQL 8.0 — 32-table relational schema, 1904+ unit tests keep the contract honest |
+| **i18n**      | EN · FR · ES · DE · IT · PT (1626 keys each), `en.json` is the source of truth                    |
 | **Hosting**   | Hostinger, auto-deploy on push to `main`; SQL migrations applied by hand _before_ the merge       |
 
 ### Quality gates
@@ -169,9 +185,9 @@ Service worker              Cron: leaderboard cache, Discord daily & weekly post
 Every pull request runs the whole thing; `main` only receives releases from `develop`.
 
 ```
-Vitest + jsdom → 1773 tests unitaires (logique de jeu, backend, streak, i18n, validation données)
+Vitest + jsdom → 1904 tests unitaires (logique de jeu, backend, streak, i18n, validation données)
 PHPUnit        → tests de logique pure + intégration DB (contrat de schéma)
-Playwright     → 353 E2E sur la stack Docker complète (smoke, API, Social Link)
+Playwright     → 385 E2E sur la stack Docker complète (smoke, API, Social Link)
 PHPStan        → analyse statique PHP niveau 5 · Psalm → taint analysis
 ESLint+Prettier→ lint + format · i18n / data / daily-pool consistency checks
 ```
@@ -189,7 +205,7 @@ git clone https://github.com/CodeByHaamza/personadle.git && cd personadle
 npm install
 
 make up          # MariaDB + PHP + phpMyAdmin in Docker, schema and seed loaded → http://localhost:8080
-npm test         # 1773 unit tests
+npm test         # 1904 unit tests
 make test-php    # PHPUnit, inside the container
 npm run test:e2e # Playwright against the Docker stack
 make check       # lint + data + i18n + doc numbers + daily pools

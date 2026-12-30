@@ -5,7 +5,7 @@
 <img src="https://img.shields.io/badge/Playwright-Chromium-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright">
 <img src="https://img.shields.io/badge/cible-stack%20Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
 
-> **353 tests (43 fichiers) sur un vrai navigateur, contre la stack Docker complète.**
+> **385 tests (49 fichiers) sur un vrai navigateur, contre la stack Docker complète.**
 > Couvre les parcours qu'aucun test unitaire ne voit (login, leaderboard, profil public, Social Link, admin).
 
 </div>
@@ -119,6 +119,20 @@ npx playwright show-report                                          # diffs côt
 ```
 
 Usage prévu : figer l'état **avant** une refonte de layout, relire chaque diff pendant.
+
+### Le reste, par sujet
+
+| Sujet | Specs |
+| ----- | ----- |
+| Mode Expert | `expert-gate` (porte d'entrée), `expert-classic`, `expert-emoji`, `expert-aoa`, `expert-silhouette`, `expert-personae`, `expert-music` |
+| Parties et stats | `daily_target`, `sessions-same-day`, `stats_usecases`, `filters_usecases`, `classic_replay_button` |
+| Défis | `challenge_usecases`, `challenge-supersede` |
+| Déblocages | `unlocks_usecases`, `unlocks_wonder_shujin`, `badge_cafe_leblanc`, `titles_i18n` |
+| Classement | `leaderboard_my_rank`, `leaderboard_bonds` |
+| Profil | `profile_atelier`, `profile_no_overwrite`, `profile_payload`, `badges_reorder`, `badge_inspect`, `avatars_animated_filter`, `settings_modal` |
+| Saisons | `holidays`, `full_moon` (pile lancée avec `FULL_MOON_TODAY=1`), `year_recap` |
+| Téléphone | `mobile_input_visible`, `mobile_streak_usecases`, `classic_mobile_layout`, `profil_debordement_mobile`, `news_modal` |
+| Partout | `hidden_is_hidden` : ce qui est marqué caché l'est vraiment, sur chaque page |
 
 ### `compendium.spec.js` — le carnet de collection (2.2)
 

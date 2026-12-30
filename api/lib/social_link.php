@@ -28,6 +28,9 @@ const PERSONADLE_SL_XP_TABLE = [
     // Cadeaux de fête, une fois par ami et par an (api/lib/friend_gifts.php)
     'gift_chocolate'   => ['solo' => 25, 'mutual' => 50],
     'gift_white_day'   => ['solo' => 40, 'mutual' => 60],
+    // Requête d'Elizabeth, une fois par pleine lune et vers UN ami (api/lib/full_moon.php).
+    // Mutuel : les deux amis se sont choisis.
+    'full_moon'        => ['solo' => 150, 'mutual' => 200],
 ];
 
 /**

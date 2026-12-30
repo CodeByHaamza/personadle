@@ -43,6 +43,11 @@
   width: 100%;
   height: auto;
 }
+/* Elizabeth ouvre la requête de pleine lune : plus grande, et sa lune luit */
+[data-season="full_moon"] .season-mascot {
+  width: 34%;
+  filter: drop-shadow(0 0 12px rgba(246, 237, 160, 0.85));
+}
 .season-mascot:focus-visible {
   outline: 3px solid var(--accent, #e63946);
   outline-offset: 2px;

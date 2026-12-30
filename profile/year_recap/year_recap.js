@@ -14,7 +14,8 @@ import { openModal, closeModal } from "../../js/modal.js";
 import { copyPngToClipboard } from "../share-card.js";
 import { normalizeAvatarPath } from "../profile-format.js";
 import { equippedFrame, frameSrc } from "../frames.js";
-import { buildPages, recapSeason } from "./recap_data.js";
+import { buildPages } from "./recap_data.js";
+import { recapSeason } from "./recap_season.js";
 import { drawPage, FONTS, H, W } from "./recap_draw.js";
 import { STILL } from "./recap_motion.js";
 import { recordRecap, videoType } from "./recap_video.js";
@@ -410,4 +411,8 @@ export function initYearRecap(getProfile, onBadge = () => {}) {
       btn.disabled = false;
     }
   });
+
+  // Lien de l'invitation de l'accueil (js/recap_invite.js) : le bilan s'ouvre tout seul
+  if (new URLSearchParams(window.location.search).get("open") === "1")
+    Promise.resolve(window._authReady).then(() => window._currentUser && btn.click());
 }

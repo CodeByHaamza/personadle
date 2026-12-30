@@ -545,12 +545,12 @@ INSERT INTO titles (slug, image_path, name_en, name_fr, name_es, name_de, name_i
  'Go Beyond',
  'Go Beyond',
  'Go Beyond',
- 'Everything Wonder: his five All-Out Attacks, himself in Classic and Emoji, Jánošík in Personae (normal and Expert), and every P5X song in Music (normal and Expert). Nothing left to find.',
- 'Tout Wonder : ses cinq All-Out Attack, lui en Classique et en Émoji, Jánošík en Personae (normal et Expert), et toutes les musiques de P5X en Music (normal et Expert). Plus rien à trouver.',
- 'Todo Wonder: sus cinco All-Out Attack, él mismo en Clásico y Emoji, Jánošík en Personae (normal y Experto), y todas las canciones de P5X en Music (normal y Experto). Ya no queda nada por encontrar.',
- 'Alles über Wonder: seine fünf All-Out Attacks, er selbst in Klassik und Emoji, Jánošík in Personae (normal und Experte), und jeder P5X-Song in Music (normal und Experte). Nichts bleibt zu finden.',
- 'Tutto Wonder: i suoi cinque All-Out Attack, lui in Classico ed Emoji, Jánošík in Personae (normale ed Esperto), e ogni canzone di P5X in Music (normale ed Esperto). Niente più da trovare.',
- 'Tudo de Wonder: seus cinco All-Out Attack, ele mesmo no Clássico e no Emoji, Jánošík no Personae (normal e Expert), e todas as músicas de P5X no Música (normal e Expert). Não sobra nada para encontrar.',
+ 'Everything Wonder: five of his All-Out Attacks (classic, Chinese New Year, Velvet, Summer and Shujin), himself in Classic and Emoji, Jánošík in Personae (normal and Expert), and every P5X song in Music (normal and Expert). Nothing left to find.',
+ 'Tout Wonder : cinq de ses All-Out Attack (la classique, Nouvel An chinois, Velvet, été et Shujin), lui en Classique et en Émoji, Jánošík en Personae (normal et Expert), et toutes les musiques de P5X en Music (normal et Expert). Plus rien à trouver.',
+ 'Todo Wonder: cinco de sus All-Out Attack (el clásico, Año Nuevo chino, Velvet, verano y Shujin), él mismo en Clásico y Emoji, Jánošík en Personae (normal y Experto), y todas las canciones de P5X en Music (normal y Experto). Ya no queda nada por encontrar.',
+ 'Alles über Wonder: fünf seiner All-Out Attacks (Klassisch, Chinesisches Neujahr, Velvet, Sommer und Shujin), er selbst in Klassik und Emoji, Jánošík in Personae (normal und Experte), und jeder P5X-Song in Music (normal und Experte). Nichts bleibt zu finden.',
+ 'Tutto Wonder: cinque dei suoi All-Out Attack (classico, Capodanno cinese, Velvet, estate e Shujin), lui in Classico ed Emoji, Jánošík in Personae (normale ed Esperto), e ogni canzone di P5X in Music (normale ed Esperto). Niente più da trovare.',
+ 'Tudo de Wonder: cinco dos seus All-Out Attack (o clássico, Ano-Novo chinês, Velvet, verão e Shujin), ele mesmo no Clássico e no Emoji, Jánošík no Personae (normal e Expert), e todas as músicas de P5X no Música (normal e Expert). Não sobra nada para encontrar.',
  'targets_found',
  'wonder_go_beyond',
  NULL,
@@ -737,6 +737,43 @@ INSERT INTO titles (slug, image_path, name_en, name_fr, name_es, name_de, name_i
  'modes_won_in_period',
  '10-25:10-31',
  6,
+ 'rare'),
+-- 2.4, Persona 3 (migration 061).
+('elizabeth_shall_we_proceed',
+ 'profile/titles/elizabeth_shall_we_proceed.webp',
+ 'Shall We Proceed?',
+ 'Si nous commencions ?',
+ '¿Procedemos?',
+ 'Fangen wir an?',
+ 'Vogliamo procedere?',
+ 'Vamos prosseguir?',
+ 'Find Elizabeth in Expert, in Classic, Silhouette and All-Out Attack. She has a list of requests. You were on it.',
+ 'Trouve Elizabeth en Expert, en Classique, Silhouette et All-Out Attack. Elle a une liste de requêtes. Tu étais dessus.',
+ 'Encuentra a Elizabeth en Experto, en Clásico, Silueta y All-Out Attack. Tiene una lista de peticiones. Tú estabas en ella.',
+ 'Finde Elizabeth im Expertenmodus in Klassik, Silhouette und All-Out Attack. Sie hat eine Liste mit Anliegen. Du standest darauf.',
+ 'Trova Elizabeth in Esperto, in Classico, Silhouette e All-Out Attack. Ha una lista di richieste. Tu eri su quella lista.',
+ 'Encontra Elizabeth no Expert, no Clássico, Silhueta e All-Out Attack. Ela tem uma lista de pedidos. Tu estavas nela.',
+ 'targets_found',
+ 'elizabeth_expert',
+ NULL,
+ 'epic'),
+('wonder_take_it_back',
+ 'profile/titles/wonder_take_it_back.webp',
+ 'I''ll Take It Back',
+ 'Je le reprendrai',
+ 'Lo recuperaré',
+ 'Ich hole es mir zurück',
+ 'Me lo riprenderò',
+ 'Vou recuperá-lo',
+ 'Find Wonder in his S.E.E.S. uniform in Expert All-Out Attack. A borrowed uniform, a stolen desire, one shot to get it back.',
+ 'Trouve Wonder en tenue du SEES en All-Out Attack Expert. Un uniforme emprunté, un désir volé, un seul coup pour le reprendre.',
+ 'Encuentra a Wonder con el uniforme de S.E.E.S. en All-Out Attack Experto. Un uniforme prestado, un deseo robado, un solo disparo para recuperarlo.',
+ 'Finde Wonder in S.E.E.S.-Uniform in All-Out Attack im Expertenmodus. Eine geliehene Uniform, ein gestohlenes Verlangen, ein Schuss, um es zurückzuholen.',
+ 'Trova Wonder in uniforme S.E.E.S. in All-Out Attack Esperto. Un''uniforme in prestito, un desiderio rubato, un solo colpo per riprenderlo.',
+ 'Encontra Wonder com o uniforme do S.E.E.S. em All-Out Attack Expert. Um uniforme emprestado, um desejo roubado, um só tiro para o recuperar.',
+ 'targets_found',
+ 'wonder_sees_expert',
+ NULL,
  'rare');
 
 
@@ -845,6 +882,7 @@ CREATE TABLE game_sessions (
     user_id         BIGINT UNSIGNED  NOT NULL,
     mode            VARCHAR(30)      NOT NULL,
     is_expert       TINYINT(1)       NOT NULL DEFAULT 0,  -- 1 = partie en Mode Expert (migration 031)
+    is_daily        TINYINT(1)       NOT NULL DEFAULT 0,  -- 1 = 1re partie du jour du mode/dimension (migration 058)
     client_session_id CHAR(36)       NULL,                -- clé d'idempotence client (migration 032)
     played_date     DATE             NOT NULL,   -- date Paris (Europe/Paris)
     target_name     VARCHAR(200)     NOT NULL,
@@ -869,6 +907,7 @@ CREATE INDEX idx_game_sessions_date      ON game_sessions(played_date);
 CREATE INDEX idx_game_sessions_target    ON game_sessions(mode, played_date, target_name);
 CREATE INDEX idx_game_sessions_user_mode_expert ON game_sessions(user_id, mode, is_expert);
 CREATE INDEX idx_session_per_day ON game_sessions(user_id, mode, played_date, is_expert);
+CREATE INDEX idx_game_sessions_daily ON game_sessions(is_daily, played_date);
 
 
 -- =============================================================================
@@ -956,9 +995,11 @@ CREATE TABLE event_codes_redeemed (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Catalogue des codes événement (migration 011 ; api/admin/event_codes + redeem).
+-- Un code accorde un badge, un titre (migration 057), ou les deux.
 CREATE TABLE event_codes (
     code         VARCHAR(50)   NOT NULL,
-    badge_id     VARCHAR(100)  NOT NULL,
+    badge_id     VARCHAR(100)  NULL,
+    title_slug   VARCHAR(100)  NULL,
     start_date   DATE          NULL,
     end_date     DATE          NULL,
     is_permanent TINYINT(1)    NOT NULL DEFAULT 0,
@@ -1500,7 +1541,11 @@ INSERT IGNORE INTO badges (slug, name_en, category, rarity, image_path, conditio
 ('white_day', 'White Day', 'event', 'common', 'profile/badges/images/Badge_White_Day.webp', 'Play on March 14', 'played_on_date', '03-14', NULL, 0),
 ('halloween', 'Halloween', 'event', 'common', 'profile/badges/images/Badge_Halloween.webp', 'Play between October 25 and 31', 'played_in_period', '10-25:10-31', NULL, 0),
 ('power_of_bonds', 'Power of Bonds', 'event', 'rare', 'profile/badges/images/Badge_Power_Of_Bonds.webp', 'Play between January 15 and February 14, 2027, and reach the community goal together', 'community_goal', '2027-01-15:2027-02-14', 9000, 0),
-('hee_ho_friend', 'Hee-Ho, Friend!', 'secret', 'common', 'profile/badges/images/Badge_Hee_Ho_Friend.webp', '???', 'manual', NULL, NULL, 1);
+('hee_ho_friend', 'Hee-Ho, Friend!', 'secret', 'common', 'profile/badges/images/Badge_Hee_Ho_Friend.webp', '???', 'manual', NULL, NULL, 1),
+-- 2.4, Persona 3 (migration 061).
+('three_evokers', 'Three Evokers', 'achievement', 'rare', 'profile/badges/images/Badge_Three_Evokers.webp', 'Find Wonder in his S.E.E.S. uniform, Makoto Yuki and Kotone Shiomi in All-Out Attack', 'targets_found', 'three_evokers', NULL, 0),
+('velvet_trial', 'Velvet Trial', 'achievement', 'rare', 'profile/badges/images/Badge_Velvet_Trial.webp', 'Find Elizabeth and Caroline & Justine in All-Out Attack and in Silhouette', 'targets_found', 'velvet_trial', NULL, 0),
+('beyond_the_velvet_door', 'Beyond the Velvet Door', 'achievement', 'epic', 'profile/badges/images/Badge_Beyond_The_Velvet_Door.webp', 'Find Elizabeth in Classic, Emoji, Silhouette and All-Out Attack', 'targets_found', 'beyond_the_velvet_door', NULL, 0);
 
 INSERT IGNORE INTO wallpapers (id, game, is_default, unlock_condition, condition_type, condition_mode, condition_value, name, image_path) VALUES
 ('kamoshida_palace',       'P5', 0, 'Play at least 1 game in each of the 6 modes',                     'all_modes_won',        NULL,     NULL, 'Kamoshida''s Palace',    'profile/Wallpaper/unlockable/kamoshida_palace.webp'),

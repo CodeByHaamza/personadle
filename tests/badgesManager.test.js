@@ -17,6 +17,7 @@ import {
   syncBadgesWithBackend,
   trackUniqueDay,
   checkSocialBadges,
+  forceCheckBadges,
 } from "../profile/badges/badgesManager.js";
 
 function baseProfile(overrides = {}) {
@@ -166,6 +167,29 @@ describe("handleEventCodeSubmit", () => {
     expect(profile.badges).toContain("true_hacker");
     expect(saveProfile).toHaveBeenCalledOnce();
     expect(input.value).toBe("");
+  });
+
+  // 2.4 (migration 057) : un code peut n'accorder qu'un titre — badge_id null.
+  it("handles a title-only code: no badge, titles reloaded, title message", async () => {
+    const profile = baseProfile();
+    const saveProfile = vi.fn();
+    const onTitles = vi.fn();
+    window.addEventListener("personadle:titles-changed", onTitles);
+    redeemSpy.mockResolvedValue({
+      redeemed: true,
+      code: "DISCORDX",
+      badge_id: null,
+      title_slug: "velvet_guest",
+    });
+    input.value = "discordx";
+
+    await handleEventCodeSubmit(profile, saveProfile, input, msg);
+    window.removeEventListener("personadle:titles-changed", onTitles);
+
+    expect(profile.eventCodes).toContain("DISCORDX");
+    expect(profile.badges).toEqual(baseProfile().badges);
+    expect(onTitles).toHaveBeenCalledOnce();
+    expect(msg.textContent).toMatch(/title/i);
   });
 
   // ── Messages d'erreur : chaque cause doit être distinguable ────────────────
@@ -698,6 +722,20 @@ describe("checkBadgesAfterGame — le serveur a le dernier mot", () => {
     await checkBadgesAfterGame();
 
     expect(badgesEnregistres()).toContain("ace_defective");
+  });
+
+  it("ne le compte pas deux fois quand la synchro l'ajoute pendant la réponse", async () => {
+    const profile = baseProfile({ stats: { giveups: 10 } });
+    const unlock = vi.fn(async (id) => {
+      profile.badges.push(id);
+    });
+    window._personadleApi = { badges: { unlock } };
+
+    forceCheckBadges(profile, vi.fn());
+    await vi.waitFor(() => expect(profile.badges).toContain("ace_defective"));
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(profile.badges).toEqual([...new Set(profile.badges)]);
   });
 
   it("garde le badge sur une erreur serveur (5xx), qui n'est pas un avis non plus", async () => {

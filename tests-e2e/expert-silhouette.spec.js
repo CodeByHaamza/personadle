@@ -108,6 +108,52 @@ test.describe("Silhouette Expert — le flash", () => {
     expect(pendant, "aucun flash gratuit").toBe("0");
   });
 
+  test("ni Rejouer ni un filtre ne rendent le flash avant le premier essai", async ({ page }) => {
+    await page.goto(EXPERT);
+    await page.waitForLoadState("networkidle");
+    // Navigateur neuf : la première cible a été tirée avant que le compte soit connu
+    await page.waitForFunction(() => localStorage.getItem("playerUserId"));
+    await page.evaluate(() => localStorage.removeItem("silhouetteExpert_silhouetteTarget"));
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+
+    const cible = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem("silhouetteExpert_silhouetteTarget")));
+    const avant = await cible();
+    await page.evaluate(() => document.getElementById("flashButton").click());
+    await expect.poll(() => credits(page)).toBe(0);
+
+    await page.locator("#resetButton").click();
+    expect((await cible()).nom).toBe(avant.nom);
+    expect(await credits(page)).toBe(0);
+
+    // Un jeu dont la cible ne vient pas : elle reste la même
+    const autre = ["P1", "P2IS", "P5X"].find((o) => !JSON.stringify(avant).includes(`"${o}`));
+    await page.locator("#filterToggleBtn").click();
+    await page.locator(`.filter-main-btn[data-opus="${autre}"]`).click();
+    expect((await cible()).nom).toBe(avant.nom);
+    expect(await credits(page)).toBe(0);
+
+    // Retirer le jeu de la cible, puis le remettre : elle revient, toujours sans flash
+    // (un personnage peut être de plusieurs jeux : on les retire tous)
+    const aChange = await page.evaluate(() => {
+      const lire = () => JSON.parse(localStorage.getItem("silhouetteExpert_silhouetteTarget"));
+      const depart = lire();
+      const boutons = [depart.opus]
+        .flat()
+        .map((o) => document.querySelector(`[data-opus="${o}"].active`))
+        .filter(Boolean);
+      boutons.forEach((b) => b.click());
+      const change = lire().nom !== depart.nom;
+      boutons.forEach((b) => b.click());
+      return change;
+    });
+    expect(aChange, "la cible a bien changé").toBe(true);
+    expect((await cible()).nom).toBe(avant.nom);
+    expect(await credits(page)).toBe(0);
+    await expect(page.locator("#flashCounter")).toHaveText("(0)");
+  });
+
   test("chaque erreur recharge un flash", async ({ page }) => {
     await page.goto(EXPERT);
     await page.waitForLoadState("networkidle");

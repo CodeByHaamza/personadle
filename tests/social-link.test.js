@@ -44,12 +44,10 @@ describe("addFlameIfPlayedToday", () => {
   });
 
   it("adds the flame when the last interaction is today", () => {
-    // « Il y a une minute », au format DATETIME UTC du serveur : c'est aujourd'hui à
-    // Paris quelle que soit l'heure. L'ancien « date UTC du jour à 12:00 » tombait
-    // HIER à Paris entre minuit et 2 h (la date UTC est encore celle de la veille) —
-    // test rouge chaque nuit à cette heure-là, vécu le 2026-09-19 à 01:14.
-    const oneMinuteAgo = new Date(Date.now() - 60_000).toISOString().slice(0, 19).replace("T", " ");
-    addFlameIfPlayedToday({ social_link_last_interaction: oneMinuteAgo }, container);
+    // L'instant présent, au format DATETIME UTC du serveur. « Aujourd'hui 12:00 » échouait la
+    // nuit avant 2 h, et « il y a une minute » à minuit pile.
+    const now = new Date().toISOString().slice(0, 19).replace("T", " ");
+    addFlameIfPlayedToday({ social_link_last_interaction: now }, container);
     expect(container.querySelector(".fr-flame")).not.toBeNull();
   });
 
@@ -376,9 +374,7 @@ describe("gainSocialLinkXp", () => {
     const interactByFriend = vi.fn().mockRejectedValue(new Error("Already done today"));
     window._personadleApi = { socialLink: { interactByFriend } };
 
-    await expect(gainSocialLinkXp(friendId, "visit_profile")).rejects.toThrow(
-      "Already done today"
-    );
+    await expect(gainSocialLinkXp(friendId, "visit_profile")).rejects.toThrow("Already done today");
   });
 });
 

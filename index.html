@@ -90,12 +90,12 @@
     <link rel="stylesheet" href="./css/fonts.css?v=96e4b1b0" />
 
     <!-- Styles & Icon -->
-    <link rel="stylesheet" href="./css/global.css?v=a69dec42" />
+    <link rel="stylesheet" href="./css/global.css?v=0df0106f" />
     <link rel="stylesheet" href="./css/settings-modal.css?v=4df04369" />
-    <link rel="stylesheet" href="./css/index.css?v=4b6a6c11" />
-    <link rel="stylesheet" href="./css/season.css?v=205d016b" />
+    <link rel="stylesheet" href="./css/index.css?v=31f828db" />
+    <link rel="stylesheet" href="./css/season.css?v=1f0d109a" />
     <link rel="stylesheet" href="./css/langSelector.css?v=0389c3aa" />
-    <link rel="stylesheet" href="./css/bottomNav.css?v=8cd8145d" />
+    <link rel="stylesheet" href="./css/bottomNav.css?v=308f8771" />
     <link rel="stylesheet" href="./css/calling-card.css?v=ded88be5" />
     <link rel="stylesheet" href="./css/challenge-notif.css?v=45b99cee" />
     <link rel="stylesheet" href="./css/challenge-result.css?v=1da08d72" />
@@ -336,7 +336,7 @@
     <!-- Titre principal -->
     <section class="title-wrapper">
       <h1 class="gamemode-title" data-i18n="index.main_title">
-        Try to guess the Persona character (Persona 1 to Persona 5)
+        Guess the Persona character of the day, from Persona 1 to Persona 5X
       </h1>
     </section>
 
@@ -668,7 +668,8 @@
     <!-- =====================================================
      💬 Modale Discord — collab PersonaDLE × Le Grimoire du Cœur
      Ouverte par le bouton Discord des liens sociaux (#discordBtn).
-     Deux serveurs côte à côte : Grimoire (FR, +actif) / PersonaDLE (international).
+     Deux serveurs côte à côte : PersonaDLE (officiel, international) en premier depuis la
+     2.4, puis le Grimoire (partenaire FR, le plus actif).
      Icônes servies en statique depuis assets/discord/ (CSP img-src 'self').
      ===================================================== -->
     <div
@@ -699,6 +700,34 @@
         </div>
 
         <div class="discord-servers">
+          <!-- PersonaDLE — serveur officiel, en tête depuis la 2.4 (lot 8) : c'est lui qu'on
+               veut faire grandir ; le Grimoire reste la porte d'entrée francophone. -->
+          <a
+            class="discord-server-card discord-server-card--official"
+            href="https://discord.gg/wpMdGGDp3y"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              class="discord-server-icon"
+              src="./assets/discord/personadle_server.png"
+              alt="PersonaDLE"
+              width="76"
+              height="76"
+              loading="lazy"
+            />
+            <span
+              class="discord-server-tag discord-tag-intl"
+              data-i18n="index.discord_personadle_tag"
+              >⭐ Official · 🌍 International</span
+            >
+            <span class="discord-server-name">PersonaDLE</span>
+            <span class="discord-server-desc" data-i18n="index.discord_personadle_desc">
+              The official PersonaDLE server: post your grids, report bugs, share feedback — and
+              we're recruiting!
+            </span>
+            <span class="discord-join-btn" data-i18n="index.discord_join">Join</span>
+          </a>
           <!-- Le Grimoire du Cœur — serveur FR partenaire, le plus actif -->
           <a
             class="discord-server-card"
@@ -724,34 +753,6 @@
             </span>
             <span class="discord-join-btn" data-i18n="index.discord_join">Join</span>
           </a>
-
-          <!-- PersonaDLE — serveur officiel, international -->
-          <a
-            class="discord-server-card"
-            href="https://discord.gg/wpMdGGDp3y"
-            target="_blank"
-            rel="noopener"
-          >
-            <img
-              class="discord-server-icon"
-              src="./assets/discord/personadle_server.png"
-              alt="PersonaDLE"
-              width="76"
-              height="76"
-              loading="lazy"
-            />
-            <span
-              class="discord-server-tag discord-tag-intl"
-              data-i18n="index.discord_personadle_tag"
-              >🌍 International</span
-            >
-            <span class="discord-server-name">PersonaDLE</span>
-            <span class="discord-server-desc" data-i18n="index.discord_personadle_desc">
-              The official PersonaDLE server — always active, English-friendly. Bug reports,
-              feedback, and we're recruiting!
-            </span>
-            <span class="discord-join-btn" data-i18n="index.discord_join">Join</span>
-          </a>
         </div>
       </div>
     </div>
@@ -760,47 +761,14 @@
     <button id="newsBtn" class="news-btn" data-i18n="index.news_button">📰 News</button>
 
     <!-- =====================================================
-     10. STYLES INLINE — Chibi deco + News modal
+     10. STYLES INLINE — News modal
      Scoped à index.html. Styles pour :
-       .chibi-deco          Images décoratives dans la modale News
        .news-modal          Overlay de la modale News
        .version-item        Entrées accordion du changelog
        .hotfix-item/.badge  Variante visuelle pour les hotfix
      NOTE : ces styles sont inline car liés aux composants
      HTML injectés directement dans cette page.
      ===================================================== -->
-    <style>
-      /* === 🎨 CHIBI DECORATIONS (dans .news-modal-bar) === */
-      .chibi-deco {
-        width: 130px;
-        height: auto;
-        pointer-events: none;
-        flex-shrink: 0;
-        opacity: 0;
-        animation: chibi-appear 0.5s ease-out 0.3s forwards;
-      }
-
-      @keyframes chibi-appear {
-        from {
-          opacity: 0;
-          transform: scale(0.8) rotate(-10deg);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1) rotate(0deg);
-        }
-      }
-
-      body.darkmode .chibi-deco {
-        filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
-      }
-
-      @media (max-width: 480px) {
-        .chibi-deco {
-          display: none;
-        }
-      }
-    </style>
 
     <!-- =====================================================
      11. MODALE NEWS — Historique des mises à jour
@@ -809,18 +777,338 @@
      ===================================================== -->
     <div id="newsModal" class="news-modal" style="display: none">
       <div class="news-modal-content">
-        <!-- ── Barre fixe : titre + chibis + bouton close ── -->
+        <!-- ── Barre fixe : titre, date du jour, bouton close ── -->
         <div class="news-modal-bar">
-          <img src="img/Hamza_chibi.png" class="chibi-deco" alt="Hamza" />
           <h2 data-i18n="index.update_history">Update History</h2>
-          <img src="img/Leo_chibi.png" class="chibi-deco" alt="Leo" />
-          <span class="news-close" id="closeNews" role="button" aria-label="Close">&times;</span>
+          <p id="newsToday" class="news-today" aria-hidden="true"></p>
+          <button type="button" class="news-close" id="closeNews" aria-label="Close">&times;</button>
         </div>
 
         <!-- ── Corps scrollable : accordion ── -->
         <div class="news-modal-body">
+          <!-- ── Version 2.4 — Persona 3 (thème Dark Hour : la nuit bleue ; ouverte, le ciel
+               vire au vert et la lune se lève) ── -->
+          <span class="news-month" aria-hidden="true"><b>12</b>2026</span>
+          <div class="version-item dark-hour-theme">
+            <div class="version-header">
+              <span class="dark-hour-moon" aria-hidden="true"></span>
+              <div class="v2-header-inner">
+                <img
+                  class="dark-hour-mark"
+                  src="img/season/mascot_full_moon.webp"
+                  alt=""
+                  loading="lazy"
+                />
+                <div>
+                  <div class="version-title" data-i18n-block="en">Version 2.4 — The Dark Hour</div>
+                  <div class="version-date" data-i18n-block="en">December 2026</div>
+                  <div class="version-title" data-i18n-block="fr">Version 2.4 — L'Heure sombre</div>
+                  <div class="version-date" data-i18n-block="fr">Décembre 2026</div>
+                  <div class="version-title" data-i18n-block="es">Versión 2.4 — La Hora Oscura</div>
+                  <div class="version-date" data-i18n-block="es">Diciembre de 2026</div>
+                  <div class="version-title" data-i18n-block="de">
+                    Version 2.4 — Die Dunkle Stunde
+                  </div>
+                  <div class="version-date" data-i18n-block="de">Dezember 2026</div>
+                  <div class="version-title" data-i18n-block="it">Versione 2.4 — L'Ora Buia</div>
+                  <div class="version-date" data-i18n-block="it">Dicembre 2026</div>
+                  <div class="version-title" data-i18n-block="pt">Versão 2.4 — A Hora Sombria</div>
+                  <div class="version-date" data-i18n-block="pt">Dezembro de 2026</div>
+                </div>
+              </div>
+              <span class="version-arrow">▼</span>
+            </div>
+            <div class="version-content">
+              <p class="dark-hour-quote" data-i18n="moon.say_intro">
+                Good evening. Do look up: the moon is full. On such a night, I entrust a request to
+                someone.
+              </p>
+              <div data-i18n-block="en">
+                <ul>
+                  <li>
+                    🌕 <strong>Full moon nights:</strong> Once a month, on the day of the real full
+                    moon, Elizabeth has a request for you. Finish it and one of your bonds gains 150
+                    XP. The night has its own ranking, too. The first one: January 22.
+                  </li>
+                  <li>
+                    💥 <strong>Three new All-Out Attacks:</strong> Elizabeth, Wonder in the S.E.E.S.
+                    uniform and Anri Lumina.
+                  </li>
+                  <li>
+                    🏅 <strong>Three badges and two titles:</strong> Three Evokers, Velvet Trial,
+                    Beyond the Velvet Door, Shall We Proceed? and I'll Take It Back. Wins you
+                    already have count.
+                  </li>
+                  <li>
+                    🎯 <strong>Almost there:</strong> Your profile shows the badges, titles and
+                    Expert modes you are closest to.
+                  </li>
+                  <li>
+                    🏆 <strong>A leaderboard that moves:</strong> A podium that comes alive, ▲▼
+                    arrows, and your place always in view. By default, only the daily game counts.
+                  </li>
+                  <li>
+                    📅 <strong>Your day in one message:</strong> Play all six modes and share your
+                    whole day at once.
+                  </li>
+                  <li>
+                    🎄 <strong>And since December:</strong> The holidays, your year in pictures, the
+                    installable app, and a game that finally feels right on a phone.
+                  </li>
+                  <li>
+                    ⚖️ <strong>Filters:</strong> Changing filters mid-game now counts as a give-up.
+                    A warning asks first.
+                  </li>
+                </ul>
+                <div class="pdf-container">
+                  <a
+                    href="./PersonaDLE_Update_Documentation/PersonaDLE 2.4/PersonaDLE_Update.html"
+                    target="_blank"
+                    class="see-more-btn dark-hour-btn"
+                    >See full Changelog</a
+                  >
+                </div>
+              </div>
+              <div data-i18n-block="fr">
+                <ul>
+                  <li>
+                    🌕 <strong>Les soirées de pleine lune :</strong> Une fois par mois, le jour de
+                    la vraie pleine lune, Elizabeth te confie une requête. Réussis-la et un de tes
+                    liens gagne 150 XP. La nuit a aussi son classement. La première : le 22 janvier.
+                  </li>
+                  <li>
+                    💥 <strong>Trois nouveaux All-Out Attack :</strong> Elizabeth, Wonder en
+                    uniforme du S.E.E.S. et Anri Lumina.
+                  </li>
+                  <li>
+                    🏅 <strong>Trois badges et deux titres :</strong> Three Evokers, Velvet Trial,
+                    Beyond the Velvet Door, Shall We Proceed? et I'll Take It Back. Tes victoires
+                    passées comptent.
+                  </li>
+                  <li>
+                    🎯 <strong>Presque là :</strong> Ton profil montre les badges, titres et modes
+                    Expert dont tu es le plus proche.
+                  </li>
+                  <li>
+                    🏆 <strong>Un classement qui bouge :</strong> Un podium animé, des flèches ▲▼,
+                    et ta place toujours visible. Par défaut, seule la partie du jour compte.
+                  </li>
+                  <li>
+                    📅 <strong>Ta journée en un message :</strong> Joue les six modes et partage
+                    toute ta journée d'un coup.
+                  </li>
+                  <li>
+                    🎄 <strong>Et depuis décembre :</strong> Les fêtes, ton année en images,
+                    l'application à installer, et un jeu enfin à l'aise sur téléphone.
+                  </li>
+                  <li>
+                    ⚖️ <strong>Filtres :</strong> Changer de filtre en pleine partie compte
+                    maintenant comme un abandon. Un avertissement te prévient avant.
+                  </li>
+                </ul>
+                <div class="pdf-container">
+                  <a
+                    href="./PersonaDLE_Update_Documentation/PersonaDLE 2.4/PersonaDLE_Update.html"
+                    target="_blank"
+                    class="see-more-btn dark-hour-btn"
+                    >Voir le Changelog complet</a
+                  >
+                </div>
+              </div>
+              <div data-i18n-block="es">
+                <ul>
+                  <li>
+                    🌕 <strong>Las noches de luna llena:</strong> Una vez al mes, el día de la luna
+                    llena de verdad, Elizabeth te confía una petición. Cúmplela y uno de tus
+                    vínculos gana 150 XP. La noche también tiene su clasificación. La primera: el 22
+                    de enero.
+                  </li>
+                  <li>
+                    💥 <strong>Tres nuevos All-Out Attack:</strong> Elizabeth, Wonder con el
+                    uniforme de S.E.E.S. y Anri Lumina.
+                  </li>
+                  <li>
+                    🏅 <strong>Tres insignias y dos títulos:</strong> Three Evokers, Velvet Trial,
+                    Beyond the Velvet Door, Shall We Proceed? y I'll Take It Back. Tus victorias
+                    anteriores cuentan.
+                  </li>
+                  <li>
+                    🎯 <strong>Casi lo tienes:</strong> Tu perfil muestra las insignias, los títulos
+                    y los modos Experto que tienes más cerca.
+                  </li>
+                  <li>
+                    🏆 <strong>Una clasificación que se mueve:</strong> Un podio animado, flechas ▲▼
+                    y tu puesto siempre a la vista. Por defecto, solo cuenta la partida del día.
+                  </li>
+                  <li>
+                    📅 <strong>Tu día en un mensaje:</strong> Juega los seis modos y comparte todo
+                    tu día de una vez.
+                  </li>
+                  <li>
+                    🎄 <strong>Y desde diciembre:</strong> Las fiestas, tu año en imágenes, la
+                    aplicación instalable y un juego por fin cómodo en el móvil.
+                  </li>
+                  <li>
+                    ⚖️ <strong>Filtros:</strong> Cambiar de filtro en plena partida ahora cuenta
+                    como abandono. Un aviso te lo pregunta antes.
+                  </li>
+                </ul>
+                <div class="pdf-container">
+                  <a
+                    href="./PersonaDLE_Update_Documentation/PersonaDLE 2.4/PersonaDLE_Update.html"
+                    target="_blank"
+                    class="see-more-btn dark-hour-btn"
+                    >Ver el Changelog completo</a
+                  >
+                </div>
+              </div>
+              <div data-i18n-block="de">
+                <ul>
+                  <li>
+                    🌕 <strong>Vollmondnächte:</strong> Einmal im Monat, am Tag des echten
+                    Vollmonds, hat Elizabeth eine Bitte an dich. Erfülle sie, und eine deiner
+                    Bindungen erhält 150 XP. Die Nacht hat auch ihre eigene Rangliste. Die erste: am
+                    22. Januar.
+                  </li>
+                  <li>
+                    💥 <strong>Drei neue All-Out Attacks:</strong> Elizabeth, Wonder in der
+                    S.E.E.S.-Uniform und Anri Lumina.
+                  </li>
+                  <li>
+                    🏅 <strong>Drei Abzeichen und zwei Titel:</strong> Three Evokers, Velvet Trial,
+                    Beyond the Velvet Door, Shall We Proceed? und I'll Take It Back. Frühere Siege
+                    zählen mit.
+                  </li>
+                  <li>
+                    🎯 <strong>Fast geschafft:</strong> Dein Profil zeigt die Abzeichen, Titel und
+                    Experten-Modi, die dir am nächsten sind.
+                  </li>
+                  <li>
+                    🏆 <strong>Eine Rangliste in Bewegung:</strong> Ein animiertes Podium, ▲▼-Pfeile
+                    und dein Platz immer im Blick. Standardmäßig zählt nur die Tagespartie.
+                  </li>
+                  <li>
+                    📅 <strong>Dein Tag in einer Nachricht:</strong> Spiel alle sechs Modi und teile
+                    deinen ganzen Tag auf einmal.
+                  </li>
+                  <li>
+                    🎄 <strong>Und seit Dezember:</strong> Die Feiertage, dein Jahr in Bildern, die
+                    installierbare App und ein Spiel, das sich auf dem Handy endlich gut anfühlt.
+                  </li>
+                  <li>
+                    ⚖️ <strong>Filter:</strong> Den Filter mitten in der Partie zu wechseln zählt
+                    jetzt als Aufgeben. Eine Warnung fragt vorher nach.
+                  </li>
+                </ul>
+                <div class="pdf-container">
+                  <a
+                    href="./PersonaDLE_Update_Documentation/PersonaDLE 2.4/PersonaDLE_Update.html"
+                    target="_blank"
+                    class="see-more-btn dark-hour-btn"
+                    >Vollständiges Changelog</a
+                  >
+                </div>
+              </div>
+              <div data-i18n-block="it">
+                <ul>
+                  <li>
+                    🌕 <strong>Le notti di luna piena:</strong> Una volta al mese, nel giorno della
+                    vera luna piena, Elizabeth ti affida una richiesta. Portala a termine e uno dei
+                    tuoi legami guadagna 150 XP. La notte ha anche la sua classifica. La prima: il
+                    22 gennaio.
+                  </li>
+                  <li>
+                    💥 <strong>Tre nuovi All-Out Attack:</strong> Elizabeth, Wonder con l'uniforme
+                    del S.E.E.S. e Anri Lumina.
+                  </li>
+                  <li>
+                    🏅 <strong>Tre distintivi e due titoli:</strong> Three Evokers, Velvet Trial,
+                    Beyond the Velvet Door, Shall We Proceed? e I'll Take It Back. Le vittorie
+                    passate contano.
+                  </li>
+                  <li>
+                    🎯 <strong>Ci sei quasi:</strong> Il tuo profilo mostra i distintivi, i titoli e
+                    le modalità Esperto a cui sei più vicino.
+                  </li>
+                  <li>
+                    🏆 <strong>Una classifica che si muove:</strong> Un podio animato, frecce ▲▼ e
+                    il tuo posto sempre in vista. Di norma conta solo la partita del giorno.
+                  </li>
+                  <li>
+                    📅 <strong>La tua giornata in un messaggio:</strong> Gioca le sei modalità e
+                    condividi tutta la giornata in una volta.
+                  </li>
+                  <li>
+                    🎄 <strong>E da dicembre:</strong> Le feste, il tuo anno in immagini, l'app da
+                    installare e un gioco finalmente comodo sul telefono.
+                  </li>
+                  <li>
+                    ⚖️ <strong>Filtri:</strong> Cambiare filtro a partita iniziata ora vale come
+                    resa. Un avviso te lo chiede prima.
+                  </li>
+                </ul>
+                <div class="pdf-container">
+                  <a
+                    href="./PersonaDLE_Update_Documentation/PersonaDLE 2.4/PersonaDLE_Update.html"
+                    target="_blank"
+                    class="see-more-btn dark-hour-btn"
+                    >Vedi il Changelog completo</a
+                  >
+                </div>
+              </div>
+              <div data-i18n-block="pt">
+                <ul>
+                  <li>
+                    🌕 <strong>As noites de lua cheia:</strong> Uma vez por mês, no dia da
+                    verdadeira lua cheia, a Elizabeth confia-te um pedido. Cumpre-o e um dos teus
+                    laços ganha 150 XP. A noite também tem a sua classificação. A primeira: 22 de
+                    janeiro.
+                  </li>
+                  <li>
+                    💥 <strong>Três novos All-Out Attack:</strong> Elizabeth, Wonder com o uniforme
+                    do S.E.E.S. e Anri Lumina.
+                  </li>
+                  <li>
+                    🏅 <strong>Três emblemas e dois títulos:</strong> Three Evokers, Velvet Trial,
+                    Beyond the Velvet Door, Shall We Proceed? e I'll Take It Back. As vitórias que
+                    já tens contam.
+                  </li>
+                  <li>
+                    🎯 <strong>Quase lá:</strong> O teu perfil mostra os emblemas, títulos e modos
+                    Expert de que estás mais perto.
+                  </li>
+                  <li>
+                    🏆 <strong>Uma classificação que mexe:</strong> Um pódio animado, setas ▲▼ e o
+                    teu lugar sempre à vista. Por predefinição, só conta a partida do dia.
+                  </li>
+                  <li>
+                    📅 <strong>O teu dia numa mensagem:</strong> Joga os seis modos e partilha o dia
+                    inteiro de uma vez.
+                  </li>
+                  <li>
+                    🎄 <strong>E desde dezembro:</strong> As festas, o teu ano em imagens, a
+                    aplicação para instalar e um jogo finalmente confortável no telemóvel.
+                  </li>
+                  <li>
+                    ⚖️ <strong>Filtros:</strong> Mudar de filtro a meio da partida conta agora como
+                    desistência. Um aviso pergunta primeiro.
+                  </li>
+                </ul>
+                <div class="pdf-container">
+                  <a
+                    href="./PersonaDLE_Update_Documentation/PersonaDLE 2.4/PersonaDLE_Update.html"
+                    target="_blank"
+                    class="see-more-btn dark-hour-btn"
+                    >Ver o Changelog completo</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- ── Version 2.3 — Kotone Shiomi (thème Pink Ribbon : le rose de son ruban,
                le bleu du papillon de Nyx en accent au survol) ── -->
+          <span class="news-month" aria-hidden="true"><b>09</b>2026</span>
           <div class="version-item pink-ribbon-theme">
             <div class="version-header">
               <!-- Décor : son ruban (l'objet qui donne son nom au thème), ses notes
@@ -1184,6 +1472,7 @@
           </div>
 
           <!-- ── Version 2.2 — Le Compendium (thème Velvet Room, même langage que profile/compendium/) ── -->
+          <span class="news-month" aria-hidden="true"></span>
           <div class="version-item velvet-theme">
             <div class="version-header">
               <!-- Décor : losanges bleus + ornements ❦, même langage que le Compendium (CSS pur) -->
@@ -1619,6 +1908,7 @@
           </div>
 
           <!-- ── Version 2.1 — Mode Expert ── -->
+          <span class="news-month" aria-hidden="true"><b>08</b>2026</span>
           <div class="version-item expert-theme">
             <div class="version-header">
               <!-- Entailles animées (décor, derrière le texte) -->
@@ -1882,6 +2172,7 @@
           </div>
 
           <!-- ── Version 2.0 — Major Update ── -->
+          <span class="news-month" aria-hidden="true"><b>05</b>2026</span>
           <div class="version-item v2-theme">
             <div class="version-header">
               <!-- Orbs animés (arrière-plan, ne bloquent pas le texte) -->
@@ -2438,6 +2729,7 @@
           </div>
           <!-- ── /Version 2.0 ── -->
 
+          <span class="news-month" aria-hidden="true"><b>02</b>2026</span>
           <div class="version-item cny-theme">
             <div class="version-header">
               <div>
@@ -2787,6 +3079,7 @@
             </div>
           </div>
           <!-- Version 1.02 (HOTFIX) -->
+          <span class="news-month" aria-hidden="true"><b>12</b>2025</span>
           <div class="version-item hotfix-item">
             <div class="version-header">
               <div>
@@ -2894,6 +3187,7 @@
             </div>
           </div>
           <!-- Version 1.01 (HOTFIX) -->
+          <span class="news-month" aria-hidden="true"></span>
           <div class="version-item hotfix-item">
             <div class="version-header">
               <div>
@@ -2956,6 +3250,7 @@
             </div>
           </div>
           <!-- Version 1.0 -->
+          <span class="news-month" aria-hidden="true"></span>
           <div class="version-item">
             <div class="version-header">
               <div>
@@ -3424,7 +3719,7 @@
       .news-modal {
         display: none;
         position: fixed;
-        z-index: 2000;
+        z-index: 10000; /* au-dessus du sélecteur de langue (9999), qui recouvrait le titre */
         left: 0;
         top: 0;
         width: 100%;
@@ -3445,89 +3740,79 @@
         overflow: hidden; /* le scroll est sur .news-modal-body */
       }
 
-      /* ── Barre fixe en haut de la modale ── */
-      /* Bandeau sombre depuis la 2.1 : la modale s'ouvre sur le Mode Expert,
-         le blanc cassait net avec la carte noir/rouge juste en dessous.
-         Commun à toutes les versions listées — il n'y a qu'un bandeau. */
+      /* ── Barre fixe en haut de la modale : le titre penché, et la date du jour comme en jeu ── */
       .news-modal-bar {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 6px 20px;
-        border-bottom: 2px solid #b3001b;
+        gap: 14px;
+        min-height: 84px;
+        padding: 0 14px 0 28px;
         flex-shrink: 0;
-        border-radius: 12px 12px 0 0;
-        background: linear-gradient(135deg, #0a0004 0%, #23000a 55%, #12000a 100%);
-        position: relative;
-        overflow: hidden;
-      }
-
-      /* Lueur rouge qui respire derrière le titre */
-      .news-modal-bar::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 60%;
-        height: 260%;
-        transform: translate(-50%, -50%);
-        background: radial-gradient(ellipse at center, rgba(200, 0, 30, 0.45), transparent 70%);
-        pointer-events: none;
-        animation: newsBarPulse 3.6s ease-in-out infinite;
-      }
-
-      @keyframes newsBarPulse {
-        0%,
-        100% {
-          opacity: 0.35;
-        }
-        50% {
-          opacity: 0.75;
-        }
-      }
-
-      .news-modal-bar > * {
-        position: relative;
-        z-index: 1;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .news-modal-bar::after {
-          animation: none;
-        }
+        color: #fff;
+        background: linear-gradient(103deg, #0a1128 0 68%, #37b6f0 68.2% 69%, #1c5fd0 69.2%);
       }
 
       .news-modal-bar h2 {
         flex: 1;
-        text-align: center;
         margin: 0;
-        font-size: 1.35em;
         color: #fff;
-        letter-spacing: 0.03em;
+        font:
+          800 1.5rem/1.1 "Montserrat",
+          sans-serif;
         text-transform: uppercase;
-        white-space: nowrap;
-        text-shadow:
-          0 0 12px rgba(255, 0, 40, 0.75),
-          2px 2px 0 #4a0010;
+        transform: skewX(-9deg);
+      }
+
+      .news-today {
+        margin: 0;
+        text-align: right;
+        font:
+          800 2rem/1 "Montserrat",
+          sans-serif;
+        transform: skewX(-9deg);
+        text-shadow: 0 1px 8px rgba(4, 16, 50, 0.45);
+      }
+      .news-today small {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 600px) {
+        .news-modal-bar {
+          min-height: 60px;
+          padding: 0 8px 0 16px;
+          background: linear-gradient(103deg, #0a1128 0 82%, #37b6f0 82.3% 83.5%, #1c5fd0 83.8%);
+        }
+        .news-modal-bar h2 {
+          font-size: 1rem;
+        }
+        .news-today {
+          display: none;
+        }
       }
 
       /* Bouton close dans la barre */
       .news-close {
-        font-size: 26px;
-        font-weight: bold;
-        cursor: pointer;
-        /* Bandeau sombre depuis la 2.1 : un gris #666 y devenait illisible. */
-        color: #ffb3bd;
+        min-height: 0;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        font-size: 28px;
         line-height: 1;
-        padding: 0 4px;
+        color: #fff;
+        background: none;
+        cursor: pointer;
         flex-shrink: 0;
-        transition: color 0.2s;
       }
-      .news-close:hover {
-        color: #333;
+      .news-close:hover,
+      .news-close:focus-visible {
+        background: rgba(4, 16, 50, 0.45);
       }
 
-      /* Corps scrollable */
       .news-modal-body {
         overflow-y: auto;
         padding: 20px;
@@ -3539,6 +3824,75 @@
       .news-modal-body h2 {
         margin-top: 0;
         color: #333;
+      }
+
+      /* La ligne du temps : le mois à gauche, une version par rangée */
+      .news-modal-body {
+        display: grid;
+        grid-template-columns: 58px minmax(0, 1fr);
+        /* Sans ça, les rangées s'écrasent au lieu de défiler : .version-item est en overflow: hidden */
+        grid-auto-rows: max-content;
+        column-gap: 14px;
+        background: #e9f1fc;
+      }
+      .news-month {
+        position: relative;
+        padding-top: 12px;
+        text-align: center;
+        font:
+          700 0.75rem/1.2 "Montserrat",
+          sans-serif;
+        color: #42557c;
+      }
+      .news-month b {
+        display: block;
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1;
+        color: #1c5fd0;
+        transform: skewX(-9deg);
+      }
+      .news-month::after {
+        content: "";
+        position: absolute;
+        top: 66px;
+        bottom: -8px;
+        left: 50%;
+        width: 2px;
+        background: #a9c3ea;
+      }
+      /* Même mois que la version du dessus : la ligne continue, avec un point */
+      .news-month:empty::after {
+        top: -8px;
+      }
+      .news-month:empty::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        top: 30px;
+        left: calc(50% - 5px);
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #1c5fd0;
+      }
+      .news-month:nth-last-child(2)::after {
+        bottom: auto;
+        height: 40px;
+      }
+
+      @media (min-width: 601px) {
+        .news-modal-body .version-date {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        .news-modal-body {
+          display: block;
+        }
+        .news-month {
+          display: none;
+        }
       }
 
       /* Version Item */
@@ -3621,7 +3975,7 @@
       }
 
       .version-item.active .version-content {
-        max-height: 1000px;
+        max-height: 3000px; /* à 1000, le lien vers la page complète était coupé sur téléphone */
         padding: 15px;
       }
 
@@ -3638,6 +3992,16 @@
       /* Dark mode — corps scrollable */
       body.darkmode .news-modal-body {
         color: #eee;
+        background: #0d1528;
+      }
+      body.darkmode .news-month {
+        color: #9fb2d4;
+      }
+      body.darkmode .news-month b {
+        color: #5bb8ff;
+      }
+      body.darkmode .news-month::after {
+        background: #2a4372;
       }
 
       body.darkmode .version-item {
@@ -3677,20 +4041,6 @@
       /* Dark mode — modale */
       body.darkmode .news-modal-content {
         background: #1e1e1e;
-      }
-      /* Le bandeau est sombre dans les deux thèmes depuis la 2.1 : plus rien à
-         surcharger ici, on garde seulement la bordure alignée. */
-      body.darkmode .news-modal-bar {
-        border-color: #b3001b;
-      }
-      body.darkmode .news-modal-bar h2 {
-        color: #fff;
-      }
-      body.darkmode .news-close {
-        color: #ffb3bd;
-      }
-      body.darkmode .news-close:hover {
-        color: #fff;
       }
 
       /* Dark mode pour le bouton News */
@@ -3833,7 +4183,19 @@
       const newsBtn = document.getElementById("newsBtn");
       const closeNews = document.getElementById("closeNews");
 
-      newsBtn.onclick = () => (newsModal.style.display = "block");
+      newsBtn.onclick = () => {
+        const today = (options) =>
+          new Intl.DateTimeFormat(document.documentElement.lang, {
+            timeZone: "Europe/Paris",
+            ...options,
+          }).format(new Date());
+        const day = document.createElement("small");
+        day.textContent = today({ weekday: "long" });
+        document
+          .getElementById("newsToday")
+          .replaceChildren(today({ day: "numeric", month: "numeric" }), day);
+        newsModal.style.display = "block";
+      };
       closeNews.onclick = () => (newsModal.style.display = "none");
       window.addEventListener("click", (e) => {
         if (e.target === newsModal) newsModal.style.display = "none";
@@ -4007,6 +4369,8 @@
     <script type="module">
       import { initNotifications } from "./js/notifications.js";
       import { checkStreakRecovery } from "./js/streak-recovery.js";
+      import { initRecapInvite } from "./js/recap_invite.js";
+      import { initFullMoon } from "./js/full_moon.js";
       import { pullProfileFromCloud, pushLangToCloud } from "./js/cloud-sync.js";
       import { updateNavAvatar } from "./js/bottomNav.js";
 
@@ -4027,6 +4391,8 @@
 
         initNotifications();
         checkStreakRecovery();
+        initRecapInvite();
+        initFullMoon();
       }
     </script>
 

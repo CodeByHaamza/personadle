@@ -4,7 +4,14 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SEASONS, currentSeason, easterSunday, renderSeason, seasonFor } from "../js/season.js";
+import {
+  SEASONS,
+  currentSeason,
+  easterSunday,
+  fullMoonNear,
+  renderSeason,
+  seasonFor,
+} from "../js/season.js";
 import { setAmbience } from "../js/ambience.js";
 import { showConfettiExplosion } from "../js/gameCore.js";
 import { buildShareText } from "../js/share_result.js";
@@ -37,7 +44,7 @@ describe("seasonFor", () => {
     ["2027-02-06", "lunar_new_year"],
     ["2027-02-14", "valentine"],
     ["2027-02-15", "lunar_new_year"],
-    ["2028-02-10", undefined],
+    ["2028-02-08", undefined],
     ["2027-03-14", "white_day"],
     ["2027-03-28", "easter"],
     ["2027-03-29", "easter"],
@@ -45,6 +52,12 @@ describe("seasonFor", () => {
     ["2027-07-07", "tanabata"],
     ["2027-10-31", "halloween"],
     ["2027-11-01", undefined],
+    ["2027-01-21", undefined],
+    ["2027-01-22", "full_moon"],
+    ["2027-01-23", undefined],
+    ["2027-08-17", "full_moon"],
+    ["2028-07-06", "tanabata"],
+    ["2028-12-31", "full_moon"],
   ])("%s → %s", (day, id) => {
     expect(seasonFor(day)?.id).toBe(id);
   });
@@ -57,6 +70,30 @@ describe("seasonFor", () => {
       "2027-03-28",
       "2038-04-25",
     ]);
+  });
+
+  // Même liste dans tests/php/FullMoonTest.php : la page et le serveur doivent tomber d'accord
+  it("calcule les pleines lunes comme le serveur", () => {
+    const moons = new Set();
+    for (let day = Date.UTC(2027, 0, 1); day < Date.UTC(2028, 0, 1); day += 86400000)
+      moons.add(fullMoonNear(new Date(day).toISOString().slice(0, 10)));
+    expect([...moons]).toEqual([
+      "2026-12-24",
+      "2027-01-22",
+      "2027-02-21",
+      "2027-03-22",
+      "2027-04-21",
+      "2027-05-20",
+      "2027-06-19",
+      "2027-07-18",
+      "2027-08-17",
+      "2027-09-16",
+      "2027-10-15",
+      "2027-11-14",
+      "2027-12-13",
+      "2028-01-12",
+    ]);
+    expect(fullMoonNear("2040-12-20")).toBe("2040-12-18");
   });
 
   it("couvre les dates de chaque badge de fête du catalogue", () => {
@@ -164,7 +201,7 @@ describe("la fête dans le jeu", () => {
   it("signe le résultat partagé avec la fête du jour joué", () => {
     const first = (day) =>
       buildShareText({ mode: "music", result: "win", attempts: 2, day }).split("\n")[0];
-    expect(first("2026-12-24")).toMatch(/— 24\/12 🎄$/);
+    expect(first("2027-12-24")).toMatch(/— 24\/12 🎄$/);
     expect(first("2026-11-20")).toMatch(/— 20\/11$/);
   });
 });

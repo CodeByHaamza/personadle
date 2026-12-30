@@ -25,17 +25,8 @@ import { dirname, join } from "node:path";
  * D'où une vérification structurelle sur le source des modes — la seule façon de
  * voir une incohérence ENTRE des fichiers qui, pris isolément, sont cohérents.
  *
- * ⚠️ ANGLE MORT ASSUMÉ : seul le second défaut (le `=== 0` du badge) est couvert
- * ici. Le premier — un incrément réservé à la branche « mauvaise réponse » — ne
- * l'est pas. Deux approches ont été essayées et écartées plutôt que gardées :
- *   - repérer un `attempts++` en tête de bloc `else` par regex → les template
- *     literals des chemins d'images contiennent des `}` qui faussent le comptage
- *     d'accolades ;
- *   - comparer la POSITION de l'incrément à celle du chemin de victoire dans le
- *     fichier → l'ordre du source ne dit rien de l'ordre d'exécution (Classique
- *     définit son gestionnaire de victoire avant son gestionnaire de saisie).
- * Le couvrir vraiment demanderait de simuler une partie complète dans le DOM.
- * Un test incapable d'échouer valant moins que pas de test, il n'y en a pas.
+ * Le compte lui-même (1 pour une victoire du premier coup, dans les six modes) se
+ * vérifie en jouant une vraie partie : tests-e2e/attempts_and_replay.spec.js.
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");

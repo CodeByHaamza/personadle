@@ -49,7 +49,11 @@
     "expert_cond_unknown": "Reconnect to check your progress.",
     "expert_locked_title": "Expert mode locked",
     "expert_unlocked_title": "Expert mode unlocked!",
-    "expert_unlocked_hint": "The ⚡ button is yours now."
+    "expert_unlocked_hint": "The ⚡ button is yours now.",
+    "filter_midgame_confirm": "Changing filters now ends this game: it will count as a give-up in your stats. Change anyway?",
+    "replay_midgame_confirm": "Replaying now ends this game: it will count as a give-up in your stats. Start a new one anyway?",
+    "replay_daily_first": "Play today's game first: “Replay” draws new ones after it.",
+    "filter_midgame_done": "Game counted as a give-up — it was {{target}}."
   },
   "modes": {
     "classic": {
@@ -379,6 +383,7 @@
     "share_download": "Download PNG",
     "share_on_x": "Share on X",
     "share_discord": "Copy for Discord",
+    "share_open_server": "Open the PersonaDLE Discord server →",
     "share_email": "Email",
     "theme_custom": "Custom color",
     "friend_code_copy_hint": "Click to copy your friend code",
@@ -388,7 +393,8 @@
     "about_badges_title": "About Our Badges",
     "about_badges_text": "Hey! Just wanted to be transparent – these badges were made with AI help. We're just students working on this passion project for free in our spare time, and honestly, we didn't have the budget or time to commission an artist. We absolutely respect human artists and would love to work with one someday if we get the chance! This was purely out of necessity, not preference. Thanks for understanding and for playing! ❤️",
     "event_code_title": "Event Code",
-    "event_code_desc": "Enter a valid code to unlock an exclusive badge!",
+    "event_code_desc": "Event codes unlock exclusive badges and titles. They're posted on our Discord.",
+    "event_code_discord": "Get the codes on Discord →",
     "share_btn": "Share My Profile",
     "copy_link": "Copy link",
     "link_copied": "Link copied!",
@@ -442,7 +448,19 @@
     "delete_account_login_required": "Log in to delete your account.",
     "expert_title": "⚡ Expert Mode",
     "expert_cols": "Won / Played · Rate · Best · Streak",
-    "expert_best_hint": "Fewest guesses in a win"
+    "expert_best_hint": "Fewest guesses in a win",
+    "next_unlocks_title": "Almost there",
+    "next_unlocks_expert": "Expert mode — {{mode}}",
+    "next_unlocks_kind_badge": "Badge",
+    "next_unlocks_kind_title": "Title",
+    "next_unlocks_kind_expert": "Expert",
+    "title_unlocked_notif": "🏅 Title Unlocked!",
+    "wallpaper_unlocked_notif": "🖼️ Wallpaper Unlocked!",
+    "guest_name": "Guest",
+    "guest_account_pitch": "Free. Your streak, stats and badges follow you on every device, and you can add friends, send them challenges and enter the leaderboard.",
+    "pseudo_placeholder": "Enter username…",
+    "song_artwork_alt": "Song artwork",
+    "song_remove": "Remove"
   },
   "badges": {
     "notification_title": "🎖️ Badge Unlocked!",
@@ -455,6 +473,8 @@
     "event_code_placeholder": "Enter event code...",
     "event_code_submit": "Redeem",
     "event_code_success": "Code redeemed! Badge unlocked.",
+    "event_code_title_success": "🎉 Code redeemed! A new title is waiting in your titles.",
+    "event_code_both_success": "🎉 Code redeemed! Badge and title unlocked.",
     "event_code_error": "Invalid or already used code.",
     "ace_detective": {
       "name": "Ace Detective",
@@ -690,6 +710,21 @@
       "name": "Memento Vivere, Memento Mori",
       "condition": "Find Makoto Yuki and Kotone Shiomi in every mode, and their four themes in Music",
       "description": "The same year, the same dorm, the same ending — told twice. Remember to live, remember to die: you found them both, everywhere there was to look."
+    },
+    "three_evokers": {
+      "name": "Three Evokers",
+      "condition": "Find Wonder in his S.E.E.S. uniform, Makoto Yuki and Kotone Shiomi in All-Out Attack",
+      "description": "Three leaders, three Evokers, one moon. None of them flinched."
+    },
+    "velvet_trial": {
+      "name": "Velvet Trial",
+      "condition": "Find Elizabeth and Caroline & Justine in All-Out Attack and in Silhouette",
+      "description": "The attendants of the Velvet Room do not test guests lightly. You recognized them by their strike, then by their shadow."
+    },
+    "beyond_the_velvet_door": {
+      "name": "Beyond the Velvet Door",
+      "condition": "Find Elizabeth in Classic, Emoji, Silhouette and All-Out Attack",
+      "description": "She left the room to see the world. You found her everywhere she went."
     },
     "her_own_orpheus": {
       "name": "Her Own Orpheus",
@@ -1041,7 +1076,14 @@
     "scope_friends": "Friends",
     "login_for_friends": "Log in to see your friends leaderboard.",
     "no_friends": "None of your friends appear in this ranking yet.",
-    "expert_no_streak": "Best streak has no Expert ranking: a streak counts consecutive days, and Expert is not a daily run."
+    "expert_no_streak": "Best streak has no Expert ranking: a streak counts consecutive days, and Expert is not a daily run.",
+    "rank_up": "Up {{n}} since your last visit",
+    "rank_down": "Down {{n}} since your last visit",
+    "filter_counts": "Games counted",
+    "counts_daily": "Daily games",
+    "counts_all": "All games",
+    "counts_daily_note": "Only the first game of each mode, each day, counts — replaying doesn't climb.",
+    "counts_all_note": "Every game counts, replays included."
   },
   "friends": {
     "title": "Friends",
@@ -1123,7 +1165,9 @@
     "gift_msg_chocolate": "🍫 sent you chocolate for Valentine's Day.",
     "gift_msg_white_day": "🎁 returned your chocolate for White Day.",
     "gift_to_chocolate": "🍫 You sent chocolate.",
-    "gift_to_white_day": "🎁 You returned the gift."
+    "gift_to_white_day": "🎁 You returned the gift.",
+    "gift_msg_full_moon": "🌕 gave you the reward of a full moon night.",
+    "gift_to_full_moon": "🌕 You gave the reward of a full moon night."
   },
   "settings": {
     "title": "Settings",
@@ -1149,7 +1193,7 @@
     "danger_intro": "These two are irreversible. Export your profile first if you are unsure."
   },
   "index": {
-    "main_title": "Try to guess the Persona character (Persona 1 to Persona 5)",
+    "main_title": "Guess the Persona character of the day, from Persona 1 to Persona 5X",
     "update_history": "Update History",
     "changelog_button": "See full Changelog",
     "copyright": "personadle.net — 2026",
@@ -1161,8 +1205,8 @@
     "discord_modal_sub": "Two servers, one Persona family.",
     "discord_grimoire_tag": "🇫🇷 French server",
     "discord_grimoire_desc": "Our French-speaking partner community — the most active. Events, discussions and the whole Persona FR scene.",
-    "discord_personadle_tag": "🌍 International",
-    "discord_personadle_desc": "The official PersonaDLE server — always active, English-friendly. Bug reports, feedback, and we're recruiting!",
+    "discord_personadle_tag": "⭐ Official · 🌍 International",
+    "discord_personadle_desc": "The official PersonaDLE server: post your grids, report bugs, share feedback — and we're recruiting!",
     "discord_join": "Join",
     "daily_btn": "🕛 Daily Reset",
     "daily_title": "🕛 Daily Reset",
@@ -1571,7 +1615,7 @@
     "q41": "Why isn't the leaderboard win rate just wins divided by games?",
     "a41": "Because a player with 1 win out of 1 game would top the board forever. The ranking uses a smoothed average: everyone starts with 20 imaginary games played at the site's average rate. With few games you sit near that average; the more you play, the more your real rate shows through. Playing more only raises your rate if you also win.",
     "q42": "Do replays count?",
-    "a42": "Yes, since v2.1 every game you finish is recorded — including the ones you replay the same day. Before that, only the first game of each day and each mode was ever saved, which is why some unlock counters seemed frozen.",
+    "a42": "Yes. Every game you finish is recorded and counts toward your stats and rewards, including the ones you replay the same day. The leaderboard is the exception: by default it only counts your first game of the day in each mode. Pick “All games” there to include replays.",
     "q43": "How do I earn Social Link XP with a friend?",
     "a43": "Six actions give XP: sending a challenge (15), playing the same day (20), sharing your streak (15), comparing stats (10), sharing a score (10) and visiting their profile (5). Each one gives roughly double if your friend does the same thing the same day. An Expert challenge is worth more — 25, or 50 mutual — because both of you had to unlock that mode for it to exist at all.",
     "q44": "What is the Compendium?",
@@ -1626,7 +1670,9 @@
     "failed": "Couldn't copy the result.",
     "one_try": "✅ First try!",
     "tries": "✅ {{count}} tries",
-    "gave_up": "🏳️ Gave up after {{count}} tries"
+    "gave_up": "🏳️ Gave up after {{count}} tries",
+    "day_button": "Share my day",
+    "day_copied": "Your day is copied — paste it anywhere!"
   },
   "reset_password": {
     "title": "🔐 Reset your password",
@@ -1722,6 +1768,12 @@
     "card_title": "Your {{year}}",
     "card_desc": "Your PersonaDLE year, a Persona game on every page.",
     "card_btn": "Open",
+    "invite_title": "Your {{year}} is ready",
+    "invite_open": "See my year",
+    "invite_later": "Later",
+    "invite_wins": "wins",
+    "invite_days": "days played",
+    "invite_perfects": "first-try wins",
     "empty": "No game saved in {{year}} yet",
     "error": "Couldn't load your year. Try again.",
     "intro_kicker": "Welcome to the Velvet Room",
@@ -1823,6 +1875,42 @@
     "play_todo": "To play",
     "play_left": "{{count}} left today",
     "play_all_done": "All modes played today",
-    "home_status_done": "Played today"
+    "home_status_done": "Played today",
+    "play_discord": "All done for today — come chat on Discord"
+  },
+  "moon": {
+    "title": "Full moon night",
+    "close": "Close",
+    "quest_title": "Elizabeth's request",
+    "goal_swift": "Win 3 games in three tries or fewer",
+    "goal_sees": "Find 3 different members of S.E.E.S., in any mode",
+    "goal_modes": "Win in 4 different modes",
+    "reward": "Reward: +{{solo}} Social Link XP with the friend of your choice, +{{mutual}} each if you choose one another.",
+    "guest_note": "Log in or create an account to take part.",
+    "choose_title": "Which bond?",
+    "choose": "Choose a friend",
+    "give": "Strengthen my bond with {{name}} (+{{xp}} XP)",
+    "error": "That did not work. Please try again.",
+    "error_done": "You have already chosen a bond for this full moon.",
+    "ranking_title": "Ranking of the night",
+    "ranking_empty": "No name yet. The first page is still blank.",
+    "ranking_rule": "Only your first game of the day counts in each mode, normal and Expert: 12 at most. Ties go to the fewest tries.",
+    "ranking_closed": "The night is over: this ranking is final.",
+    "tries": "{{n}} tries",
+    "one_try": "1 try",
+    "next": "Next full moon: {{date}}",
+    "say_upcoming": "The moon is not full yet. Come back on {{date}}. I shall be waiting, and I am very good at waiting.",
+    "say_intro": "Good evening. Do look up: the moon is full. On such a night, I entrust a request to someone.",
+    "say_swift": "Win three games in three tries or fewer, before midnight in Paris. I will be counting. I enjoy counting.",
+    "say_sees": "Find three members of S.E.E.S. before midnight in Paris, in any mode you like. I am told the Persona 3 filter makes it easier.",
+    "say_modes": "Win in four different modes before midnight in Paris. I wish to know whether variety truly makes one stronger.",
+    "say_reward": "In return, one of your bonds will grow more in a single night than most do in a week. Shall we proceed?",
+    "say_guest": "You have not signed a contract yet. An account will do. The quill is optional.",
+    "say_progress": "The night is not over. Neither is your request.",
+    "say_done": "Request complete. Fascinating. Which bond shall I strengthen?",
+    "say_alone": "Request complete, but you have no bond to strengthen. Add a friend before tomorrow night. I will hold the door.",
+    "say_claimed": "It is done: +{{xp}} XP. {{name}} will feel it, even without looking up.",
+    "say_ranked": "+{{xp}} XP, and your bond with {{name}} has reached rank {{rank}}. How very moving. I shall write that down.",
+    "say_after": "The moon is waning. Here is what the night remembered."
   }
 }

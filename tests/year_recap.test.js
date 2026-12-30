@@ -8,9 +8,9 @@ import {
   buildPages,
   favorites,
   MODE_STYLE,
-  recapSeason,
   themeForOpus,
 } from "../profile/year_recap/recap_data.js";
+import { recapSeason } from "../profile/year_recap/recap_season.js";
 import { recapYear } from "../profile/year_recap/year_recap.js";
 import { THEMES } from "../profile/year_recap/recap_draw.js";
 import { FX, MOTION } from "../profile/year_recap/recap_motion.js";

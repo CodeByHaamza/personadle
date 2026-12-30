@@ -24,6 +24,8 @@ parameters:
         - DISCORD_ERRORS_WEBHOOK
         # Et pour les mesures lues par le serveur maison (api/metrics.php).
         - METRICS_KEY
+        # Un réglage : les deux valeurs sont permises (api/lib/leaderboard_metrics.php).
+        - PERSONADLE_LEADERBOARD_DEFAULT_SCOPE
         # Identifiants Pusher Channels (notifications temps réel) : vides dans
         # config.example.php, renseignés seulement en prod. Même piège que
         # DISCORD_DAILY_WEBHOOK — sans ces lignes PHPStan déclare la garde

@@ -41,6 +41,7 @@ import {
   getPendingActiveChallenge,
   startGame,
   isGameLogged,
+  isDailyDone,
   markGameLogged,
   currentGameId,
 } from "../js/gameCore.js";
@@ -177,15 +178,47 @@ describe("msUntilNextParisMidnight", () => {
   const cases = [
     ["jour ordinaire d'été", "2026-07-15T12:00:00Z", "2026-07-16T00:00:00+02:00"],
     ["jour ordinaire d'hiver", "2026-01-15T12:00:00Z", "2026-01-16T00:00:00+01:00"],
-    ["veille du passage à l'heure d'été, 23:30 Paris", "2026-03-28T22:30:00Z", "2026-03-29T00:00:00+01:00"],
-    ["jour du passage à l'heure d'été (23 h), 00:30 Paris", "2026-03-29T00:30:00+01:00", "2026-03-30T00:00:00+02:00"],
-    ["jour du passage à l'heure d'été, 03:01 CEST", "2026-03-29T03:01:00+02:00", "2026-03-30T00:00:00+02:00"],
-    ["jour du passage à l'heure d'hiver (25 h), 00:30 Paris", "2026-10-25T00:30:00+02:00", "2026-10-26T00:00:00+01:00"],
-    ["heure répétée, 02:30 la 2e fois (CET)", "2026-10-25T02:30:00+01:00", "2026-10-26T00:00:00+01:00"],
-    ["nuit du changement d'heure AMÉRICAIN (8 mars), 02:00 Paris", "2026-03-08T02:00:00+01:00", "2026-03-09T00:00:00+01:00"],
-    ["nuit du changement d'heure américain (1er nov), 02:00 Paris", "2026-11-01T02:00:00+01:00", "2026-11-02T00:00:00+01:00"],
+    [
+      "veille du passage à l'heure d'été, 23:30 Paris",
+      "2026-03-28T22:30:00Z",
+      "2026-03-29T00:00:00+01:00",
+    ],
+    [
+      "jour du passage à l'heure d'été (23 h), 00:30 Paris",
+      "2026-03-29T00:30:00+01:00",
+      "2026-03-30T00:00:00+02:00",
+    ],
+    [
+      "jour du passage à l'heure d'été, 03:01 CEST",
+      "2026-03-29T03:01:00+02:00",
+      "2026-03-30T00:00:00+02:00",
+    ],
+    [
+      "jour du passage à l'heure d'hiver (25 h), 00:30 Paris",
+      "2026-10-25T00:30:00+02:00",
+      "2026-10-26T00:00:00+01:00",
+    ],
+    [
+      "heure répétée, 02:30 la 2e fois (CET)",
+      "2026-10-25T02:30:00+01:00",
+      "2026-10-26T00:00:00+01:00",
+    ],
+    [
+      "nuit du changement d'heure AMÉRICAIN (8 mars), 02:00 Paris",
+      "2026-03-08T02:00:00+01:00",
+      "2026-03-09T00:00:00+01:00",
+    ],
+    [
+      "nuit du changement d'heure américain (1er nov), 02:00 Paris",
+      "2026-11-01T02:00:00+01:00",
+      "2026-11-02T00:00:00+01:00",
+    ],
     ["une seconde avant minuit Paris", "2026-06-10T23:59:59+02:00", "2026-06-11T00:00:00+02:00"],
-    ["minuit Paris pile → le minuit SUIVANT (24 h), pas 0", "2026-06-10T00:00:00+02:00", "2026-06-11T00:00:00+02:00"],
+    [
+      "minuit Paris pile → le minuit SUIVANT (24 h), pas 0",
+      "2026-06-10T00:00:00+02:00",
+      "2026-06-11T00:00:00+02:00",
+    ],
     ["31 décembre 23:00 Paris", "2026-12-31T23:00:00+01:00", "2027-01-01T00:00:00+01:00"],
   ];
   for (const [label, now, nextMidnight] of cases) {
@@ -694,6 +727,24 @@ describe("startGame / isGameLogged / markGameLogged", () => {
     markGameLogged("Classic");
     startGame("Classic");
     expect(isGameLogged("Classic")).toBe(false);
+  });
+
+  it("isDailyDone reste vrai pour les parties suivantes de la journée", () => {
+    startGame("Classic");
+    expect(isDailyDone("Classic")).toBe(false);
+    markGameLogged("Classic");
+    startGame("Classic"); // Rejouer, ou un filtre : isGameLogged() repart à faux
+    expect(isGameLogged("Classic")).toBe(false);
+    expect(isDailyDone("Classic")).toBe(true);
+    expect(isDailyDone("Emoji")).toBe(false);
+  });
+
+  it("isDailyDone est faux quand la dernière partie enregistrée date d'hier", () => {
+    startGame("Classic");
+    markGameLogged("Classic");
+    localStorage.setItem("dailyDone_Classic", "2020-01-01");
+    localStorage.setItem("gameDay_Classic", shiftDateKey(parisDateKey(), -1));
+    expect(isDailyDone("Classic")).toBe(false);
   });
 
   it("chaque partie a un identifiant distinct", () => {
@@ -1458,7 +1509,7 @@ describe("syncPending — 409 must continue (not abort) the queue", () => {
     expect(remaining).toHaveLength(0);
   });
 
-  it("keeps sessions in the remaining queue when a real network error occurs", async () => {
+  it("keeps the whole queue, without trying the rest, when the network is down", async () => {
     const s1 = buildGameSession({
       mode: "Classic",
       targetName: "Joker",
@@ -1467,81 +1518,35 @@ describe("syncPending — 409 must continue (not abort) the queue", () => {
     });
     const s2 = buildGameSession({ mode: "Emoji", targetName: "Ann", result: "win", attempts: 2 });
     localStorage.setItem("pendingSessions", JSON.stringify([s1, s2]));
-
-    let callCount = 0;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        callCount++;
-        // First call: network failure (no HTTP response at all, unlike a 409)
-        if (callCount === 1) throw new Error("Network error");
-        return { ok: true, status: 200, json: async () => ({ session_id: 100 }) };
-      })
-    );
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("Network error")));
 
     await api.stats.syncPending();
 
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(1);
     const remaining = JSON.parse(localStorage.getItem("pendingSessions"));
-    expect(remaining).toHaveLength(1); // s1 (network error) kept for retry
-    expect(remaining[0].target_name).toBe("Joker");
+    expect(remaining.map((s) => s.target_name)).toEqual(["Joker", "Ann"]);
   });
 
-  it("savePendingSession: a 409 from postSession does not queue the session to localStorage", async () => {
-    // The bug variant in savePendingSession itself (line 410 in gameCore.js):
-    //   catch (err) { if (err?.status === 409) return; … }
-    // A 409 from postSession means the session was already recorded — it should be
-    // silently discarded (not pushed to localStorage). Verify this holds.
-    const err409 = new Error("Conflict");
-    err409.status = 409;
+  /** Enregistre une partie avec le vrai client et une réponse serveur donnée. */
+  const saveWith = async (status, targetName) => {
+    window._personadleApi = api;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: status < 400, status, json: async () => ({}) }))
+    );
+    await savePendingSession(
+      buildGameSession({ mode: "Classic", targetName, result: "win", attempts: 2 })
+    );
+    return JSON.parse(localStorage.getItem("pendingSessions") || "[]");
+  };
 
-    window._personadleApi = {
-      stats: {
-        postSession: vi.fn().mockRejectedValue(err409),
-        syncPending: vi.fn().mockResolvedValue(undefined),
-      },
-      communityStats: undefined,
-    };
-
-    const session = buildGameSession({
-      mode: "Classic",
-      targetName: "Makoto",
-      result: "win",
-      attempts: 2,
-    });
-
-    await savePendingSession(session);
-
-    // The session must NOT be in localStorage (409 = already recorded, discard it)
-    const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
-    expect(pending).toHaveLength(0);
+  it("savePendingSession: a 409 (already recorded) leaves nothing in the queue", async () => {
+    expect(await saveWith(409, "Makoto")).toHaveLength(0);
   });
 
-  it("savePendingSession: a non-409 server error still queues the session for later sync", async () => {
-    const err500 = new Error("Internal Server Error");
-    err500.status = 500;
-
-    window._personadleApi = {
-      stats: {
-        postSession: vi.fn().mockRejectedValue(err500),
-        syncPending: vi.fn().mockResolvedValue(undefined),
-      },
-      communityStats: undefined,
-    };
-
-    const session = buildGameSession({
-      mode: "Classic",
-      targetName: "Aigis",
-      result: "win",
-      attempts: 3,
-    });
-
-    await savePendingSession(session);
-
-    // 500 is a transient error — session should be queued for retry
-    const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
-    expect(pending).toHaveLength(1);
-    expect(pending[0].target_name).toBe("Aigis");
+  it("savePendingSession: a server error keeps the session for later sync", async () => {
+    const pending = await saveWith(500, "Aigis");
+    expect(pending.map((s) => s.target_name)).toEqual(["Aigis"]);
   });
 });
 

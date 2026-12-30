@@ -88,7 +88,8 @@ if (!in_array($mode, $validModes, true)) {
 // /api/user/expert-status, pour que l'écran ne puisse pas annoncer une règle
 // différente de celle appliquée ici.
 if ($isExpert && !personadle_is_expert_unlocked(pdo(), $userId, $mode)) {
-    jsonError("Expert mode is not unlocked yet for mode '{$mode}'.", 403);
+    // `code` : la file du client passe à la partie suivante au lieu de s'arrêter (js/api.js)
+    jsonErrorWith("Expert mode is not unlocked yet for mode '{$mode}'.", 403, ['code' => 'expert_locked']);
 }
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $playedDate)) {
@@ -107,17 +108,11 @@ if (empty($targetName)) {
 if (!in_array($result, ['win', 'giveup'], true)) {
     jsonError("Invalid result. Expected 'win' or 'giveup'");
 }
-// Le Mode Expert révèle un vers par essai raté : une chanson de 30 vers autorise
-// donc jusqu'à 30 essais, bien au-delà du plafond de 20 des modes normaux.
-//
-// 200 et non 40 : en Classique Expert le joueur n'a AUCUN retour (ni grille, ni
-// indice progressif) sur 180 candidats — dépasser 40 essais y est un scénario de
-// jeu normal, pas un abus. Or `syncPending()` (js/api.js) jette silencieusement
-// toute session refusée en 400 : la partie était perdue sans que rien ne le dise.
-// La borne reste utile contre une valeur absurde, elle ne doit juste pas tomber
-// sous la taille du plus grand pool (184).
-$maxAttempts = $isExpert ? 200 : 20;
-if ($attempts < 0 || $attempts > $maxAttempts) {
+// Rien n'arrête un joueur avant d'avoir essayé tout le monde : la borne écarte une
+// valeur absurde, elle ne doit pas tomber sous la taille du plus grand pool (184).
+// `syncPending()` (js/api.js) jette toute session refusée en 400 : à 20 dans les modes
+// normaux, une partie plus longue était perdue sans que rien ne le dise.
+if ($attempts < 0 || $attempts > 200) {
     jsonError('Invalid attempts value');
 }
 // Pas de garde « ce mode a-t-il une variante Expert ? » : les 6 modes de

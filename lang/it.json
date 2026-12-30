@@ -49,7 +49,11 @@
     "expert_cond_unknown": "Riconnettiti per vedere i tuoi progressi.",
     "expert_locked_title": "Modalità Esperto bloccata",
     "expert_unlocked_title": "Modalità Esperto sbloccata!",
-    "expert_unlocked_hint": "Il pulsante ⚡ ora è tuo."
+    "expert_unlocked_hint": "Il pulsante ⚡ ora è tuo.",
+    "filter_midgame_confirm": "Cambiare i filtri ora termina questa partita: conterà come un abbandono nelle tue statistiche. Cambiare comunque?",
+    "replay_midgame_confirm": "Rigiocare ora termina questa partita: conterà come un abbandono nelle tue statistiche. Iniziarne una nuova comunque?",
+    "replay_daily_first": "Finisci prima la partita del giorno: poi «Ricomincia» ne avvierà altre.",
+    "filter_midgame_done": "Partita contata come abbandono — era {{target}}."
   },
   "modes": {
     "classic": {
@@ -379,6 +383,7 @@
     "share_download": "Scarica PNG",
     "share_on_x": "Condividi su X",
     "share_discord": "Copia per Discord",
+    "share_open_server": "Apri il server Discord di PersonaDLE →",
     "share_email": "E-mail",
     "theme_custom": "Colore personalizzato",
     "friend_code_copy_hint": "Clicca per copiare il tuo codice amico",
@@ -388,7 +393,8 @@
     "about_badges_title": "Sui nostri badge",
     "about_badges_text": "Ciao! Volevo solo essere trasparente – questi badge sono stati creati con l'aiuto dell'IA. Siamo solo studenti che lavorano su questo progetto passionale gratuitamente nel nostro tempo libero, e onestamente non avevamo il budget né il tempo per ingaggiare un artista. Rispettiamo assolutamente gli artisti umani e adoreremo lavorare con uno un giorno se ne avremo l'opportunità! Questo era puramente per necessità, non per preferenza. Grazie per la comprensione e per giocare! ❤️",
     "event_code_title": "Codice evento",
-    "event_code_desc": "Inserisci un codice valido per sbloccare un badge esclusivo!",
+    "event_code_desc": "I codici evento sbloccano badge e titoli esclusivi. Vengono pubblicati sul nostro Discord.",
+    "event_code_discord": "Trova i codici su Discord →",
     "share_btn": "Condividi il mio profilo",
     "copy_link": "Copia link",
     "link_copied": "Link copiato!",
@@ -442,7 +448,19 @@
     "delete_account_login_required": "Accedi per eliminare il tuo account.",
     "expert_title": "⚡ Modalità Esperto",
     "expert_cols": "Vinte / Giocate · Tasso · Record · Serie",
-    "expert_best_hint": "Meno tentativi in una vittoria"
+    "expert_best_hint": "Meno tentativi in una vittoria",
+    "next_unlocks_title": "Quasi fatto",
+    "next_unlocks_expert": "Modalità Esperto — {{mode}}",
+    "next_unlocks_kind_badge": "Badge",
+    "next_unlocks_kind_title": "Titolo",
+    "next_unlocks_kind_expert": "Esperto",
+    "title_unlocked_notif": "🏅 Titolo sbloccato!",
+    "wallpaper_unlocked_notif": "🖼️ Sfondo sbloccato!",
+    "guest_name": "Ospite",
+    "guest_account_pitch": "Gratis. La tua serie, le statistiche e i badge ti seguono su ogni dispositivo, e puoi aggiungere amici, sfidarli ed entrare in classifica.",
+    "pseudo_placeholder": "Il tuo nome utente…",
+    "song_artwork_alt": "Copertina del brano",
+    "song_remove": "Rimuovi"
   },
   "badges": {
     "notification_title": "🎖️ Badge sbloccato!",
@@ -455,6 +473,8 @@
     "event_code_placeholder": "Inserisci il codice evento...",
     "event_code_submit": "Riscatta",
     "event_code_success": "Codice riscattato! Badge sbloccato.",
+    "event_code_title_success": "🎉 Codice riscattato! Un nuovo titolo ti aspetta tra i tuoi titoli.",
+    "event_code_both_success": "🎉 Codice riscattato! Badge e titolo sbloccati.",
     "event_code_error": "Codice non valido o già utilizzato.",
     "ace_detective": {
       "name": "Asso Detective",
@@ -690,6 +710,21 @@
       "name": "Memento Vivere, Memento Mori",
       "condition": "Trova Makoto Yuki e Kotone Shiomi in ogni modalità, e i loro quattro temi in Musica",
       "description": "Lo stesso anno, lo stesso dormitorio, lo stesso finale — raccontato due volte. Ricorda di vivere, ricorda che morirai: li hai trovati entrambi, ovunque ci fosse da cercare."
+    },
+    "three_evokers": {
+      "name": "Tre Evocatori",
+      "condition": "Trova Wonder in uniforme S.E.E.S., Makoto Yuki e Kotone Shiomi in All-Out Attack",
+      "description": "Tre leader, tre Evocatori, una sola luna. Nessuno ha battuto ciglio."
+    },
+    "velvet_trial": {
+      "name": "La prova di velluto",
+      "condition": "Trova Elizabeth e Caroline & Justine in All-Out Attack e in Silhouette",
+      "description": "Le assistenti della Velvet Room non mettono alla prova gli ospiti alla leggera. Le hai riconosciute dal colpo, poi dall'ombra."
+    },
+    "beyond_the_velvet_door": {
+      "name": "Oltre la porta di velluto",
+      "condition": "Trova Elizabeth in Classico, Emoji, Silhouette e All-Out Attack",
+      "description": "Ha lasciato la stanza per vedere il mondo. L'hai ritrovata ovunque sia passata."
     },
     "her_own_orpheus": {
       "name": "Il suo Orpheus",
@@ -1041,7 +1076,14 @@
     "scope_friends": "Amici",
     "login_for_friends": "Accedi per vedere la classifica dei tuoi amici.",
     "no_friends": "Nessuno dei tuoi amici appare ancora in questa classifica.",
-    "expert_no_streak": "La serie migliore non ha una classifica Esperto: una serie conta giorni consecutivi, e l'Esperto non è un appuntamento quotidiano."
+    "expert_no_streak": "La serie migliore non ha una classifica Esperto: una serie conta giorni consecutivi, e l'Esperto non è un appuntamento quotidiano.",
+    "rank_up": "Su di {{n}} dalla tua ultima visita",
+    "rank_down": "Giù di {{n}} dalla tua ultima visita",
+    "filter_counts": "Partite contate",
+    "counts_daily": "Partite del giorno",
+    "counts_all": "Tutte le partite",
+    "counts_daily_note": "Conta solo la prima partita di ogni modalità, ogni giorno: rigiocare non fa salire.",
+    "counts_all_note": "Contano tutte le partite, anche quelle rigiocate."
   },
   "friends": {
     "title": "Amici",
@@ -1123,7 +1165,9 @@
     "gift_msg_chocolate": "🍫 ti ha regalato del cioccolato per San Valentino.",
     "gift_msg_white_day": "🎁 ha ricambiato il tuo cioccolato per il White Day.",
     "gift_to_chocolate": "🍫 Hai regalato del cioccolato.",
-    "gift_to_white_day": "🎁 Hai ricambiato il regalo."
+    "gift_to_white_day": "🎁 Hai ricambiato il regalo.",
+    "gift_msg_full_moon": "🌕 ti ha donato la ricompensa di una notte di luna piena.",
+    "gift_to_full_moon": "🌕 Hai donato la ricompensa di una notte di luna piena."
   },
   "challenge": {
     "challenge_friend": "Sfida un Amico",
@@ -1300,7 +1344,7 @@
     "danger_intro": "Queste due azioni sono irreversibili. Nel dubbio, esporta prima il profilo."
   },
   "index": {
-    "main_title": "Prova a indovinare il personaggio di Persona (da Persona 1 a Persona 5)",
+    "main_title": "Indovina il personaggio di Persona del giorno, da Persona 1 a Persona 5X",
     "update_history": "Cronologia aggiornamenti",
     "changelog_button": "Vedi il Changelog completo",
     "copyright": "personadle.net — 2026",
@@ -1312,8 +1356,8 @@
     "discord_modal_sub": "Due server, un'unica famiglia Persona.",
     "discord_grimoire_tag": "🇫🇷 Server francese",
     "discord_grimoire_desc": "La nostra community partner francofona — la più attiva. Eventi, discussioni e tutta la scena Persona FR.",
-    "discord_personadle_tag": "🌍 Internazionale",
-    "discord_personadle_desc": "Il server ufficiale di PersonaDLE — sempre attivo, in inglese. Segnalazioni bug, feedback, e stiamo reclutando!",
+    "discord_personadle_tag": "⭐ Ufficiale · 🌍 Internazionale",
+    "discord_personadle_desc": "Il server ufficiale di PersonaDLE: pubblica le tue griglie, segnala bug, lascia un feedback — e stiamo reclutando!",
     "discord_join": "Unisciti",
     "daily_btn": "🕛 Reset Giornaliero",
     "daily_title": "🕛 Reset Giornaliero",
@@ -1571,7 +1615,7 @@
     "q41": "Perché la percentuale di vittorie in classifica non è semplicemente vittorie ÷ partite?",
     "a41": "Perché un giocatore con 1 vittoria su 1 partita resterebbe primo per sempre. La classifica usa una media smorzata: tutti partono con 20 partite immaginarie giocate al tasso medio del sito. Con poche partite resti vicino a quella media; più giochi, più emerge il tuo tasso reale. Giocare di più alza la percentuale solo se vinci anche.",
     "q42": "Le partite rigiocate contano?",
-    "a42": "Sì, dalla v2.1 ogni partita conclusa viene registrata, comprese quelle rigiocate nello stesso giorno. Prima veniva salvata solo la prima partita di ogni giorno e di ogni modalità — ecco perché alcuni contatori di sblocco sembravano fermi.",
+    "a42": "Sì. Ogni partita conclusa viene registrata e conta per le tue statistiche e ricompense, comprese quelle rigiocate nello stesso giorno. L'eccezione è la classifica: di base conta solo la tua prima partita del giorno in ogni modalità. Scegli «Tutte le partite» per includere le rigiocate.",
     "q43": "Come si guadagna XP Social Link con un amico?",
     "a43": "Sei azioni danno XP: inviare una sfida (15), giocare lo stesso giorno (20), condividere la propria serie (15), confrontare le statistiche (10), condividere un punteggio (10) e visitare il suo profilo (5). Ognuna rende circa il doppio se il tuo amico fa la stessa cosa lo stesso giorno. Una sfida Esperto vale di più — 25, o 50 reciproca — perché entrambi avete dovuto sbloccare quella modalità perché potesse esistere.",
     "q44": "Cos'è il Compendio?",
@@ -1626,7 +1670,9 @@
     "failed": "Impossibile copiare il risultato.",
     "one_try": "✅ Al primo colpo!",
     "tries": "✅ {{count}} tentativi",
-    "gave_up": "🏳️ Arreso dopo {{count}} tentativi"
+    "gave_up": "🏳️ Arreso dopo {{count}} tentativi",
+    "day_button": "Condividi la mia giornata",
+    "day_copied": "La tua giornata è copiata — incollala dove vuoi!"
   },
   "reset_password": {
     "title": "🔐 Reimposta la tua password",
@@ -1722,6 +1768,12 @@
     "card_title": "Il tuo {{year}}",
     "card_desc": "Il tuo anno su PersonaDLE, un gioco Persona a ogni pagina.",
     "card_btn": "Apri",
+    "invite_title": "Il tuo {{year}} è pronto",
+    "invite_open": "Vedi il mio anno",
+    "invite_later": "Più tardi",
+    "invite_wins": "vittorie",
+    "invite_days": "giorni giocati",
+    "invite_perfects": "al primo colpo",
     "empty": "Nessuna partita salvata nel {{year}}",
     "error": "Impossibile caricare il tuo anno. Riprova.",
     "intro_kicker": "Questa è la Velvet Room",
@@ -1823,6 +1875,42 @@
     "play_todo": "Da giocare",
     "play_left": "Ancora {{count}} oggi",
     "play_all_done": "Tutte le modalità giocate oggi",
-    "home_status_done": "Giocato oggi"
+    "home_status_done": "Giocato oggi",
+    "play_discord": "Tutto giocato per oggi — vieni a chiacchierare su Discord"
+  },
+  "moon": {
+    "title": "Notte di luna piena",
+    "close": "Chiudi",
+    "quest_title": "La richiesta di Elizabeth",
+    "goal_swift": "Vinci 3 partite in tre tentativi o meno",
+    "goal_sees": "Trova 3 membri diversi del S.E.E.S., in qualsiasi modalità",
+    "goal_modes": "Vinci in 4 modalità diverse",
+    "reward": "Ricompensa: +{{solo}} XP di Social Link con l'amico che preferisci, +{{mutual}} a testa se vi scegliete a vicenda.",
+    "guest_note": "Accedi o crea un account per partecipare.",
+    "choose_title": "Quale legame?",
+    "choose": "Scegli un amico",
+    "give": "Rafforza il mio legame con {{name}} (+{{xp}} XP)",
+    "error": "Non ha funzionato. Riprova.",
+    "error_done": "Hai già scelto un legame per questa luna piena.",
+    "ranking_title": "Classifica della notte",
+    "ranking_empty": "Ancora nessun nome. La prima pagina è bianca.",
+    "ranking_rule": "Conta solo la tua prima partita del giorno in ogni modalità, normale ed Esperto: 12 al massimo. A parità, vince chi usa meno tentativi.",
+    "ranking_closed": "La notte è finita: questa classifica è definitiva.",
+    "tries": "{{n}} tentativi",
+    "one_try": "1 tentativo",
+    "next": "Prossima luna piena: {{date}}",
+    "say_upcoming": "La luna non è ancora piena. Torni il {{date}}. La aspetterò, e so aspettare molto bene.",
+    "say_intro": "Buonasera. Alzi lo sguardo: la luna è piena. In una notte così, affido una richiesta a qualcuno.",
+    "say_swift": "Vinca tre partite in tre tentativi o meno, prima di mezzanotte a Parigi. Terrò il conto. Mi piace contare.",
+    "say_sees": "Trovi tre membri del S.E.E.S. prima di mezzanotte a Parigi, nella modalità che preferisce. Mi dicono che il filtro Persona 3 renda la cosa più semplice.",
+    "say_modes": "Vinca in quattro modalità diverse prima di mezzanotte a Parigi. Desidero sapere se la varietà renda davvero più forti.",
+    "say_reward": "In cambio, uno dei suoi legami crescerà più in una notte che altri in una settimana. Vogliamo procedere?",
+    "say_guest": "Non ha ancora firmato alcun contratto. Basterà un account. La penna è facoltativa.",
+    "say_progress": "La notte non è finita. La sua richiesta nemmeno.",
+    "say_done": "Richiesta compiuta. Affascinante. Quale legame devo rafforzare?",
+    "say_alone": "Richiesta compiuta, ma non ha legami da rafforzare. Aggiunga un amico entro domani sera. Le terrò la porta.",
+    "say_claimed": "È fatto: +{{xp}} XP. {{name}} lo sentirà, anche senza alzare lo sguardo.",
+    "say_ranked": "+{{xp}} XP, e il suo legame con {{name}} raggiunge il rango {{rank}}. Che commozione. Lo annoterò.",
+    "say_after": "La luna cala. Ecco che cosa ha ricordato la notte."
   }
 }

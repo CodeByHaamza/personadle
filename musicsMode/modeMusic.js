@@ -41,6 +41,7 @@ import {
 
 // Collapsible opus filter panel (shared across all modes)
 import { initFilterMenu } from "../js/filterMenu.js";
+import { createMidGameGuard } from "../js/filter_guard.js";
 import { checkChallengeCompletion } from "../js/challenge-result.js";
 import { trackUniqueDay } from "../profile/badges/badgesManager.js";
 import { checkUnlocksAfterGame } from "../js/unlock-notify.js";
@@ -303,9 +304,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("musicActiveFilters", ALL_OPUS, (newActive) => {
     activeFilters = newActive;
     if (newActive.length === 0) return;
-    resetGame(true);
+    resetGame(midGameGuard.drawsAtRandom());
   });
   activeFilters = _filterApi.getActive();
+  // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
+  // avertissement (2.4, lot 12, js/filter_guard.js) : sinon on esquivait une cible
+  // ratée sans que l'abandon compte.
+  const midGameGuard = createMidGameGuard({
+    scope: STATS_SCOPE,
+    modeKey: "music",
+    sessionMode: "Music",
+    isExpert: IS_EXPERT,
+    getState: () => ({
+      attempts,
+      gameOver,
+      targetName: target?.titre ?? null,
+      filters: activeFilters,
+      startedAt: sessionStartTime,
+    }),
+  });
+  _filterApi.setBeforeChange(midGameGuard.beforeFilterChange);
 
   // ── UI wiring ──────────────────────────────────────────────────────────────
   // « Défier un ami » dès l'arrivée (retour joueur 2.2), score « par » tant que
@@ -320,7 +338,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupRulesModal(); // ← shared utility
 
   guessBtn.addEventListener("click", handleGuess);
-  resetBtn.addEventListener("click", () => resetGame(true));
+  resetBtn.addEventListener("click", () => {
+    if (midGameGuard.beforeReplay()) resetGame(midGameGuard.drawsAtRandom());
+  });
   giveUpBtn.addEventListener("click", giveUp);
 
   initializeAutocomplete(textbar);

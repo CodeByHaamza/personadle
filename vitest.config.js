@@ -15,6 +15,7 @@ export default defineConfig({
       provider: "v8",
       include: [
         "js/gameCore.js",
+        "js/challenge_core.js",
         "js/streak-recovery.js",
         "js/cloud-sync.js",
         "js/social-link.js",
