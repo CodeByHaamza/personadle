@@ -159,8 +159,12 @@ describe("initFullMoon", () => {
     expect($("#fullMoon")).not.toBeNull();
     expect(localStorage.getItem("fullMoonSeen")).toBe(`${date}:intro`);
     $(".moon-close").click();
+    fullMoon.mockClear();
     await initFullMoon();
     expect($("#fullMoon")).toBeNull();
+    expect(fullMoon.mock.calls, "le classement n'est pas chargé pour rien").toEqual([
+      [{ brief: true }],
+    ]);
   });
 
   it("rappelle la récompense tant qu'aucun ami ne l'a reçue", async () => {

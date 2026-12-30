@@ -196,6 +196,34 @@ test.describe("Badges épinglés — réordonnancement", () => {
   });
 });
 
+test.describe("Badges épinglés — chargement", () => {
+  test("une réponse des badges en retard ne vide pas la rangée", async ({ browser }) => {
+    const j = await joueurAvecBadges(browser);
+    // Connexion connue avant la page : la vérification des badges part avec le profil
+    // vide du navigateur neuf, et sa réponse revient après la synchro du profil.
+    await j.page.route("**/profile/profile-page.js*", async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    let premiere = true;
+    await j.page.route(/\/api\/badges(\?.*)?$/, async (route) => {
+      if (premiere) {
+        premiere = false;
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      await route.continue();
+    });
+    await j.page.goto("/profile/profile.html");
+    const cases = j.page.locator("#previewBadges .pin-slot--filled");
+    await expect(cases).toHaveCount(3, { timeout: 15000 });
+    await j.page.waitForTimeout(4000);
+    await expect(cases).toHaveCount(3);
+
+    await j.ctx.close();
+    await j.api.dispose();
+  });
+});
+
 test.describe("Badges épinglés — consulter et voir où le badge tombe", () => {
   test("cliquer un badge déjà épinglé ouvre sa fiche", async ({ browser }) => {
     // Avant ce lot, ce clic ne faisait RIEN : pour relire la condition d'un de

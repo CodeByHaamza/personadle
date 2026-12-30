@@ -38,11 +38,18 @@
   pendant l'envoi ne perd plus rien. Délai de 20 s par requête ; hors ligne, 401 ou 403, le lot s'arrête à la
   première erreur (un visiteur n'envoie qu'une requête par partie). Une partie Expert refusée parce que
   l'Expert n'est pas ouvert (403 `expert_locked`) passe en fin de file sans arrêter les autres.
+  Les suivantes du même mode et du même jour attendent avec elle : la première reçue est celle qui compte.
 - **`is_daily`** : la ligne du joueur est verrouillée avant de chercher une partie plus ancienne. Deux appareils
   qui vidaient leur file ensemble avaient chacun leur « première partie du jour », et des envois échouaient en
   interblocage (mesuré : 7 sur 24).
 - **Pleine lune** : deux amis qui se choisissent au même instant provoquaient un interblocage (500 pour l'un).
   Les deux lignes sont verrouillées dans l'ordre des id.
+- **Badges épinglés qui disparaissaient du profil** (en prod aussi) : la vérification des badges lancée au
+  chargement gardait l'ancien objet `profile` ; si le serveur lui répondait après la synchro, elle redessinait
+  la page avec ce profil vide. `_applyCloudToUI()` remplit désormais le même objet. C'était aussi la cause des
+  échecs intermittents de `badges_reorder` et `profile_no_overwrite` en CI.
+- **`GET /api/user/full_moon?brief=1`** : la vérification faite à chaque visite de l'accueil ne charge plus
+  le classement ni ses avatars, demandés seulement quand la fenêtre s'ouvre.
 - **Fenêtre de pleine lune** : elle ne se pose plus par-dessus le bilan annuel, et ne revient pas toute seule
   après avoir été ouverte à la main.
 - **Flèches ▲▼** : les références des jours, semaines et mois passés sont effacées du navigateur.

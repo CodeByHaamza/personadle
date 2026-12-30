@@ -245,8 +245,11 @@ export const api = {
     /** Fêtes en cours et à venir, avec l'avancement du joueur (api/lib/holidays.php). */
     holidays: () => get("/user/holidays"),
 
-    /** Soirée de pleine lune : requête, avancement, classement (api/lib/full_moon.php). Public. */
-    fullMoon: () => get("/user/full_moon"),
+    /**
+     * Soirée de pleine lune : requête, avancement, classement (api/lib/full_moon.php). Public.
+     * `brief` : sans le classement et ses avatars, quand on veut juste savoir où en est le joueur.
+     */
+    fullMoon: ({ brief = false } = {}) => get(`/user/full_moon${brief ? "?brief=1" : ""}`),
   },
 
   // ── Statistiques & sessions de jeu ───────────────────
@@ -358,9 +361,16 @@ export const api = {
       const batch = pending.slice(0, BATCH);
 
       const remaining = [];
+      // Par créneau, et pas par partie : la première reçue du jour est celle qui compte,
+      // les suivantes du même mode ne doivent pas passer devant elle.
+      const slot = (s) => `${s.mode}|${s.played_date}|${!!s.is_expert}`;
       const locked = new Set();
       for (let i = 0; i < batch.length; i++) {
         const raw = batch[i];
+        if (locked.has(slot(raw))) {
+          remaining.push(raw);
+          continue;
+        }
         const session = normalize(raw);
         try {
           await api.stats.postSession(session);
@@ -373,7 +383,7 @@ export const api = {
           // Refus propre à cette partie (Expert pas encore débloqué, peut-être parce que
           // la victoire qui l'ouvre attend derrière) : les suivantes, elles, peuvent passer.
           if (e?.data?.code === "expert_locked") {
-            locked.add(raw.client_session_id);
+            locked.add(slot(raw));
             continue;
           }
 
@@ -409,7 +419,7 @@ export const api = {
       );
       // Les parties verrouillées passent en fin de file, sinon cinq d'entre elles
       // rempliraient chaque lot.
-      const isLocked = (s) => locked.has(s.client_session_id);
+      const isLocked = (s) => locked.has(slot(s));
       localStorage.setItem(
         "pendingSessions",
         JSON.stringify([...now.filter((s) => !isLocked(s)), ...now.filter(isLocked)])

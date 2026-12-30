@@ -352,7 +352,7 @@ export async function initFullMoon() {
   const tonight = [today, shiftDateKey(today, -1)].includes(fullMoonNear(today));
   if (!tonight && seasonToday()?.id !== "full_moon") return;
   try {
-    const state = await window._personadleApi.user.fullMoon();
+    const state = await window._personadleApi.user.fullMoon({ brief: true });
     const last = seen();
     if (!autoStage(state) || last === null) return;
     const friends = await friendsToReward(state);
@@ -361,9 +361,11 @@ export async function initFullMoon() {
     await new Promise((r) => setTimeout(r, FIRST_LOOK_MS));
     // Avant la boucle : rien ne doit pouvoir s'ouvrir entre « l'écran est libre » et la fenêtre
     await ensureCss();
+    // Le classement et ses avatars ne sont chargés que pour une fenêtre qui s'ouvre
+    const full = await window._personadleApi.user.fullMoon();
     while (screenIsBusy()) await new Promise((r) => setTimeout(r, RETRY_MS));
     if (openedByHand) return;
-    show(state, friends);
+    show(full, friends);
   } catch (e) {
     console.warn("[Full moon]", e?.message || e);
   }

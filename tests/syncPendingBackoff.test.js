@@ -167,7 +167,9 @@ describe("syncPending — arrêt sur 429 / 5xx", () => {
 
   it("une partie Expert verrouillée laisse passer les suivantes et va en fin de file", async () => {
     // Hors ligne, la partie Expert peut précéder la victoire normale qui l'ouvre
-    queue(3);
+    const items = queue(4);
+    items[0].is_expert = items[2].is_expert = true;
+    localStorage.setItem("pendingSessions", JSON.stringify(items));
     vi.stubGlobal(
       "fetch",
       vi
@@ -177,8 +179,8 @@ describe("syncPending — arrêt sur 429 / 5xx", () => {
         .mockResolvedValueOnce(reply(503))
     );
     await api.stats.syncPending();
-    expect(fetch).toHaveBeenCalledTimes(3);
-    expect(readQueue().map((s) => s.client_session_id)).toEqual(["cid-2", "cid-0"]);
+    expect(fetch, "cid-2, même créneau que cid-0, attend son tour").toHaveBeenCalledTimes(3);
+    expect(readQueue().map((s) => s.client_session_id)).toEqual(["cid-3", "cid-0", "cid-2"]);
   });
 
   it("vide la file quand tout passe", async () => {
