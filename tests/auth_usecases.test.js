@@ -443,6 +443,28 @@ describe("déconnexion", () => {
     expect(localStorage.getItem("dailyResults")).toBeNull();
   });
 
+  it("la journée de jeu du compte A (modes faits, parties, essais) ne passe pas au compte B", async () => {
+    const gone = [
+      "dailyDone_Classic",
+      "gameId_Classic",
+      "gameLogged_Classic",
+      "gameDay_ClassicExpert",
+      "guessLog_Music",
+      "target",
+      "guessHistory",
+      "emojiGameOver",
+      "aoaExpert_aoaTarget",
+      "musicExpertTarget",
+    ];
+    gone.forEach((k) => localStorage.setItem(k, "x"));
+    localStorage.setItem("filters_Classic", '["P3"]');
+    route("/auth/logout", res(200, { ok: true }));
+    clickLogout();
+    await vi.waitFor(() => expect(window._currentUser).toBeNull());
+    gone.forEach((k) => expect(localStorage.getItem(k), k).toBeNull());
+    expect(localStorage.getItem("filters_Classic")).toBe('["P3"]'); // un réglage d'appareil
+  });
+
   it("le défi en cours du compte A (case activeChallenge) est libéré, ses filtres rendus", async () => {
     localStorage.setItem("filters_Classic", JSON.stringify(["P5"])); // filtres installés par le défi
     localStorage.setItem(

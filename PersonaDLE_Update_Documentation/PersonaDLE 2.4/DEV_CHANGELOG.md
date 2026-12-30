@@ -55,7 +55,11 @@
   qu'elle n'est pas enregistrée (`drawsAtRandom()`, js/filter_guard.js), et tirent au hasard ensuite. Avant, on pouvait relancer sans
   jouer jusqu'à un personnage connu, qui comptait pour la partie du jour ; et après un abandon par filtre,
   All-Out Attack, Silhouette et Personae redonnaient le personnage tout juste révélé.
-- **Déconnexion** : `dailyResults` est effacé, le compte suivant partageait la journée du précédent.
+- **Déconnexion** : la journée de jeu est effacée (résultats, modes faits, parties en cours ou finies). Le compte
+  suivant voyait les ✓ et les réponses du précédent.
+- **Plafond d'essais** : 200 partout (`api/sessions.php`). À 20 dans les modes normaux, une partie plus longue
+  était refusée en 400, donc perdue.
+- **« Presque là »** suit le changement de langue et disparaît à la déconnexion.
 - **Classement par période** : après minuit, l'API servait la veille jusqu'au passage du cron. Elle ne lit plus
   que le cache de la période en cours (`personadle_leaderboard_period_start()`, partagée avec le cron), sinon
   elle calcule en direct.

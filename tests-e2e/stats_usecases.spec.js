@@ -257,9 +257,9 @@ test.describe("ce que le serveur refuse — pour que la file locale ne garde pas
     expect((await play(u, { date: parisDay(1) })).status()).toBe(400);
   });
 
-  test("résultat inconnu, essais > 20, mode inconnu : 400", async () => {
+  test("résultat inconnu, essais > 200, mode inconnu : 400", async () => {
     expect((await play(u, { result: "draw" })).status()).toBe(400);
-    expect((await play(u, { attempts: 21 })).status()).toBe(400);
+    expect((await play(u, { attempts: 201 })).status()).toBe(400);
     expect((await play(u, { mode: "tarot" })).status()).toBe(400);
   });
 

@@ -1644,6 +1644,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderBadgesModal(profile, saveProfileAndSyncBadges);
     resetTitlesUnlockedState();
     renderTitlesSection(profile, saveProfile, saveProfileToCloud, markDirty);
+    renderNextUnlocks().catch(() => {}); // plus de compte : la carte se cache
   });
 
   // Sync périodique toutes les 3 min + à chaque retour sur l'onglet (pull + apply seulement)
@@ -1725,6 +1726,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderExpertStats();
     renderBadgesModal(profile, saveProfileAndSyncBadges);
     renderFavoriteModePicker();
+    renderNextUnlocks().catch(() => {});
     if (!profile.pseudo) pageUsername.textContent = tf("profile.guest_name", "Guest");
   };
   window.addEventListener("personadle:i18n-ready", _rerenderTranslated);

@@ -39,7 +39,13 @@
  * Everything about challenges lives in challenge_core.js and is re-exported here.
  */
 
-import { activeChallengeKey, releaseActiveChallenge, siteRootPrefix } from "./challenge_core.js";
+import {
+  activeChallengeKey,
+  MODE_STATE_KEYS,
+  MODE_STATE_KEYS_EXPERT,
+  releaseActiveChallenge,
+  siteRootPrefix,
+} from "./challenge_core.js";
 
 export * from "./challenge_core.js";
 
@@ -1433,8 +1439,9 @@ function _queuePendingSession(session, { withItsDay = false } = {}) {
  *   - les cases de défi actives (normal et Expert), filtres de l'expéditeur
  *     rendus et état du mode purgé — B aurait joué la cible du défi de A, partie
  *     comptée ni comme défi (403 sur le message de A) ni comme partie du jour.
- *   - les résultats du jour (`dailyResults`) — « Partager ma journée » de B montrait
- *     les parties de A.
+ *   - la journée de jeu : résultats (`dailyResults`), modes faits, parties en cours ou
+ *     finies — B voyait les ✓ et les réponses de A, et sa première partie, tirée au
+ *     hasard, comptait pour celle du jour.
  * Les files hors ligne (`pendingSessions`, `pendingChallengeStatus`) ne sont PAS
  * vidées : marquées par propriétaire (ownsQueuedEntry), elles attendent A.
  * Appelé par la déconnexion (js/auth.js). Ne touche ni au profil local ni aux
@@ -1443,6 +1450,12 @@ function _queuePendingSession(session, { withItsDay = false } = {}) {
 export function clearAccountLocalState() {
   localStorage.removeItem("streakRecovery");
   localStorage.removeItem(DAY_RESULTS_KEY);
+  Object.keys(localStorage)
+    .filter((k) => /^(dailyDone|gameId|gameLogged|gameDay|guessLog)_/.test(k))
+    .forEach((k) => localStorage.removeItem(k));
+  [MODE_STATE_KEYS, MODE_STATE_KEYS_EXPERT]
+    .flatMap((table) => Object.values(table).flat())
+    .forEach((k) => localStorage.removeItem(k));
   for (const isExpert of [false, true]) {
     let raw = null;
     try {
