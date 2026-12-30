@@ -315,6 +315,19 @@ export function isGameLogged(scope) {
 }
 
 /**
+ * Vrai si la partie DU JOUR de ce mode est déjà enregistrée, même si une autre a
+ * été lancée depuis : sa cible est connue, un nouveau tirage doit en prendre une autre.
+ */
+export function isDailyDone(scope) {
+  const today = parisDateKey();
+  return (
+    localStorage.getItem(`dailyDone_${scope}`) === today ||
+    // Partie enregistrée avant la 2.4, qui n'a pas laissé cette trace
+    (isGameLogged(scope) && currentGameDay(scope) === today)
+  );
+}
+
+/**
  * Marque la partie en cours comme enregistrée et rend son identifiant, à passer
  * en `clientSessionId` à buildGameSession().
  *
@@ -1317,12 +1330,10 @@ function _guessesForSession(result, targetName) {
 /**
  * Saves a completed game session.
  *
- * If the user is connected (window._personadleApi available + session active),
- * the session is posted directly to the backend.
- * On failure (offline, server error), it falls back to localStorage so it
- * can be synced later via api.stats.syncPending().
- *
- * If the user is not connected, the session is queued in localStorage only.
+ * The session always goes through the localStorage queue, then the queue is sent.
+ * One sender at a time (api.stats.syncPending()): the server takes the first session
+ * it RECEIVES for a mode as the daily one, so a slow request must not be overtaken.
+ * Whatever could not be sent (offline, guest, server error) stays queued.
  *
  * After saving, shows community stats in the victory box (if the backend is reachable).
  *
@@ -1331,27 +1342,23 @@ function _guessesForSession(result, targetName) {
 export async function savePendingSession(session) {
   const api = window._personadleApi;
 
-  if (api) {
-    try {
-      // Le serveur tient la première partie REÇUE d'un mode pour celle du jour
-      // (is_daily). Si une partie plus ancienne attend en file, celle-ci passe derrière.
-      if (_hasEarlierQueued(session)) {
-        _queuePendingSession(session, { withItsDay: true });
-        await api.stats.syncPending();
-        // Un envoi déjà en cours a pu finir sans elle : un second passage la prend
-        if (_hasEarlierQueued(session)) await api.stats.syncPending();
-      } else {
-        await api.stats.postSession(session);
-        // Success — also sync any previously queued offline sessions
-        await api.stats.syncPending();
-      }
-    } catch (err) {
-      if (err?.status === 409) return; // Session already recorded (e.g. challenge replay)
-      // Offline or other server error — queue to localStorage for later sync
-      _queuePendingSession(session);
+  let queued = true;
+  try {
+    _queuePendingSession(session, { withItsDay: !!api });
+  } catch {
+    queued = false; // stockage plein ou bloqué : il reste l'envoi direct
+  }
+  try {
+    if (api && queued) {
+      // Un envoi déjà en cours a lu la file avant cette partie : un second passage la prend
+      const wasSending = api.stats._syncLock;
+      await api.stats.syncPending();
+      if (wasSending) await api.stats.syncPending();
+    } else if (api) {
+      await api.stats.postSession(session);
     }
-  } else {
-    _queuePendingSession(session);
+  } catch {
+    // Hors ligne ou erreur serveur : la partie est en file, le prochain envoi la prendra
   }
 
   // Always try to show community stats (silent fail if offline).
@@ -1401,11 +1408,6 @@ const _sameDailySlot = (a, b) =>
   a.played_date === b.played_date &&
   !!a.is_expert === !!b.is_expert;
 
-function _hasEarlierQueued(session) {
-  const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
-  return pending.some((s) => _sameDailySlot(s, session));
-}
-
 /**
  * @param {object} session
  * @param {{withItsDay?: boolean}} [o] true = la partie et celles de son mode ce jour-là
@@ -1431,6 +1433,8 @@ function _queuePendingSession(session, { withItsDay = false } = {}) {
  *   - les cases de défi actives (normal et Expert), filtres de l'expéditeur
  *     rendus et état du mode purgé — B aurait joué la cible du défi de A, partie
  *     comptée ni comme défi (403 sur le message de A) ni comme partie du jour.
+ *   - les résultats du jour (`dailyResults`) — « Partager ma journée » de B montrait
+ *     les parties de A.
  * Les files hors ligne (`pendingSessions`, `pendingChallengeStatus`) ne sont PAS
  * vidées : marquées par propriétaire (ownsQueuedEntry), elles attendent A.
  * Appelé par la déconnexion (js/auth.js). Ne touche ni au profil local ni aux
@@ -1438,6 +1442,7 @@ function _queuePendingSession(session, { withItsDay = false } = {}) {
  */
 export function clearAccountLocalState() {
   localStorage.removeItem("streakRecovery");
+  localStorage.removeItem(DAY_RESULTS_KEY);
   for (const isExpert of [false, true]) {
     let raw = null;
     try {

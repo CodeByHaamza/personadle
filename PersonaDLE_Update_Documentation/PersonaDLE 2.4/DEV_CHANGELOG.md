@@ -32,15 +32,23 @@
   (le filtre passe maintenant par `newRound()`, comme le bouton Rejouer).
 - **Émoji** : `resetGame()` efface l'état « partie finie ». Sinon le rechargement suivant affichait la réponse
   de la nouvelle cible et enregistrait une victoire que personne n'avait jouée.
-- **File hors ligne** : une partie du même mode et du même jour déjà en file part avant la suivante. Le serveur
-  prend la première reçue pour celle du jour (`is_daily`).
+- **Envoi des parties** : une partie terminée passe toujours par la file locale, vidée par un seul envoi à la
+  fois (`savePendingSession()` → `syncPending()`). Le serveur prend la première reçue pour celle du jour
+  (`is_daily`) : une requête lente ne peut plus être doublée par la partie suivante, et fermer la page
+  pendant l'envoi ne perd plus rien. Délai de 20 s par requête ; hors ligne, 401 ou 403, le lot s'arrête à la
+  première erreur (un visiteur n'envoie qu'une requête par partie).
 - **Codes événement** : le quotidien Discord annonce aussi ceux qui donnent un titre, seul ou avec un badge.
 - **Page classement** : une réponse dépassée par un autre clic est ignorée (elle faussait les flèches ▲▼), et les
   amitiés n'ont plus de flèche comparée à un rang de joueur.
 - **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée. Un
   appel pendant un envoi attend sa fin au lieu de ne rien faire.
-- **All-Out Attack, Silhouette, Personae** : après un abandon par filtre, qui donne la réponse, la cible
-  suivante est tirée au hasard. Avant, le même personnage revenait.
+- **All-Out Attack, Silhouette, Personae** : une fois la partie du jour enregistrée (`isDailyDone()`), un
+  filtre changé tire au hasard. Avant, le personnage déjà révélé revenait.
+- **Déconnexion** : `dailyResults` est effacé, le compte suivant partageait la journée du précédent.
+- **Classement par période** : après minuit, l'API servait la veille jusqu'au passage du cron. Elle ne lit plus
+  que le cache de la période en cours (`personadle_leaderboard_period_start()`, partagée avec le cron), sinon
+  elle calcule en direct.
+- **Taux de victoire** : la moyenne du lissage porte sur les mêmes parties que la vue (`is_daily`).
 - **Admin** : le dernier code d'une récompense `manual` se désactive mais ne se supprime plus. Sans lui,
   `/unlock` la donnait à n'importe quel compte.
 - **058 se rejoue après le déploiement** (parties enregistrées entre-temps par l'ancien code).

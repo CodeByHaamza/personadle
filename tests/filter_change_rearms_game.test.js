@@ -57,6 +57,16 @@ describe("changement de filtre", () => {
     if (newRound !== -1) expect(filterCallbackBody(source)).not.toContain("resetGame(");
   });
 
+  // Deux changements de suite après la partie du jour : isGameLogged() ne connaît que
+  // la partie quittée, et la cible du jour, déjà jouée, revenait au second.
+  it.each(["alloutattack", "personae", "silhouette"])(
+    "%s : partie du jour déjà faite, on tire au hasard",
+    (mode) => {
+      const body = filterCallbackBody(readFileSync(join(ROOT, MODES[mode]), "utf8"));
+      expect(body).toMatch(/(resetGame|newRound)\(isDailyDone\(STATS_SCOPE\)\)/);
+    }
+  );
+
   it("alloutattack : ne retire plus la cible à la main (c'est ce qui sautait startGame)", () => {
     const body = filterCallbackBody(readFileSync(join(ROOT, MODES.alloutattack), "utf8"));
     expect(body).not.toContain("getBetterRandomCharacter(");

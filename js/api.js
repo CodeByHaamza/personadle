@@ -261,7 +261,14 @@ export const api = {
      * Enregistre une session de jeu terminée côté serveur.
      * @param {object} session - Objet buildGameSession()
      */
-    postSession: (session) => post("/sessions", session),
+    postSession: (session) =>
+      apiCall("/sessions", {
+        method: "POST",
+        body: JSON.stringify(session),
+        // Une requête qui ne répond jamais bloquerait toutes les parties suivantes.
+        // Renvoyée plus tard, elle n'est pas comptée deux fois (client_session_id).
+        signal: AbortSignal.timeout?.(20000),
+      }),
 
     /**
      * « Tes amis aujourd'hui » : première partie du jour de chaque ami sur un
@@ -362,6 +369,8 @@ export const api = {
 
           remaining.push(raw); // network/server error — keep for later
 
+          // Sans statut (hors ligne, délai dépassé), 401 ou 403 (visiteur, session
+          // expirée) : les suivantes échoueraient aussi.
           // 429 (rate limit) ou 5xx : le serveur demande d'ARRÊTER, pas de
           // réessayer avec l'élément suivant. Poursuivre la boucle relançait une
           // requête immédiatement, qui re-déclenchait un 429, et ainsi de suite
@@ -372,10 +381,10 @@ export const api = {
           //
           // On garde donc le reste SANS l'essayer : la file est conservée intacte
           // pour le prochain passage, quand la fenêtre de limitation sera écoulée.
-          if (e?.status === 429 || e?.status >= 500) {
+          if (!e?.status || [401, 403, 429].includes(e.status) || e.status >= 500) {
             remaining.push(...batch.slice(i + 1));
             console.warn(
-              `⚠️ Sync interrompue (${e.status}) — ${remaining.length} session(s) gardées pour plus tard`
+              `⚠️ Sync interrompue (${e?.status || "réseau"}) — ${remaining.length} session(s) gardées pour plus tard`
             );
             break;
           }

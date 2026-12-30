@@ -351,7 +351,7 @@ function buildEverExpertLeaderboard(PDO $pdo, string $mode, string $metric, int 
 {
     // Sert aussi la vue « parties du jour » du mode normal ($expert = false,
     // $dailyOnly = true, 2.4 lot 16) : même source (game_sessions), mêmes formules.
-    $prior     = personadle_leaderboard_prior($pdo, $mode, $expert);
+    $prior     = personadle_leaderboard_prior($pdo, $mode, $expert, $dailyOnly);
     $scoreExpr = personadle_ever_expert_score_expr($metric, $prior);
 
     // `streak` renvoie null ici volontairement (cf. leaderboard_metrics.php) : une
@@ -416,8 +416,8 @@ function buildEverExpertLeaderboard(PDO $pdo, string $mode, string $metric, int 
 
 /**
  * Leaderboard day/week/month depuis leaderboard_cache (cron horaire).
- * Fallback transparent sur game_sessions si le cache est vide (premier démarrage
- * ou cron pas encore exécuté).
+ * Fallback transparent sur game_sessions si le cache n'a rien pour la période en
+ * cours (premier démarrage, ou cron pas encore passé depuis minuit).
  */
 function buildPeriodLeaderboard(PDO $pdo, string $mode, string $period, string $metric, int $limit, int $offset, int $myId, bool $friendsOnly = false, bool $expertOnly = false): never
 {
@@ -434,12 +434,16 @@ function buildPeriodLeaderboard(PDO $pdo, string $mode, string $period, string $
           AND lc.period    = :period
           AND lc.metric    = :metric
           AND lc.is_expert = :expert
+          -- Entre minuit et le passage du cron, le cache est celui de la veille :
+          -- on passe alors au calcul en direct.
+          AND lc.period_start = :period_start
         ORDER BY lc.rank_position ASC
     ");
     $cacheStmt->bindValue(':mode',   $mode,   PDO::PARAM_STR);
     $cacheStmt->bindValue(':period', $period, PDO::PARAM_STR);
     $cacheStmt->bindValue(':metric', $metric, PDO::PARAM_STR);
     $cacheStmt->bindValue(':expert', $expertOnly ? 1 : 0, PDO::PARAM_INT);
+    $cacheStmt->bindValue(':period_start', personadle_leaderboard_period_start($period) . ' 00:00:00', PDO::PARAM_STR);
     $cacheStmt->execute();
     $cacheRows = $cacheStmt->fetchAll();
 
@@ -512,24 +516,8 @@ function buildPeriodLeaderboardLive(PDO $pdo, string $mode, string $period, stri
     // Littéral 0/1 issu d'un bool, jamais d'une chaîne de $_GET — cf. la
     // normalisation en tête de fichier.
     $expertFilter = 'AND gs.is_expert = ' . ($expertOnly ? 1 : 0);
-    // Calcul de la date de début de la fenêtre (Paris time)
-    $tz  = new DateTimeZone('Europe/Paris');
-    $now = new DateTime('now', $tz);
-    switch ($period) {
-        case 'day':
-            $startDate = $now->format('Y-m-d');
-            break;
-        case 'week':
-            // Lundi de la semaine courante
-            $now->modify('Monday this week');
-            $startDate = $now->format('Y-m-d');
-            break;
-        case 'month':
-            $startDate = $now->format('Y-m-01');
-            break;
-        default:
-            jsonError('Unknown period', 400);
-    }
+    $startDate = personadle_leaderboard_period_start($period);
+    if ($startDate === null) jsonError('Unknown period', 400);
 
     $modeFilter    = $mode === 'all' ? '' : 'AND gs.mode = ' . $pdo->quote($mode);
     $friendsFilter = buildFriendsClause($pdo, $friendsOnly, $myId);
@@ -561,7 +549,7 @@ function buildPeriodLeaderboardLive(PDO $pdo, string $mode, string $period, stri
     // api/cron/leaderboard.php. Les formules elles-mêmes vivent désormais dans
     // api/lib/leaderboard_metrics.php, partagées avec le cron : elles devaient
     // « rester identiques » des deux côtés, elles sont maintenant les mêmes.
-    $prior     = personadle_leaderboard_prior($pdo, $mode, $expertOnly);
+    $prior     = personadle_leaderboard_prior($pdo, $mode, $expertOnly, $dailyOnly);
     $scoreExpr = personadle_period_score_expr($metric, $prior);
     if ($scoreExpr === null) jsonError('Unknown metric', 400);
 

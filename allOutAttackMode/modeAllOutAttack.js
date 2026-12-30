@@ -25,6 +25,7 @@ import {
   setupExpertToggle,
   setGiveUpEnabled,
   startGame,
+  isDailyDone,
   isGameLogged,
   markGameLogged,
 } from "../js/gameCore.js";
@@ -841,9 +842,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     activeOpusFilters = newActive;
     if (newActive.length === 0) return;
     if (!getFilteredPersonas().length) return;
-    // Partie enregistrée (finie, ou abandonnée à l'instant) : sa réponse est connue,
+    // Partie du jour déjà enregistrée (finie ou abandonnée) : sa réponse est connue,
     // on en tire une autre. Sinon la cible du jour, re-tirée dans le nouveau pool.
-    resetGame(isGameLogged(STATS_SCOPE));
+    resetGame(isDailyDone(STATS_SCOPE));
   });
   activeOpusFilters = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après

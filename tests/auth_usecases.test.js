@@ -432,6 +432,17 @@ describe("déconnexion", () => {
     expect(JSON.parse(localStorage.getItem("streakRecovery") || "{}").previousStreak ?? 0).toBe(0);
   });
 
+  it("les résultats du jour du compte A ne sont pas partagés par le compte B", async () => {
+    localStorage.setItem(
+      "dailyResults",
+      JSON.stringify({ day: "2026-06-03", modes: { classic: { result: "win", attempts: 1 } } })
+    );
+    route("/auth/logout", res(200, { ok: true }));
+    clickLogout();
+    await vi.waitFor(() => expect(window._currentUser).toBeNull());
+    expect(localStorage.getItem("dailyResults")).toBeNull();
+  });
+
   it("le défi en cours du compte A (case activeChallenge) est libéré, ses filtres rendus", async () => {
     localStorage.setItem("filters_Classic", JSON.stringify(["P5"])); // filtres installés par le défi
     localStorage.setItem(
@@ -541,13 +552,13 @@ describe("session expirée pendant une partie", () => {
     expect(pending[0].target_name).toBe("Yu");
   });
 
-  it("409 (déjà enregistrée) : rien n'est mis en file, pas d'erreur", async () => {
+  it("409 (déjà enregistrée) : rien ne reste en file, pas d'erreur", async () => {
     route("/auth/me", res(200, { user: ME_USER }));
     await initAuth();
     const { buildGameSession, savePendingSession } = await import("../js/gameCore.js");
     route("/sessions", res(409, { error: "duplicate" }));
     await savePendingSession(buildGameSession({ mode: "classic", targetName: "Yu", result: "win", attempts: 3 }));
-    expect(localStorage.getItem("pendingSessions")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("pendingSessions"))).toEqual([]);
   });
 
   it("une partie du jour restée en file part AVANT le Rejouer du même mode", async () => {
