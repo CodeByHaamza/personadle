@@ -837,12 +837,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   // une partie terminée, la partie relancée gardait l'identifiant de la
   // précédente, isGameLogged() restait vrai, et sa victoire n'était jamais
   // enregistrée (stats, série, quête Expert — signalement joueur 2026-11).
-  // resetGame() sans `random` : la cible du jour, re-tirée dans le nouveau pool.
   const _filterApi = initFilterMenu("filters_AllOutAttack", ALL_OPUS, (newActive) => {
     activeOpusFilters = newActive;
     if (newActive.length === 0) return;
     if (!getFilteredPersonas().length) return;
-    resetGame();
+    // Partie enregistrée (finie, ou abandonnée à l'instant) : sa réponse est connue,
+    // on en tire une autre. Sinon la cible du jour, re-tirée dans le nouveau pool.
+    resetGame(isGameLogged(STATS_SCOPE));
   });
   activeOpusFilters = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après

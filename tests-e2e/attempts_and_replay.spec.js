@@ -138,6 +138,9 @@ test.describe("Après un changement de filtre", () => {
       await expect.poll(async () => (await parties(page)).length).toBe(1);
       expect((await parties(page))[0]).toMatchObject({ result: "giveup", target_name: visee });
 
+      // Le message d'abandon donne la réponse : la même cible serait un cadeau
+      expect(await cible(page, m)).not.toBe(visee);
+
       await page.keyboard.press("Escape");
       await proposer(page, await cible(page, m));
       await expect.poll(async () => (await parties(page)).length).toBe(2);

@@ -898,7 +898,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("personaeActiveFilters", ALL_OPUS, (newActive) => {
     activeFilters = newActive;
     if (newActive.length === 0) return;
-    resetGame();
+    // Partie enregistrée (finie, ou abandonnée à l'instant) : sa réponse est connue,
+    // on en tire une autre. Sinon la cible du jour, re-tirée dans le nouveau pool.
+    resetGame(isGameLogged(STATS_SCOPE));
   });
   activeFilters = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après

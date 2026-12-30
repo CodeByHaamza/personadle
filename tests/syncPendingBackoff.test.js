@@ -50,6 +50,28 @@ afterEach(() => {
   api.stats._syncLock = false;
 });
 
+describe("syncPending — partie ajoutée pendant l'envoi", () => {
+  it("la garde pour le passage suivant au lieu de l'écraser", async () => {
+    queue(1);
+    let finish;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((r) => (finish = () => r(reply(201)))))
+    );
+    const running = api.stats.syncPending();
+    await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
+
+    localStorage.setItem(
+      "pendingSessions",
+      JSON.stringify([...readQueue(), { mode: "music", client_session_id: "cid-late" }])
+    );
+    finish();
+    await running;
+    expect(readQueue().map((s) => s.client_session_id)).toEqual(["cid-late"]);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe("syncPending — plafond par passage", () => {
   it("n'envoie pas plus de 5 sessions d'un coup", async () => {
     // Le rate limit de POST /api/sessions (90 / 15 min) est PARTAGÉ avec les
@@ -123,7 +145,10 @@ describe("syncPending — arrêt sur 429 / 5xx", () => {
 
   it("s'arrête aussi sur une erreur serveur (503)", async () => {
     queue(4);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(503, { message: "Database unavailable" })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(reply(503, { message: "Database unavailable" }))
+    );
 
     await api.stats.syncPending();
 

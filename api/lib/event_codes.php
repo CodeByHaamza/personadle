@@ -46,6 +46,28 @@ function personadle_title_is_code_gated(PDO $pdo, string $titleSlug): bool
 }
 
 /**
+ * Ce code est-il le dernier à protéger une récompense `manual` ?
+ *
+ * Les deux gardes ci-dessus lisent les lignes de `event_codes`, actives ou non.
+ * Supprimer la dernière rouvrirait donc la récompense à tous par /unlock : ces
+ * codes se désactivent, ils ne se suppriment pas (DELETE /api/admin/event_codes).
+ */
+function personadle_code_is_last_guard(PDO $pdo, string $code): bool
+{
+    $stmt = $pdo->prepare(
+        "SELECT 1 FROM event_codes ec
+         LEFT JOIN badges b ON b.slug = ec.badge_id   AND b.condition_type = 'manual'
+         LEFT JOIN titles t ON t.slug = ec.title_slug AND t.condition_type = 'manual'
+         WHERE ec.code = ?
+           AND ((b.slug IS NOT NULL AND NOT EXISTS (SELECT 1 FROM event_codes o WHERE o.badge_id = ec.badge_id AND o.code <> ec.code))
+             OR (t.slug IS NOT NULL AND NOT EXISTS (SELECT 1 FROM event_codes o WHERE o.title_slug = ec.title_slug AND o.code <> ec.code)))
+         LIMIT 1"
+    );
+    $stmt->execute([$code]);
+    return (bool) $stmt->fetchColumn();
+}
+
+/**
  * Échange un code pour un joueur.
  *
  * Ne lève rien : renvoie un statut HTTP et, en cas de succès, ce qui a été accordé.

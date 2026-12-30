@@ -37,6 +37,12 @@
 - **Codes événement** : le quotidien Discord annonce aussi ceux qui donnent un titre, seul ou avec un badge.
 - **Page classement** : une réponse dépassée par un autre clic est ignorée (elle faussait les flèches ▲▼), et les
   amitiés n'ont plus de flèche comparée à un rang de joueur.
+- **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée.
+- **All-Out Attack, Silhouette, Personae** : après un abandon par filtre, qui donne la réponse, la cible
+  suivante est tirée au hasard. Avant, le même personnage revenait.
+- **Admin** : le dernier code d'une récompense `manual` se désactive mais ne se supprime plus. Sans lui,
+  `/unlock` la donnait à n'importe quel compte.
+- **058 se rejoue après le déploiement** (parties enregistrées entre-temps par l'ancien code).
 - « Evoker » ne se traduit pas en français : le badge s'appelle « Trois Evokers ».
 - Test : `tests-e2e/attempts_and_replay.spec.js` joue de vraies parties dans les six modes : première
   victoire, Rejouer, changement de filtre.

@@ -7,6 +7,7 @@
  */
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../lib/admin_validation.php';
+require_once __DIR__ . '/../lib/event_codes.php';
 
 $adminId = requireAdmin();
 
@@ -155,6 +156,10 @@ if ($method === 'DELETE') {
     $stmt = $pdo->prepare('SELECT code FROM event_codes WHERE code = ? LIMIT 1');
     $stmt->execute([$codeParam]);
     if (!$stmt->fetch()) jsonError('Code introuvable', 404);
+
+    if (personadle_code_is_last_guard($pdo, $codeParam)) {
+        jsonError('Seul code de cette récompense : le supprimer la donnerait à tous. Désactive-le plutôt.', 409);
+    }
 
     $pdo->prepare('DELETE FROM event_codes WHERE code = ?')->execute([$codeParam]);
 

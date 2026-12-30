@@ -25,6 +25,26 @@ const affiches = (page) =>
 const vrais = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("emojiExpert_targetEmoji")).emoji);
 
+/**
+ * Donne `combien` mauvaises réponses. La cible est écartée : en dur, un des noms
+ * finissait par ÊTRE la cible du jour, la partie se gagnait et le champ se bloquait.
+ */
+async function seTromper(page, cle, combien) {
+  const cible = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).nom, cle);
+  const faux = [
+    "Yukari Takeba",
+    "Junpei Iori",
+    "Akihiko Sanada",
+    "Mitsuru Kirijo",
+    "Chie Satonaka",
+    "Yosuke Hanamura",
+  ].filter((n) => n !== cible);
+  for (const nom of faux.slice(0, combien)) {
+    await page.locator("#textbar").fill(nom);
+    await page.locator("#guessButton").click();
+  }
+}
+
 test.describe("Émoji Expert — bascule", () => {
   test("le bouton mène à l'URL Expert et revient", async ({ page }) => {
     await page.goto(NORMAL);
@@ -55,10 +75,7 @@ test.describe("Émoji Expert — le leurre", () => {
     await page.waitForLoadState("networkidle");
 
     // On épuise les essais pour que toute la séquence soit révélée.
-    for (const nom of ["Yukari Takeba", "Junpei Iori", "Akihiko Sanada", "Mitsuru Kirijo"]) {
-      await page.locator("#textbar").fill(nom);
-      await page.locator("#guessButton").click();
-    }
+    await seTromper(page, "emojiExpert_targetEmoji", 4);
 
     const vus = await affiches(page);
     const reels = await vrais(page);
@@ -71,10 +88,7 @@ test.describe("Émoji Expert — le leurre", () => {
   test("le leurre ne change pas au rechargement", async ({ page }) => {
     await page.goto(EXPERT);
     await page.waitForLoadState("networkidle");
-    for (const nom of ["Yukari Takeba", "Junpei Iori"]) {
-      await page.locator("#textbar").fill(nom);
-      await page.locator("#guessButton").click();
-    }
+    await seTromper(page, "emojiExpert_targetEmoji", 2);
     const avant = await affiches(page);
 
     await page.reload();
@@ -88,10 +102,7 @@ test.describe("Émoji Expert — le leurre", () => {
   test("le mode normal n'affiche que de vrais émojis", async ({ page }) => {
     await page.goto(NORMAL);
     await page.waitForLoadState("networkidle");
-    for (const nom of ["Yukari Takeba", "Junpei Iori"]) {
-      await page.locator("#textbar").fill(nom);
-      await page.locator("#guessButton").click();
-    }
+    await seTromper(page, "targetEmoji", 2);
     const vus = await page.locator("#emojiDisplay .emoji-unit").allTextContents();
     const reels = await page.evaluate(
       () => JSON.parse(localStorage.getItem("targetEmoji")).emoji
@@ -116,28 +127,7 @@ test.describe("Émoji Expert — abandon", () => {
     await page.goto(EXPERT);
     await page.waitForLoadState("networkidle");
 
-    // Les noms sont filtrés sur la cible du jour : en dur, l'un d'eux finissait
-    // par ÊTRE la cible selon la date, la partie était gagnée avant la 5e erreur
-    // et #textbar se retrouvait désactivé — échec intermittent, sans rapport
-    // avec ce que le test vérifie.
-    const cible = await page.evaluate(
-      () => JSON.parse(localStorage.getItem("emojiExpert_targetEmoji")).nom
-    );
-    const faux = [
-      "Yukari Takeba",
-      "Junpei Iori",
-      "Akihiko Sanada",
-      "Mitsuru Kirijo",
-      "Chie Satonaka",
-      "Yosuke Hanamura",
-    ]
-      .filter((n) => n !== cible)
-      .slice(0, 5);
-
-    for (const nom of faux) {
-      await page.locator("#textbar").fill(nom);
-      await page.locator("#guessButton").click();
-    }
+    await seTromper(page, "emojiExpert_targetEmoji", 5);
     await page.locator("#giveUpButton").click();
 
     // La censure tombe : plus aucun intrus dans la séquence affichée.

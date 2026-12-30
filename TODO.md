@@ -4,7 +4,7 @@
 > produit sont dans [`ROADMAP.md`](ROADMAP.md), le détail des lots dans le `DEV_CHANGELOG.md` de la
 > version en cours. Une ligne cochée disparaît à la release suivante : l'historique git la garde.
 >
-> Vérifié le 2026-12-30 : 1877 tests Vitest (111 suites), 478 méthodes PHPUnit, 375 tests E2E,
+> Vérifié le 2026-12-30 : 1878 tests Vitest (111 suites), 479 méthodes PHPUnit, 375 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -22,8 +22,9 @@ merge `develop → main` déploie le code tout seul, **jamais la base** : les mi
 - [ ] **`061_persona_3_badges_titles.sql`** : trois badges et deux titres. Avant ou après, sans risque.
 - [ ] Les trois inscrites dans `schema_migrations` (DEPLOY.md § 4bis).
 - [ ] `npm run assets:stamp` sur `develop`, committé.
-- [ ] Merge `develop → main`, puis le cron du classement lancé une fois : le cache passe aux
-      « parties du jour ».
+- [ ] Merge `develop → main`, puis, une fois le nouveau code en ligne, **`058` rejouée** : l'ancien code
+      enregistrait encore des parties sans `is_daily` entre la migration et le déploiement.
+- [ ] Le cron du classement lancé une fois : le cache passe aux « parties du jour ».
 - [x] Animations `Elizabeth.webp`, `Wonder_SEES.webp` et `Anri_Lumina.webp` sur R2 (2026-12-29).
 - [x] Migrations rejouées sur le schéma réel de la prod, en préprod (2026-12-29).
 

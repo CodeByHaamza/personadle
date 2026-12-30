@@ -300,7 +300,6 @@ export const api = {
       // intactes, jusqu'à ce qu'il se reconnecte — sinon elles atterrissaient dans
       // les stats du compte connecté (le serveur ne connaît que le cookie).
       const ownsEntry = window._personadleOwnsQueuedEntry ?? (() => true);
-      const foreign = pending.filter((s) => !ownsEntry(s));
       const mine = pending.filter((s) => ownsEntry(s));
       if (!mine.length) {
         api.stats._syncLock = false;
@@ -348,7 +347,6 @@ export const api = {
       // priorité : mieux vaut résorber lentement que réintroduire des 429.
       const BATCH = 5;
       const batch = pending.slice(0, BATCH);
-      const deferred = pending.slice(BATCH);
 
       const remaining = [];
       for (let i = 0; i < batch.length; i++) {
@@ -383,9 +381,14 @@ export const api = {
           console.warn("⚠️ Session sync failed:", e.message);
         }
       }
+      // Une partie peut entrer dans la file pendant ces envois (savePendingSession) :
+      // on relit, et on ne retire que les parties réglées ici.
+      const kept = new Set(remaining.map((s) => s.client_session_id));
+      const settled = new Set(batch.map((s) => s.client_session_id).filter((id) => !kept.has(id)));
+      const now = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
       localStorage.setItem(
         "pendingSessions",
-        JSON.stringify([...remaining, ...deferred, ...foreign])
+        JSON.stringify(now.filter((s) => !settled.has(s.client_session_id)))
       );
       api.stats._syncLock = false;
     },
