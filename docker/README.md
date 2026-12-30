@@ -3,7 +3,7 @@
 # 🐳 Docker — Environnement de dev
 
 <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose">
-<img src="https://img.shields.io/badge/PHP-8.3%20%2B%20Apache-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
+<img src="https://img.shields.io/badge/PHP-8.2%20%2B%20Apache-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
 <img src="https://img.shields.io/badge/MariaDB-10.6-003545?style=for-the-badge&logo=mariadb&logoColor=white" alt="MariaDB">
 
 > **`make up` (ou `docker compose up -d`) — c'est tout ce qu'il faut pour démarrer.**
@@ -25,7 +25,7 @@ Ce dossier contient la configuration Docker pour lancer l'environnement de déve
 
 | Service      | Image            | Port local              | Description                                         |
 | ------------ | ---------------- | ----------------------- | --------------------------------------------------- |
-| `php`        | PHP 8.3 + Apache | `http://localhost:8080` | Le site complet + API REST                          |
+| `php`        | PHP 8.2 + Apache | `http://localhost:8080` | Le site complet + API REST                          |
 | `db`         | MariaDB 10.6     | `localhost:3307`        | Base de données (même version qu'en prod Hostinger) |
 | `phpmyadmin` | phpMyAdmin 5     | `http://localhost:8081` | Interface graphique pour la BDD                     |
 
@@ -167,7 +167,7 @@ Le fichier `.env` (copié depuis `.env.example`) contrôle les credentials et le
 ```
 docker/
 ├── php/
-│   ├── Dockerfile      ← Image PHP 8.3 + Apache + extensions
+│   ├── Dockerfile      ← Image PHP 8.2 + Apache + extensions
 │   ├── vhost.conf      ← VirtualHost Apache (AllowOverride All)
 │   └── php.ini         ← Surcharges PHP (sessions 30j, display_errors en dev)
 ├── mysql/

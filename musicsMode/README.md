@@ -19,7 +19,7 @@
 
 ---
 
-## 🎵 Catalogue — 85 titres répartis par opus
+## 🎵 Catalogue — 100 titres répartis par opus
 
 <table>
   <thead>
@@ -41,37 +41,37 @@
       <td><strong>P2</strong></td>
       <td><img src="database/img/P2IS.webp" alt="P2IS" width="60"/> <img src="database/img/P2EP.webp" alt="P2EP" width="60"/></td>
       <td>Persona 2 IS · EP</td>
-      <td>4</td>
+      <td>5</td>
     </tr>
     <tr>
       <td><strong>P3</strong></td>
       <td><img src="database/img/P3.webp" alt="P3" width="60"/> <img src="database/img/P3FES.webp" alt="P3FES" width="60"/> <img src="database/img/P3P.webp" alt="P3P" width="60"/> <img src="database/img/P3R.webp" alt="P3R" width="60"/></td>
       <td>P3 · P3 FES · P3P · P3 Reload</td>
-      <td>21</td>
+      <td>26</td>
     </tr>
     <tr>
       <td><strong>P4</strong></td>
       <td><img src="database/img/P4.webp" alt="P4" width="60"/> <img src="database/img/P4G.webp" alt="P4G" width="60"/> <img src="database/img/P4AU.webp" alt="P4AU" width="60"/> <img src="database/img/P4D.webp" alt="P4D" width="60"/></td>
       <td>P4 · P4 Golden · P4 Arena Ultimax · P4 Dancing</td>
-      <td>19</td>
+      <td>20</td>
     </tr>
     <tr>
       <td><strong>P5</strong></td>
       <td><img src="database/img/P5.webp" alt="P5" width="60"/> <img src="database/img/P5R.webp" alt="P5R" width="60"/> <img src="database/img/P5S.webp" alt="P5S" width="60"/> <img src="database/img/P5T.webp" alt="P5T" width="60"/></td>
       <td>P5 · P5 Royal · P5 Strikers · P5 Tactica</td>
-      <td>23</td>
+      <td>26</td>
     </tr>
     <tr>
       <td><strong>P5X</strong></td>
       <td><img src="database/img/P5X.webp" alt="P5X" width="60"/></td>
       <td>Persona 5: The Phantom X</td>
-      <td>8</td>
+      <td>9</td>
     </tr>
     <tr>
       <td><strong>PQ / PQ2</strong></td>
       <td><img src="database/img/PQ.webp" alt="PQ" width="60"/> <img src="database/img/PQ2.webp" alt="PQ2" width="60"/></td>
       <td>Persona Q · Persona Q2</td>
-      <td>5</td>
+      <td>9</td>
     </tr>
   </tbody>
 </table>
@@ -79,7 +79,7 @@
 > **Note** : Certaines chansons appartiennent à plusieurs opus (ex. _Aria of the Soul_ couvre
 > P3→P5X) — les comptages ci-dessus sont des totaux **distincts** par famille (une chanson
 > multi-opus n'est comptée qu'une fois dans chaque famille où elle apparaît), donc leur somme
-> dépasse le total réel de 85 titres.
+> dépasse le total réel de 100 titres.
 >
 > **Velvet Room** et **Collab ZUTOMAYO** ne sont **pas** des catégories d'opus filtrables — ce
 > sont juste des habillages visuels (`image: "Velvet.webp"` / `"Zutomayo.jpg"`) posés sur des
@@ -97,8 +97,7 @@ musicsMode/
 ├── music.css                 ← styles spécifiques (lecteur audio)
 ├── modeMusic.js              ← logique du jeu (module ES6)
 └── database/
-    ├── songs.js                ← base de données complète des chansons (85 titres)
-    ├── musicTitles.js          ← liste des titres (pour l'autocomplete)
+    ├── songs.js                ← base de données complète des chansons (100 titres)
     ├── img/                    ← pochettes d'album par jeu
     │   ├── P1.webp
     │   ├── P2IS.webp / P2EP.webp
@@ -110,7 +109,7 @@ musicsMode/
     │   ├── Velvet.webp
     │   └── Zutomayo.jpg        ← pochette spéciale collab ZUTOMAYO
     └── music/
-        └── song/               ← fichiers audio (.mp3, 86 fichiers)
+        └── song/               ← fichiers audio (.mp3, 100 fichiers)
 ```
 
 > **Philosophie du projet** : les fichiers `.mp3` sont **committés dans le dépôt Git** (pas

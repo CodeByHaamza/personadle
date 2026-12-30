@@ -1,6 +1,6 @@
 <!--
   Modèle de PR — PersonaDLE. Base : `develop` (jamais `main`, sauf release develop → main).
-  Les cases sont la Definition of Done de CLAUDE.md §13 : coche ce qui s'applique, supprime
+  Les cases sont la Definition of Done de CLAUDE.md §12 : coche ce qui s'applique, supprime
   le reste. Pas de signature d'outil dans le titre, le corps ou les commits (CLAUDE.md §4).
 -->
 
@@ -26,7 +26,7 @@
 - [ ] **Nouveau `.php` dans `api/user/` ou `api/admin/`** — sa `RewriteRule` dans le `.htaccess` du dossier
 - [ ] **PHP** — PDO préparé ligne par ligne sur le diff ; condition de déblocage vérifiée **côté serveur**
 - [ ] **i18n** — clé EN d'abord, puis les 5 autres langues ; textes de lore/noms non traduits
-- [ ] **Données de jeu** — `npm run data:check`, `pools:build` ; personas multi-wielders selon CLAUDE.md §4
+- [ ] **Données de jeu** — `npm run data:check`, `pools:build` ; personas multi-wielders vérifiés
 - [ ] **Assets** — restent dans le dépôt (jouable 100 % en local) ; AOA aussi uploadé sur R2
 - [ ] **État dérivé** (localStorage, cloud sync) — tous les chemins d'écriture de la source tracés, invalidation vérifiée
 - [ ] **Config partagée** (ports, env, CI) — vérifiée contre `docker-compose.yml` / `.env.example`

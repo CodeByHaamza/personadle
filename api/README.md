@@ -2,12 +2,12 @@
 
 # ⚙️ API REST
 
-<img src="https://img.shields.io/badge/PHP-8.3-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.3">
+<img src="https://img.shields.io/badge/PHP-8.2-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.2">
 <img src="https://img.shields.io/badge/MariaDB-10.6%2B-003545?style=for-the-badge&logo=mariadb&logoColor=white" alt="MariaDB">
 <img src="https://img.shields.io/badge/Auth-bcrypt%20%2B%20sessions-success?style=for-the-badge" alt="Auth">
 <img src="https://img.shields.io/badge/PDO-prepared%20only-blue?style=for-the-badge" alt="PDO">
 
-> **Backend REST PHP 8.3 — authentification, sessions, social, classements.**
+> **Backend REST PHP 8.2 — authentification, sessions, social, classements.**
 > Pas de JWT : sessions PHP `httpOnly`. Zéro concaténation SQL : PDO partout.
 
 </div>
@@ -44,14 +44,21 @@ api/
 ├── sessions.php            ← POST /api/sessions
 ├── sessions_today.php      ← GET /api/sessions_today (première partie du jour de mes amis)
 ├── community-stats.php     ← GET /api/community-stats
+├── client_errors.php       ← POST /api/client_errors (erreurs JavaScript des joueurs)
 ├── metrics.php             ← GET /api/metrics (totaux au format Prometheus, clé X-Metrics-Key)
 ├── .htaccess               ← Routing Apache
 │
 ├── lib/                    ← Logique pure/testable sans BDD, extraite des endpoints
-│   ├── admin_audit.php, admin_validation.php, authz.php, deletion_requests.php
-│   ├── error_log.php, format.php, friends.php, game_session.php, moderation.php
-│   ├── social_link.php, social_link_interaction.php, streak.php
-│   ├── streak_recovery.php, validation.php
+│   ├── Parties       : game_session.php, daily_target.php, streak.php, streak_recovery.php
+│   ├── Déblocages    : condition_check.php, unlock_reconcile.php, expert_unlocks.php, next_unlocks.php,
+│   │                   event_codes.php, worn_items.php
+│   ├── Classements   : leaderboard_metrics.php, weekly_podium.php, year_recap.php
+│   ├── Amis          : friends.php, social_link.php, social_link_interaction.php, social_link_xp_grant.php,
+│   │                   friend_gifts.php, pusher_auth.php, pusher_trigger.php
+│   ├── Fêtes, Discord : event_calendar.php, holiday_voices.php, full_moon.php, discord_webhook.php
+│   ├── Comptes       : authz.php, remember_tokens.php, password_reset.php, deletion_requests.php
+│   └── Exploitation  : error_log.php, client_errors.php, client_ip.php, moderation.php, outliers.php,
+│                       admin_audit.php, admin_validation.php, validation.php, format.php
 │
 ├── auth/                   ← Authentification
 │   ├── register.php        ← POST /api/auth/register
@@ -70,6 +77,11 @@ api/
 │   ├── list.php            ← GET /api/user/list (browse players)
 │   ├── search.php          ← GET /api/user/search?q=
 │   ├── holidays.php        ← GET /api/user/holidays
+│   ├── full_moon.php       ← GET /api/user/full_moon
+│   ├── year_recap.php      ← GET /api/user/year_recap
+│   ├── next_unlocks.php    ← GET /api/user/next-unlocks
+│   ├── expert_status.php   ← GET /api/user/expert-status
+│   ├── compendium.php      ← GET /api/user/compendium
 │   └── public.php          ← GET /api/user/public?code=|pseudo=|id=
 │
 ├── friends/                ← Système d'amis
@@ -118,10 +130,16 @@ api/
 │   ├── user_notices.php    ← GET / POST /api/admin/users/:id/notices
 │   ├── announcements.php   ← CRUD /api/admin/announcements[/:id]
 │   ├── settings.php        ← GET / PATCH /api/admin/settings (maintenance)
-│   └── anticheat.php       ← GET /api/admin/anticheat (écarts de cible groupés)
+│   ├── user_expert.php     ← GET / POST / DELETE /api/admin/users/:id/expert[/:mode]
+│   ├── user_streak.php     ← GET / PATCH /api/admin/users/:id/streak
+│   ├── user_challenges.php ← GET / PATCH / DELETE /api/admin/users/:id/challenges[/:msgId]
+│   ├── anticheat.php       ← GET /api/admin/anticheat (écarts de cible groupés)
+│   └── outliers.php        ← GET /api/admin/outliers (comptes hors norme)
 │
 └── cron/                   ← Tâches planifiées (auth par header X-Cron-Key, pas en query string)
     ├── leaderboard.php     ← Recalcul périodique du leaderboard_cache
+    ├── discord-daily.php   ← L'annonce du jour sur Discord
+    ├── discord_weekly.php  ← Le top 3 de la semaine sur Discord
     ├── hard-delete.php     ← Suppression RGPD définitive (J+30)
     └── purge-rate-limits.php ← Purge des fenêtres de rate-limit expirées
 ```
@@ -150,6 +168,7 @@ api/
 | `POST`  | `/api/sessions`        | Enregistrer une partie — calcule streaks, incrémente user_stats ; `guesses[]` optionnel (migration 041) |
 | `GET`   | `/api/sessions_today`  | `?mode=&expert=` — première partie du jour de chaque ami (résultat, essais, suite des essais) ; 403 `play_first` tant que la sienne n'est pas finie |
 | `GET`   | `/api/community-stats` | % joueurs ayant trouvé le personnage du jour                    |
+| `POST`  | `/api/client_errors`   | Une erreur JavaScript vue par un joueur, rangée dans le journal admin |
 | `GET`   | `/api/metrics`         | Totaux du site (parties, joueurs, journal, crons) en texte Prometheus — header `X-Metrics-Key` ; 403 tant que `METRICS_KEY` est vide |
 
 ### Utilisateur
@@ -164,6 +183,11 @@ api/
 | `GET`    | `/api/user/compare?friend_id=` | Comparaison stats + XP Social Link avec un ami (cooldown 72h) |
 | `POST`   | `/api/user/recover-streak`     | Restaurer une streak perdue (cooldown 60 jours enforced serveur) |
 | `GET`    | `/api/user/holidays`           | Fêtes en cours et à venir, avec l'avancement du joueur |
+| `GET`    | `/api/user/full_moon`          | Soirée de pleine lune : requête, avancement (`me` null si invité), classement |
+| `GET`    | `/api/user/year_recap?year=`   | Bilan annuel, le sien ou celui d'un autre (`&code=`)  |
+| `GET`    | `/api/user/next-unlocks?lang=` | Les récompenses les plus proches                      |
+| `GET`    | `/api/user/expert-status`      | État de déblocage des 6 Modes Expert                  |
+| `GET`    | `/api/user/compendium?code=`   | Tout ce qu'un joueur a accompli, daté (public)        |
 | `GET`    | `/api/user/list`               | Liste paginée de tous les joueurs                     |
 | `GET`    | `/api/user/search?q=`          | Recherche par pseudo ou code ami                      |
 | `GET`    | `/api/user/public?code=\|pseudo=\|id=` | Profil public (pseudo, avatar, border, badges, titre) |
@@ -204,17 +228,17 @@ api/
 | ------- | ------------------ | -------------------------------------- |
 | `GET`   | `/api/leaderboard` | Classement filtré, ma position incluse |
 
-Paramètres : `mode` · `period` (`day` / `week` / `month` / `ever`) · `metric` (`wins` / `winrate` / `streak` / `perfect` / `games`) · `friends_only` (0/1) · `limit` · `offset`
+Paramètres : `mode` · `period` (`day` / `week` / `month` / `ever`) · `metric` (`wins` / `winrate` / `streak` / `perfect` / `games`) · `expert` (0/1) · `scope` (`daily` par défaut, ou `all`) · `friends_only` (0/1) · `limit` · `offset`
 
-Réponse : `{ mode, period, metric, entries: [...], my_rank, count, offset, limit }`
+Réponse : `{ mode, period, metric, expert, scope, entries: [...], my_rank, count, offset, limit }`
 
 ### Badges, Wallpapers, Titres
 
 | Méthode | Endpoint             | Description                                            |
 | ------- | -------------------- | ------------------------------------------------------ |
-| `GET`   | `/api/badges`        | Catalogue complet (60 badges) + déblocages utilisateur |
-| `POST`  | `/api/badges/unlock` | Persiste le déblocage d'un badge (conditions vérifiées côté client, fire-and-forget) |
-| `POST`  | `/api/badges/redeem` | Echanger un code événement → débloquer un badge        |
+| `GET`   | `/api/badges`        | Catalogue complet + déblocages du joueur ; accorde au passage ce qui est dû |
+| `POST`  | `/api/badges/unlock` | Persiste le déblocage d'un badge (condition vérifiée côté serveur, 403 sinon) |
+| `POST`  | `/api/badges/redeem` | Echanger un code événement → débloquer un badge, un titre ou les deux |
 | `GET`   | `/api/wallpapers`    | Catalogue wallpapers disponibles                       |
 | `GET`   | `/api/titles`        | Catalogue titres                                       |
 | `POST`  | `/api/titles/unlock` | Débloquer un titre (conditions vérifiées côté serveur) |
@@ -241,6 +265,10 @@ Réponse : `{ mode, period, metric, entries: [...], my_rank, count, offset, limi
 | `GET / POST`          | `/api/admin/users/:id/notices`       | Messages de l'équipe envoyés à un joueur (+ lu / pas lu) |
 | `GET/POST/PATCH/DELETE` | `/api/admin/announcements[/:id]`   | Bandeau global (FR/EN, niveau, fenêtre, actif)           |
 | `GET / PATCH`         | `/api/admin/settings`                | Mode maintenance (`maintenance.enabled/message_fr/message_en/until`) |
+| `GET / POST / DELETE` | `/api/admin/users/:id/expert[/:mode]` | Modes Expert d'un joueur : voir, accorder, retirer      |
+| `GET / PATCH`         | `/api/admin/users/:id/streak`        | Voir ou corriger la série d'un joueur                    |
+| `GET / PATCH / DELETE`| `/api/admin/users/:id/challenges[/:msgId]` | Défis d'un joueur, envoyés et reçus                |
+| `GET`                 | `/api/admin/outliers`                | `?days=` — comptes hors norme : des signaux, jamais une sanction |
 | `GET`                 | `/api/admin/anticheat`               | `?days=7..365` — écarts de cible du jour groupés par joueur |
 
 ---
@@ -268,7 +296,7 @@ Sécurité activée automatiquement :
 - **CORS** : whitelist d'origines exactes (pas de wildcard quand `credentials: include`)
 - **Headers** : `Content-Security-Policy`, `Strict-Transport-Security` (prod), `X-Frame-Options`, `X-Content-Type-Options`
 - **Maintenance** : `personadle_maintenance_gate()` (lib/moderation.php, appelé en fin de bootstrap) répond **503 `{"error":"maintenance"}`** à tout endpoint quand `site_settings.maintenance_enabled = 1` — sauf `auth/(me|login|logout)`, `metrics`, `admin/`, `cron/`, CLI, et les admins connectés (flag mis en cache 60 s en session)
-- **Rate limiting** : table SQL `rate_limits` (helper `rateLimit()`, partagé entre instances) — login 5/15 min (50 hors prod), register 5/15 min (50 hors prod), sessions 15/15 min, friends-add 10/15 min, social-link-interact 30/15 min, messages-send 20/15 min
+- **Rate limiting** : table SQL `rate_limits` (helper `rateLimit()`, partagé entre instances) — login 5/15 min (50 hors prod), register 5/15 min (50 hors prod), sessions 90/15 min, friends-add 10/15 min, social-link-interact 30/15 min, messages-send 20/15 min
   - La clé par IP vient de `getClientIp()` → `REMOTE_ADDR`. **`X-Forwarded-For` n'est jamais lu** tant que `REMOTE_ADDR` n'est pas listé dans `TRUSTED_PROXIES` (`api/config.php`, vide par défaut) : un header client validé sur sa forme ne prouve rien sur sa provenance, et le faire varier suffisait à repartir d'un compteur neuf (corrigé le 2026-09-09, cf. `api/lib/client_ip.php`)
 - **Erreurs** : `display_errors` coupé en prod (`log_errors` seul) — pas de fuite de stack trace
 
@@ -315,6 +343,8 @@ Les migrations sont des fichiers SQL numérotés. Elles sont **incrémentales**.
 | Script                        | Fréquence recommandée | Rôle                                                     |
 | ------------------------------ | --------------------- | -------------------------------------------------------- |
 | `cron/leaderboard.php`        | Toutes les heures     | Recalcul `leaderboard_cache` (mode × période × métrique) |
+| `cron/discord-daily.php`      | Quotidien à 6h UTC    | L'annonce du jour, la voix des fêtes, la pleine lune     |
+| `cron/discord_weekly.php`     | Dimanche à 20h UTC    | Le top 3 de la semaine                                   |
 | `cron/hard-delete.php`        | Quotidien à 3h        | Suppression définitive comptes RGPD après J+30           |
 | `cron/purge-rate-limits.php`  | Quotidien à 4h        | Purge des fenêtres de rate-limit expirées                 |
 

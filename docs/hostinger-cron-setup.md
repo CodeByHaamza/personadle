@@ -7,13 +7,13 @@
 
 ## Authentification
 
-Les 3 endpoints cron partagent le même secret, envoyé dans le header
+Les endpoints cron partagent le même secret, envoyé dans le header
 `X-Cron-Key` (et non en query string `?key=` — une query string finit en
 clair dans les logs d'accès HTTP du serveur/proxy, pas un header).
 
-## Hostinger cPanel → Cron Jobs
+## hPanel → Avancé → Tâches Cron
 
-Créer une tâche par script ci-dessous (menu "Cron Jobs", section "Advanced").
+Créer une tâche par script ci-dessous.
 
 ### 1. Leaderboard cache — toutes les heures
 
@@ -41,33 +41,29 @@ curl -s -H "X-Cron-Key: VOTRE_CRON_SECRET" "https://personadle.net/api/cron/purg
 
 ### 4. Annonce Discord du daily — une fois par jour
 
-Fréquence : **Daily at 00:05** (heure de Paris) — juste après le reset du jeu.
+Fréquence : **`0 6 * * *`** (le serveur est en UTC : 8 h à Paris l'été, 7 h l'hiver). Le matin et non à
+minuit : personne ne joue à cette heure-là, et la mention 🔔 Daily réveillait les gens.
 
 ```bash
 curl -s -H "X-Cron-Key: VOTRE_CRON_SECRET" "https://personadle.net/api/cron/discord-daily.php" > /dev/null 2>&1
 ```
 
-Prérequis : `DISCORD_DAILY_WEBHOOK` défini dans `api/config.php` (webhook
-Morgana du salon `#🎲┃daily-personadle`).
+Prérequis : `DISCORD_DAILY_WEBHOOK` dans `api/config.php`. C'est aussi ce message qui porte la voix des
+fêtes, la requête de pleine lune (veille et jour même) et son podium (lendemain).
 
-**À créer à la main dans hPanel → Avancé → Tâches Cron.** `crontab` n'existe
-pas sur cet hébergement, la tâche ne peut pas être posée en SSH.
+### 5. Top 3 de la semaine sur Discord
 
-⚠️ **Planifier `5 0 * * *`, surtout pas `5 22 * * *`.** Le serveur tourne en
-UTC. Une heure « convertie » pour tomber à 00:05 Paris en été publierait
-l'annonce à 23:05 Paris en hiver — donc **avant** le reset de minuit, avec le
-puzzle de la veille.
+Fréquence : **`0 20 * * 0`** (dimanche, 20 h UTC).
 
-`5 0 * * *` fait tomber l'annonce entre 01:05 et 02:05 heure de Paris selon la
-saison. C'est plus tard qu'idéal, mais toujours **après** le reset, ce qui est
-la seule contrainte qui compte. Le script calcule sa date en `Europe/Paris`,
-donc le contenu reste correct quelle que soit l'heure de déclenchement.
+```bash
+curl -s -H "X-Cron-Key: VOTRE_CRON_SECRET" "https://personadle.net/api/cron/discord_weekly.php" > /dev/null 2>&1
+```
 
-Tant que cette tâche n'existe pas, rien ne se poste automatiquement.
+Prérequis : `DISCORD_WEEKLY_WEBHOOK` ; à défaut, il poste sur le webhook du quotidien.
 
-**Pour affiner ensuite :** l'horodatage du premier message automatique sur
-Discord révèle si hPanel raisonne en UTC ou en heure de Paris. Avec cette
-information, on peut resserrer à 00:05 pile.
+⚠️ Tous ces crons se créent à la main dans hPanel → Avancé → Tâches Cron : `crontab` n'existe pas sur cet
+hébergement, et une liste vide en SSH ne prouve rien. Pour savoir si l'un tourne, lire ses traces dans la
+table `error_log`.
 
 Remplacer `VOTRE_CRON_SECRET` par la valeur de `CRON_SECRET` dans `api/config.php`.
 
