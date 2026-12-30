@@ -186,6 +186,25 @@ describe("initFullMoon", () => {
     expect(await visit(friends), "fermée sans choisir").toBe(true);
   });
 
+  it("suit une partie finie ailleurs entre les deux lectures", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-22T20:00:00Z") });
+    window._personadleApi.friends.list.mockResolvedValue({ friends });
+    fullMoon.mockResolvedValueOnce(state()).mockResolvedValueOnce(state({ me: done }));
+    let open = initFullMoon();
+    await vi.advanceTimersByTimeAsync(3000);
+    await open;
+    expect(localStorage.getItem("fullMoonSeen")).toBe("2027-01-22:done");
+    $(".moon-close").click();
+
+    fullMoon
+      .mockResolvedValueOnce(state({ me: done }))
+      .mockResolvedValueOnce(state({ me: claimed }));
+    open = initFullMoon();
+    await vi.advanceTimersByTimeAsync(3000);
+    await open;
+    expect($("#fullMoon"), "récompense donnée ailleurs").toBeNull();
+  });
+
   // En dernier : l'ouverture à la main vaut pour toute la vie de la page
   it("ne revient pas toute seule quand le joueur vient de l'ouvrir et de la fermer", async () => {
     fullMoon.mockResolvedValue(state({ date: "2027-01-22" }));

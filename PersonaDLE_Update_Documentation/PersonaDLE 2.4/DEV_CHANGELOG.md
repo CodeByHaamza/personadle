@@ -48,6 +48,7 @@
   chargement gardait l'ancien objet `profile` ; si le serveur lui répondait après la synchro, elle redessinait
   la page avec ce profil vide. `_applyCloudToUI()` remplit désormais le même objet. C'était aussi la cause des
   échecs intermittents de `badges_reorder` et `profile_no_overwrite` en CI.
+  Un badge ou un titre accordé pendant cette synchro n'est plus compté deux fois.
 - **`GET /api/user/full_moon?brief=1`** : la vérification faite à chaque visite de l'accueil ne charge plus
   le classement ni ses avatars, demandés seulement quand la fenêtre s'ouvre.
 - **Fenêtre de pleine lune** : elle ne se pose plus par-dessus le bilan annuel, et ne revient pas toute seule

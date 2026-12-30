@@ -17,6 +17,7 @@ import {
   syncBadgesWithBackend,
   trackUniqueDay,
   checkSocialBadges,
+  forceCheckBadges,
 } from "../profile/badges/badgesManager.js";
 
 function baseProfile(overrides = {}) {
@@ -721,6 +722,20 @@ describe("checkBadgesAfterGame — le serveur a le dernier mot", () => {
     await checkBadgesAfterGame();
 
     expect(badgesEnregistres()).toContain("ace_defective");
+  });
+
+  it("ne le compte pas deux fois quand la synchro l'ajoute pendant la réponse", async () => {
+    const profile = baseProfile({ stats: { giveups: 10 } });
+    const unlock = vi.fn(async (id) => {
+      profile.badges.push(id);
+    });
+    window._personadleApi = { badges: { unlock } };
+
+    forceCheckBadges(profile, vi.fn());
+    await vi.waitFor(() => expect(profile.badges).toContain("ace_defective"));
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(profile.badges).toEqual([...new Set(profile.badges)]);
   });
 
   it("garde le badge sur une erreur serveur (5xx), qui n'est pas un avis non plus", async () => {

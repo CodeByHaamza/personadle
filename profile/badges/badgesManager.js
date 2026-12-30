@@ -623,7 +623,8 @@ async function checkAndUnlockBadges(profile, saveProfile) {
   for (const badge of candidats) {
     if (await serveurAccordeBadge(badge.id)) {
       console.log(`🎉 Badge unlocked: ${badge.name} (${badge.id})`);
-      profile.badges.push(badge.id);
+      // La synchro du profil a pu l'ajouter pendant la réponse
+      profile.badges = [...new Set([...(profile.badges ?? []), badge.id])];
       accordes.push(badge);
     }
   }
