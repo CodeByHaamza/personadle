@@ -55,6 +55,19 @@ function _read(storage, key) {
 }
 
 /**
+ * Retire les vues d'un jour, d'une semaine ou d'un mois terminés : leur clé ne resservira
+ * jamais, et elles s'accumulaient jusqu'à remplir le stockage dont le jeu a besoin.
+ */
+function _dropPastPeriods(storage, today) {
+  const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
+  for (const k of keys) {
+    if (!k?.startsWith(RANK_BASELINE_PREFIX)) continue;
+    const [, , period, instance] = k.split("|"); // l'ordre de viewKey()
+    if (instance !== periodInstance(period, today)) storage.removeItem(k);
+  }
+}
+
+/**
  * Écart de rang d'un joueur : positif = il a monté. null = rien à comparer
  * (pas de référence, ou joueur absent de la référence).
  */
@@ -88,6 +101,7 @@ export function takeBaseline(
       if (Number.isInteger(r?.user_id) && Number.isInteger(r?.rank)) ranks[r.user_id] = r.rank;
     }
     try {
+      _dropPastPeriods(storage, parisDateKey(new Date(now)));
       storage.setItem(key, JSON.stringify({ at: now, ranks, prev: before }));
     } catch {
       /* stockage plein : pas de flèches la prochaine fois, rien de cassé */

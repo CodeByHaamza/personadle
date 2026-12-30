@@ -141,7 +141,7 @@ if ($method === 'POST' && $slIdx !== false
     $pdo->beginTransaction();
     try {
         $isMoon  = $actionType === 'full_moon';
-        $refusal = $isMoon ? personadle_moon_refusal($pdo, $authId, $today) : null;
+        $refusal = $isMoon ? personadle_moon_refusal($pdo, $authId, $friendId, $today) : null;
         if ($refusal !== null) {
             $pdo->rollBack();
             jsonError($refusal[1], $refusal[0]);

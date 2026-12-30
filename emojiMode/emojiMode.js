@@ -628,7 +628,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("filters_Emoji", ALL_OPUS, (newActive) => {
     activeOpus = newActive;
     if (newActive.length === 0) return;
-    resetGame(true);
+    resetGame(midGameGuard.drawsAtRandom());
   });
   activeOpus = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
@@ -722,7 +722,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.removeItem(EXPERT.key("attemptsEmoji"));
     // Le réarmement de l'enregistrement est dans resetGame() — commun aux quatre
     // chemins de nouvelle partie (Replay, minuit, retour d'onglet, filtres).
-    resetGame(true);
+    resetGame(midGameGuard.drawsAtRandom());
   });
 
   // ── Daily reset ──

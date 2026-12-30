@@ -36,14 +36,25 @@
   fois (`savePendingSession()` → `syncPending()`). Le serveur prend la première reçue pour celle du jour
   (`is_daily`) : une requête lente ne peut plus être doublée par la partie suivante, et fermer la page
   pendant l'envoi ne perd plus rien. Délai de 20 s par requête ; hors ligne, 401 ou 403, le lot s'arrête à la
-  première erreur (un visiteur n'envoie qu'une requête par partie).
+  première erreur (un visiteur n'envoie qu'une requête par partie). Une partie Expert refusée parce que
+  l'Expert n'est pas ouvert (403 `expert_locked`) passe en fin de file sans arrêter les autres.
+- **`is_daily`** : la ligne du joueur est verrouillée avant de chercher une partie plus ancienne. Deux appareils
+  qui vidaient leur file ensemble avaient chacun leur « première partie du jour », et des envois échouaient en
+  interblocage (mesuré : 7 sur 24).
+- **Pleine lune** : deux amis qui se choisissent au même instant provoquaient un interblocage (500 pour l'un).
+  Les deux lignes sont verrouillées dans l'ordre des id.
+- **Flèches ▲▼** : les références des jours, semaines et mois passés sont effacées du navigateur.
+- **Import à l'inscription** (`/api/user/migrate`) : plus de badge réservé à un code, de partie à une date à
+  venir, ni de partie Expert rangée dans le classement normal.
 - **Codes événement** : le quotidien Discord annonce aussi ceux qui donnent un titre, seul ou avec un badge.
 - **Page classement** : une réponse dépassée par un autre clic est ignorée (elle faussait les flèches ▲▼), et les
   amitiés n'ont plus de flèche comparée à un rang de joueur.
 - **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée. Un
   appel pendant un envoi attend sa fin au lieu de ne rien faire.
-- **All-Out Attack, Silhouette, Personae** : une fois la partie du jour enregistrée (`isDailyDone()`), un
-  filtre changé tire au hasard. Avant, le personnage déjà révélé revenait.
+- **La partie du jour d'abord** : dans les six modes, Rejouer et les filtres redonnent la cible du jour tant
+  qu'elle n'est pas enregistrée (`drawsAtRandom()`, js/filter_guard.js), et tirent au hasard ensuite. Avant, on pouvait relancer sans
+  jouer jusqu'à un personnage connu, qui comptait pour la partie du jour ; et après un abandon par filtre,
+  All-Out Attack, Silhouette et Personae redonnaient le personnage tout juste révélé.
 - **Déconnexion** : `dailyResults` est effacé, le compte suivant partageait la journée du précédent.
 - **Classement par période** : après minuit, l'API servait la veille jusqu'au passage du cron. Elle ne lit plus
   que le cache de la période en cours (`personadle_leaderboard_period_start()`, partagée avec le cron), sinon
@@ -56,8 +67,8 @@
 - Test : `tests-e2e/attempts_and_replay.spec.js` joue de vraies parties dans les six modes : première
   victoire, Rejouer, changement de filtre.
 
-Angle mort assumé : avant le premier essai, Rejouer et les filtres restent libres. On peut donc encore passer
-une cible sans l'avoir tentée.
+Angle mort assumé : chaque combinaison de filtres a sa cible du jour, et changer de filtre avant le premier
+essai reste libre.
 
 ## 2026-12-30 — Documentation remise à jour pour la 2.4
 

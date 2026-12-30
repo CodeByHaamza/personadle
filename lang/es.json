@@ -52,6 +52,7 @@
     "expert_unlocked_hint": "El botón ⚡ ya es tuyo.",
     "filter_midgame_confirm": "Cambiar los filtros ahora termina esta partida: contará como abandono en tus estadísticas. ¿Cambiar de todos modos?",
     "replay_midgame_confirm": "Volver a jugar ahora termina esta partida: contará como abandono en tus estadísticas. ¿Empezar otra de todos modos?",
+    "replay_daily_first": "Termina primero tu partida del día: después, «Reiniciar» lanzará otras.",
     "filter_midgame_done": "Partida contada como abandono — era {{target}}."
   },
   "modes": {

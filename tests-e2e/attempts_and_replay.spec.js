@@ -82,6 +82,22 @@ test.describe("Une victoire du premier coup compte 1 essai", () => {
 });
 
 test.describe("Rejouer en pleine partie", () => {
+  for (const m of MODES) {
+    test(`${m.mode} : la partie du jour d'abord, une autre ensuite`, async ({ page }) => {
+      await gotoSettled(page, m.path);
+      const duJour = await cible(page, m);
+      await page.locator("#resetButton").click();
+      expect(await cible(page, m), "pas encore jouée : la même revient").toBe(duJour);
+      await expect(page.locator("#textbar")).toBeEnabled();
+
+      await proposer(page, duJour);
+      await expect.poll(async () => (await parties(page)).length).toBe(1);
+      await page.locator("#resetButton").click();
+      await expect(page.locator("#textbar")).toBeEnabled();
+      expect(await cible(page, m), "jouée : une autre").not.toBe(duJour);
+    });
+  }
+
   for (const m of MODES.slice(0, 2)) {
     test(`${m.mode} : libre avant le premier essai, abandon ensuite`, async ({ page }) => {
       const messages = [];

@@ -52,6 +52,7 @@
     "expert_unlocked_hint": "Le bouton ⚡ est à toi.",
     "filter_midgame_confirm": "Changer de filtre maintenant met fin à cette partie : elle comptera comme un abandon dans tes stats. Changer quand même ?",
     "replay_midgame_confirm": "Rejouer maintenant met fin à cette partie : elle comptera comme un abandon dans tes stats. En lancer une nouvelle quand même ?",
+    "replay_daily_first": "Finis d'abord ta partie du jour : « Rejouer » en lancera d'autres ensuite.",
     "filter_midgame_done": "Partie comptée comme un abandon — c'était {{target}}."
   },
   "modes": {

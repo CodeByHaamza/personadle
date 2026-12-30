@@ -720,7 +720,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("filters_Classic", ALL_OPUS, (newActive) => {
     activeOpus = newActive;
     if (newActive.length === 0) return;
-    resetButton.click();
+    newRound(midGameGuard.drawsAtRandom());
   });
   // Synchronise activeOpus avec ce qu'initFilterMenu a chargé depuis localStorage
   activeOpus = _filterApi.getActive();
@@ -981,7 +981,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   };
   resetButton.addEventListener("click", () => {
-    if (midGameGuard.beforeReplay()) newRound(true);
+    if (midGameGuard.beforeReplay()) newRound(midGameGuard.drawsAtRandom());
   });
 
   // ── Daltonian mode toggle ──

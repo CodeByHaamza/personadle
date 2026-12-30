@@ -358,6 +358,7 @@ export const api = {
       const batch = pending.slice(0, BATCH);
 
       const remaining = [];
+      const locked = new Set();
       for (let i = 0; i < batch.length; i++) {
         const raw = batch[i];
         const session = normalize(raw);
@@ -368,6 +369,13 @@ export const api = {
           if (e?.status === 400) continue; // permanently invalid data — discard silently
 
           remaining.push(raw); // network/server error — keep for later
+
+          // Refus propre à cette partie (Expert pas encore débloqué, peut-être parce que
+          // la victoire qui l'ouvre attend derrière) : les suivantes, elles, peuvent passer.
+          if (e?.data?.code === "expert_locked") {
+            locked.add(raw.client_session_id);
+            continue;
+          }
 
           // Sans statut (hors ligne, délai dépassé), 401 ou 403 (visiteur, session
           // expirée) : les suivantes échoueraient aussi.
@@ -396,10 +404,15 @@ export const api = {
       // on relit, et on ne retire que les parties réglées ici.
       const kept = new Set(remaining.map((s) => s.client_session_id));
       const settled = new Set(batch.map((s) => s.client_session_id).filter((id) => !kept.has(id)));
-      const now = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
+      const now = JSON.parse(localStorage.getItem("pendingSessions") || "[]").filter(
+        (s) => !settled.has(s.client_session_id)
+      );
+      // Les parties verrouillées passent en fin de file, sinon cinq d'entre elles
+      // rempliraient chaque lot.
+      const isLocked = (s) => locked.has(s.client_session_id);
       localStorage.setItem(
         "pendingSessions",
-        JSON.stringify(now.filter((s) => !settled.has(s.client_session_id)))
+        JSON.stringify([...now.filter((s) => !isLocked(s)), ...now.filter(isLocked)])
       );
     },
     _syncLock: false,

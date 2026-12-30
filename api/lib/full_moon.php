@@ -154,15 +154,17 @@ function personadle_moon_claim(PDO $pdo, int $userId, string $date): ?array
 /**
  * Pourquoi l'XP de pleine lune est refusée : [code HTTP, message], ou null.
  * À appeler DANS la transaction du versement : la ligne du joueur est verrouillée, sinon deux
- * demandes simultanées vers deux amis passeraient toutes les deux.
+ * demandes simultanées vers deux amis passeraient toutes les deux. Celle de l'ami aussi, dans
+ * l'ordre des id : deux amis qui se choisissent au même instant se bloqueraient l'un l'autre
+ * (le message envoyé à l'ami a besoin de sa ligne).
  *
  * @return array{0:int, 1:string}|null
  */
-function personadle_moon_refusal(PDO $pdo, int $userId, DateTimeImmutable $today): ?array
+function personadle_moon_refusal(PDO $pdo, int $userId, int $friendId, DateTimeImmutable $today): ?array
 {
     $moon = personadle_moon_state($today);
     if ($moon['status'] === 'upcoming') return [403, 'The moon is not full'];
-    $pdo->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE')->execute([$userId]);
+    $pdo->prepare('SELECT id FROM users WHERE id IN (?, ?) ORDER BY id FOR UPDATE')->execute([$userId, $friendId]);
     if (personadle_moon_claim($pdo, $userId, $moon['date']) !== null) return [409, 'Request already rewarded'];
     [$request, $needed] = personadle_moon_request($moon['k']);
     return personadle_moon_progress($pdo, $userId, $moon['date'], $request) < $needed ? [403, 'Request not completed'] : null;

@@ -42,7 +42,6 @@ import {
   isChallengePlay,
   setGiveUpEnabled,
   startGame,
-  isDailyDone,
   isGameLogged,
   markGameLogged,
   expertContext,
@@ -899,9 +898,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("personaeActiveFilters", ALL_OPUS, (newActive) => {
     activeFilters = newActive;
     if (newActive.length === 0) return;
-    // Partie du jour déjà enregistrée (finie ou abandonnée) : sa réponse est connue,
-    // on en tire une autre. Sinon la cible du jour, re-tirée dans le nouveau pool.
-    resetGame(isDailyDone(STATS_SCOPE));
+    resetGame(midGameGuard.drawsAtRandom());
   });
   activeFilters = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
@@ -924,7 +921,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   guessBtn.addEventListener("click", handleGuess);
   resetBtn.addEventListener("click", () => {
-    if (midGameGuard.beforeReplay()) resetGame(true);
+    if (midGameGuard.beforeReplay()) resetGame(midGameGuard.drawsAtRandom());
   });
   giveUpBtn.addEventListener("click", giveUp);
 

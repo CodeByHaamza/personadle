@@ -4,7 +4,7 @@
 > produit sont dans [`ROADMAP.md`](ROADMAP.md), le détail des lots dans le `DEV_CHANGELOG.md` de la
 > version en cours. Une ligne cochée disparaît à la release suivante : l'historique git la garde.
 >
-> Vérifié le 2026-12-30 : 1892 tests Vitest (111 suites), 482 méthodes PHPUnit, 375 tests E2E,
+> Vérifié le 2026-12-30 : 1901 tests Vitest (111 suites), 482 méthodes PHPUnit, 382 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -61,6 +61,9 @@ merge `develop → main` déploie le code tout seul, **jamais la base** : les mi
 - [ ] **Personae et Musique ré-arment la partie du jour après un défi** : le défi efface la cible, le
       chargement suivant redonne celle du jour, déjà jouée, avec un nouvel identifiant. Elle compte une
       seconde fois dans « toutes les parties » (jamais dans celles du jour).
+- [ ] **L'import à l'inscription croit le navigateur** (`api/user/migrate.php`) : un visiteur peut avoir des
+      semaines de parties en file, on ne peut donc pas refuser les dates passées comme `api/sessions.php`.
+      Un profil fabriqué entrerait au classement ; le panneau « comptes hors norme » de l'admin le montre.
 - [ ] **`personadle_expert_stats_by_mode()` fait du N+1** : un recalcul de série par mode. À
       matérialiser si la page profil ralentit.
 - [ ] **Page Classique défilée de ~215 px au chargement en CI** (1280×720), jamais reproduit en local.

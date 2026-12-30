@@ -52,6 +52,7 @@
     "expert_unlocked_hint": "Il pulsante ⚡ ora è tuo.",
     "filter_midgame_confirm": "Cambiare i filtri ora termina questa partita: conterà come un abbandono nelle tue statistiche. Cambiare comunque?",
     "replay_midgame_confirm": "Rigiocare ora termina questa partita: conterà come un abbandono nelle tue statistiche. Iniziarne una nuova comunque?",
+    "replay_daily_first": "Finisci prima la partita del giorno: poi «Ricomincia» ne avvierà altre.",
     "filter_midgame_done": "Partita contata come abbandono — era {{target}}."
   },
   "modes": {

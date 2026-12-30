@@ -1707,7 +1707,7 @@ final class DatabaseIntegrationTest extends TestCase
         require_once __DIR__ . '/../../api/lib/social_link_interaction.php';
         [$a, $b, $c] = [$this->makeUser('ma'), $this->makeUser('mb'), $this->makeUser('mc')];
         $on     = fn(string $d) => new DateTimeImmutable("$d 21:00:00", new DateTimeZone('Europe/Paris'));
-        $refuse = fn(int $who, string $d) => personadle_moon_refusal(self::$pdo, $who, $on($d))[0] ?? null;
+        $refuse = fn(int $who, string $d) => personadle_moon_refusal(self::$pdo, $who, $who, $on($d))[0] ?? null;
         $won    = function (int $who, string $d): void {
             foreach (['Aigis', 'Koromaru', 'Ken Amada'] as $name) $this->winTarget($who, 'classic', $name);
             self::$pdo->prepare('UPDATE game_sessions SET played_date = ? WHERE user_id = ?')->execute([$d, $who]);

@@ -23,7 +23,6 @@ import {
   isChallengePlay,
   setGiveUpEnabled,
   startGame,
-  isDailyDone,
   isGameLogged,
   markGameLogged,
   expertContext,
@@ -736,9 +735,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const _filterApi = initFilterMenu("silhouetteActiveFilters", ALL_OPUS, (newActive) => {
     activeFilters = newActive;
     if (newActive.length === 0) return;
-    // Partie du jour déjà enregistrée (finie ou abandonnée) : sa réponse est connue,
-    // on en tire une autre. Sinon la cible du jour, re-tirée dans le nouveau pool.
-    newRound(isDailyDone(STATS_SCOPE));
+    newRound(midGameGuard.drawsAtRandom());
   });
   activeFilters = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
@@ -778,7 +775,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     resetGame(random);
   };
   resetBtn.addEventListener("click", () => {
-    if (midGameGuard.beforeReplay()) newRound(true);
+    if (midGameGuard.beforeReplay()) newRound(midGameGuard.drawsAtRandom());
   });
 
   // Bind autocomplete to the sorted persona name list

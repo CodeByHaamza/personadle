@@ -88,7 +88,8 @@ if (!in_array($mode, $validModes, true)) {
 // /api/user/expert-status, pour que l'écran ne puisse pas annoncer une règle
 // différente de celle appliquée ici.
 if ($isExpert && !personadle_is_expert_unlocked(pdo(), $userId, $mode)) {
-    jsonError("Expert mode is not unlocked yet for mode '{$mode}'.", 403);
+    // `code` : la file du client passe à la partie suivante au lieu de s'arrêter (js/api.js)
+    jsonErrorWith("Expert mode is not unlocked yet for mode '{$mode}'.", 403, ['code' => 'expert_locked']);
 }
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $playedDate)) {

@@ -17,7 +17,9 @@
  *
  * Même règle pour le bouton **Rejouer**, cliquable en pleine partie : sans elle, la
  * cible du jour ratée disparaissait et la partie rejouée devenait « la première du
- * jour », celle que compte le classement (game_sessions.is_daily).
+ * jour », celle que compte le classement (game_sessions.is_daily). Et avant le premier
+ * essai, Rejouer redonne la partie du jour tant qu'elle n'est pas faite
+ * (`drawsAtRandom()`) : sinon on relançait jusqu'à un personnage qu'on connaît.
  *
  * Ne déclenche rien : une partie pas commencée (0 essai), déjà finie ou déjà
  * enregistrée, une partie de défi (elle n'est jamais enregistrée en quotidien), un
@@ -30,6 +32,7 @@
 import {
   buildGameSession,
   isChallengePlay,
+  isDailyDone,
   isGameLogged,
   markGameLogged,
   savePendingSession,
@@ -44,7 +47,8 @@ function _t(key, fallback, vars) {
 
 /**
  * Crée les gardes d'un mode : `beforeFilterChange(next)` pour setBeforeChange()
- * (js/filterMenu.js), `beforeReplay()` pour le bouton Rejouer.
+ * (js/filterMenu.js), `beforeReplay()` pour le bouton Rejouer, et `drawsAtRandom()` pour
+ * la partie qui suit l'un ou l'autre.
  *
  * @param {object} o
  * @param {string}  o.scope      portée de stats du mode (STATS_SCOPE)
@@ -57,8 +61,9 @@ function _t(key, fallback, vars) {
  * @param {() => {attempts: number, gameOver: boolean, targetName: ?string,
  *                 filters?: string[], startedAt: number}} o.getState
  * @param {(msg: string) => boolean} [o.confirmFn]
- * @returns {{beforeFilterChange: (next: string[]) => boolean, beforeReplay: () => boolean}}
- *          vrai = l'action peut continuer
+ * @returns {{beforeFilterChange: (next: string[]) => boolean, beforeReplay: () => boolean,
+ *            drawsAtRandom: () => boolean}}
+ *          before… : vrai = l'action peut continuer
  */
 export function createMidGameGuard({
   scope,
@@ -109,7 +114,13 @@ export function createMidGameGuard({
     return true;
   };
 
+  // Partie du jour enregistrée (finie ou abandonnée) : sa réponse est connue, on tire
+  // autre chose. Sinon la cible du jour revient. Pendant un défi, au hasard : la donner
+  // là la gâcherait, une partie de défi n'est pas enregistrée.
+  const drawsAtRandom = () => isDailyDone(scope) || isChallengePlay(modeKey);
+
   return {
+    drawsAtRandom,
     beforeFilterChange: (next) => {
       if (!restartsWith(next)) {
         drawnWith ??= getState().filters ?? null;
@@ -123,6 +134,12 @@ export function createMidGameGuard({
       return ok;
     },
     beforeReplay: () => {
+      if (getState().attempts === 0 && !drawsAtRandom()) {
+        // Le mode va redonner la même cible : sans un mot, le bouton aurait l'air en panne
+        window.showToast?.(
+          _t("ui.replay_daily_first", "Play today's game first: “Replay” draws new ones after it.")
+        );
+      }
       const ok = leave(
         "ui.replay_midgame_confirm",
         "Replaying now ends this game: it will count as a give-up in your stats. Start a new one anyway?"

@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createMidGameGuard } from "../js/filter_guard.js";
 import { initFilterMenu } from "../js/filterMenu.js";
-import { startGame } from "../js/gameCore.js";
+import { markGameLogged, startGame } from "../js/gameCore.js";
 
 const SCOPE = "Classic";
 
@@ -134,6 +134,40 @@ describe("createMidGameGuard", () => {
     expect(guards({ ...state, gameOver: true }, never).beforeReplay()).toBe(true);
     expect(guards({ ...state, attempts: 0 }, never).beforeReplay()).toBe(true);
     expect(never).not.toHaveBeenCalled();
+  });
+});
+
+describe("drawsAtRandom — la partie du jour d'abord", () => {
+  const idle = { attempts: 0, gameOver: false, targetName: "Ann Takamaki" };
+
+  it("faux tant que la partie du jour n'est pas enregistrée, et Rejouer le dit", () => {
+    const g = guards(idle);
+    expect(g.beforeReplay()).toBe(true);
+    expect(g.drawsAtRandom()).toBe(false);
+    expect(window.showToast).toHaveBeenCalledOnce();
+  });
+
+  it("vrai ensuite, même après une nouvelle partie, et sans message", () => {
+    markGameLogged(SCOPE);
+    startGame(SCOPE);
+    const g = guards(idle);
+    expect(g.beforeReplay()).toBe(true);
+    expect(g.drawsAtRandom()).toBe(true);
+    expect(window.showToast).not.toHaveBeenCalled();
+  });
+
+  it("vrai dès l'abandon confirmé en pleine partie", () => {
+    const g = guards({ ...idle, attempts: 3 }, () => true);
+    g.beforeReplay();
+    expect(g.drawsAtRandom()).toBe(true);
+  });
+
+  it("vrai pendant un défi : la partie n'est pas enregistrée, elle gâcherait la cible du jour", () => {
+    localStorage.setItem("activeChallenge", JSON.stringify({ mode: "classic", target: "Joker" }));
+    const g = guards(idle);
+    g.beforeReplay();
+    expect(g.drawsAtRandom()).toBe(true);
+    expect(window.showToast).not.toHaveBeenCalled();
   });
 });
 

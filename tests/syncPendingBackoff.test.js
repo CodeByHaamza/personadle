@@ -165,6 +165,22 @@ describe("syncPending — arrêt sur 429 / 5xx", () => {
     expect(readQueue()).toHaveLength(5);
   });
 
+  it("une partie Expert verrouillée laisse passer les suivantes et va en fin de file", async () => {
+    // Hors ligne, la partie Expert peut précéder la victoire normale qui l'ouvre
+    queue(3);
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(reply(403, { error: "locked", code: "expert_locked" }))
+        .mockResolvedValueOnce(reply(201))
+        .mockResolvedValueOnce(reply(503))
+    );
+    await api.stats.syncPending();
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(readQueue().map((s) => s.client_session_id)).toEqual(["cid-2", "cid-0"]);
+  });
+
   it("vide la file quand tout passe", async () => {
     queue(3);
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(201)));

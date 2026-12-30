@@ -25,7 +25,6 @@ import {
   setupExpertToggle,
   setGiveUpEnabled,
   startGame,
-  isDailyDone,
   isGameLogged,
   markGameLogged,
 } from "../js/gameCore.js";
@@ -842,9 +841,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     activeOpusFilters = newActive;
     if (newActive.length === 0) return;
     if (!getFilteredPersonas().length) return;
-    // Partie du jour déjà enregistrée (finie ou abandonnée) : sa réponse est connue,
-    // on en tire une autre. Sinon la cible du jour, re-tirée dans le nouveau pool.
-    resetGame(isDailyDone(STATS_SCOPE));
+    resetGame(midGameGuard.drawsAtRandom());
   });
   activeOpusFilters = _filterApi.getActive();
   // Changer de filtre ou cliquer Rejouer en cours de partie = abandon, après
@@ -949,7 +946,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.removeItem(EXPERT.key("aoaAttempts"));
     localStorage.removeItem(EXPERT.key("aoaGameOver"));
     localStorage.removeItem(EXPERT.key("aoaForceReveal"));
-    resetGame(true); // true = random character, pas le daily
+    resetGame(midGameGuard.drawsAtRandom());
   });
 
   // ── Daily reset ──

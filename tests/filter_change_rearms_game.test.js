@@ -59,11 +59,16 @@ describe("changement de filtre", () => {
 
   // Deux changements de suite après la partie du jour : isGameLogged() ne connaît que
   // la partie quittée, et la cible du jour, déjà jouée, revenait au second.
-  it.each(["alloutattack", "personae", "silhouette"])(
-    "%s : partie du jour déjà faite, on tire au hasard",
-    (mode) => {
-      const body = filterCallbackBody(readFileSync(join(ROOT, MODES[mode]), "utf8"));
-      expect(body).toMatch(/(resetGame|newRound)\(isDailyDone\(STATS_SCOPE\)\)/);
+  // Avant cette partie, à l'inverse, on rejoue la cible du jour : Rejouer et filtres
+  // laissaient sinon tirer jusqu'à un personnage connu, compté pour la partie du jour.
+  it.each(Object.entries(MODES))(
+    "%s : au hasard seulement après la partie du jour",
+    (mode, file) => {
+      const source = readFileSync(join(ROOT, file), "utf8");
+      expect(filterCallbackBody(source)).toMatch(
+        /(resetGame|newRound)\(midGameGuard\.drawsAtRandom\(\)\)/
+      );
+      expect(source).not.toMatch(/(resetGame|newRound)\(true\)/);
     }
   );
 

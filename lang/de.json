@@ -52,6 +52,7 @@
     "expert_unlocked_hint": "Der ⚡-Button gehört jetzt dir.",
     "filter_midgame_confirm": "Wenn du jetzt die Filter änderst, endet diese Runde: Sie zählt in deinen Statistiken als Aufgabe. Trotzdem ändern?",
     "replay_midgame_confirm": "Wenn du jetzt neu startest, endet diese Runde: Sie zählt in deinen Statistiken als Aufgabe. Trotzdem neu starten?",
+    "replay_daily_first": "Beende zuerst deine Runde des Tages: Danach startet „Nochmal“ neue.",
     "filter_midgame_done": "Runde als Aufgabe gewertet — es war {{target}}."
   },
   "modes": {
