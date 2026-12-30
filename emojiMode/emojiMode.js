@@ -543,6 +543,11 @@ function resetGame(random = false) {
   // d'onglet et du changement de filtres — trois chemins où il était oublié, donc
   // où `isGameLogged()` restait vrai avec l'identifiant de la veille et où la
   // partie n'était plus jamais enregistrée.
+  // Exception : un filtre qui laisse la même cible avant le premier essai. Le leurre
+  // Expert est tiré de l'identifiant de la partie : un autre leurre donnerait l'intrus.
+  const untouched = attempts === 0 && !gameOver ? target?.nom : null;
+  const gameKey = `gameId_${STATS_SCOPE}`;
+  const sameGame = localStorage.getItem(gameKey);
   startGame(STATS_SCOPE);
   // Sinon le rechargement suivant prenait la nouvelle cible pour une partie finie :
   // réponse affichée, et une victoire que personne n'avait jouée.
@@ -579,6 +584,7 @@ function resetGame(random = false) {
     // ce que le serveur attend.
     target = dailyEmojiCharacter();
   }
+  if (sameGame && untouched && target?.nom === untouched) localStorage.setItem(gameKey, sameGame);
   if (target) localStorage.setItem(EXPERT.key("targetEmoji"), JSON.stringify(target));
   saveAttempts();
 

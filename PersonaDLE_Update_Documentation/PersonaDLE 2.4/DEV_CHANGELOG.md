@@ -45,18 +45,22 @@
   Les deux lignes sont verrouillées dans l'ordre des id.
 - **Flèches ▲▼** : les références des jours, semaines et mois passés sont effacées du navigateur.
 - **Import à l'inscription** (`/api/user/migrate`) : plus de badge réservé à un code, de partie à une date à
-  venir, ni de partie Expert rangée dans le classement normal.
+  venir ou aux essais négatifs, ni de partie Expert rangée dans le classement normal.
 - **Codes événement** : le quotidien Discord annonce aussi ceux qui donnent un titre, seul ou avec un badge.
 - **Page classement** : une réponse dépassée par un autre clic est ignorée (elle faussait les flèches ▲▼), et les
   amitiés n'ont plus de flèche comparée à un rang de joueur.
 - **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée. Un
   appel pendant un envoi attend sa fin au lieu de ne rien faire.
-- **La partie du jour d'abord** : dans les six modes, Rejouer et les filtres redonnent la cible du jour tant
-  qu'elle n'est pas enregistrée (`drawsAtRandom()`, js/filter_guard.js), et tirent au hasard ensuite. Avant, on pouvait relancer sans
+- **La partie du jour d'abord** : dans les six modes, tant qu'elle n'est pas enregistrée, Rejouer ne fait rien
+  avant le premier essai (un message le dit) et les filtres redonnent la cible du jour, sans nouveau flash
+  (Silhouette Expert) ni nouveau leurre (Émoji Expert) si elle n'a pas changé. Ensuite, tirage au hasard
+  (`drawsAtRandom()`, js/filter_guard.js). Avant, on pouvait relancer sans
   jouer jusqu'à un personnage connu, qui comptait pour la partie du jour ; et après un abandon par filtre,
   All-Out Attack, Silhouette et Personae redonnaient le personnage tout juste révélé.
-- **Déconnexion** : la journée de jeu est effacée (résultats, modes faits, parties en cours ou finies). Le compte
-  suivant voyait les ✓ et les réponses du précédent.
+- **Changement de compte** : la journée de jeu (résultats, modes faits, parties en cours ou finies) est effacée
+  quand un AUTRE compte se connecte (`claimDayState()`), qui voyait les ✓ et les réponses du précédent. Le même
+  compte retrouve la sienne : se déconnecter ne redonne pas la cible avec zéro essai.
+- **Ex æquo** : le cron les range par pseudo, comme le calcul en direct. Les rangs bougeaient d'une heure à l'autre.
 - **Plafond d'essais** : 200 partout (`api/sessions.php`). À 20 dans les modes normaux, une partie plus longue
   était refusée en 400, donc perdue.
 - **« Presque là »** suit le changement de langue et disparaît à la déconnexion.

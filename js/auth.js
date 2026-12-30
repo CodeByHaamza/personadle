@@ -36,7 +36,7 @@
 import { api, ApiError } from "./api.js";
 import { applySiteNotices } from "./site_notices.js";
 import { openModal, closeModal } from "./modal.js";
-import { clearAccountLocalState, ownsQueuedEntry } from "./gameCore.js";
+import { claimDayState, clearAccountLocalState, ownsQueuedEntry } from "./gameCore.js";
 
 // syncPending() (js/api.js) ne peut pas importer gameCore.js (cycle gameCore ↔ api,
 // cf. CLAUDE.md §4) : on lui passe le filtre de propriétaire par le même pont
@@ -174,6 +174,13 @@ export function resolveRegisterError(message) {
 // MISE À JOUR DE L'UI selon l'état de connexion
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** La page de jeu ouverte affiche encore la partie du compte précédent (claimDayState). */
+let _boardIsStale = false;
+
+function _reloadStaleBoard() {
+  if (_boardIsStale && document.getElementById("guessButton")) window.location.reload();
+}
+
 /**
  * Met à jour les éléments de la page qui dépendent de l'état connecté/déconnecté.
  *
@@ -202,6 +209,7 @@ export function updateAuthUI(user, authoritative = true, pusherConfig = null) {
   // Logged-out → remove user_id; getPlayerSeedId() will fall back to anonPlayerId
   if (user) {
     localStorage.setItem("playerUserId", String(user.id));
+    if (claimDayState(user.id)) _boardIsStale = true;
   } else if (authoritative) {
     localStorage.removeItem("playerUserId");
   }
@@ -335,6 +343,7 @@ function setupLoginForm() {
 
       // Synchroniser les sessions en attente accumulées en offline
       await api.stats.syncPending().catch(() => {});
+      _reloadStaleBoard();
     } catch (err) {
       // err peut ne pas être une ApiError (ex: réponse serveur vide/invalide qui fait
       // échouer un `const { user } = ...` en amont) — ne jamais afficher un message
@@ -455,6 +464,7 @@ function setupRegisterForm() {
       await migrateLocalStorageToCloud();
       localStorage.removeItem("_crInitDone");
       window.dispatchEvent(new CustomEvent("personadle:auth-login", { detail: { user } }));
+      _reloadStaleBoard();
     } catch (err) {
       // Voir commentaire équivalent dans setupLoginForm() plus haut.
       showAuthError(

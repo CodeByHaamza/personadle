@@ -432,19 +432,9 @@ describe("déconnexion", () => {
     expect(JSON.parse(localStorage.getItem("streakRecovery") || "{}").previousStreak ?? 0).toBe(0);
   });
 
-  it("les résultats du jour du compte A ne sont pas partagés par le compte B", async () => {
-    localStorage.setItem(
-      "dailyResults",
-      JSON.stringify({ day: "2026-06-03", modes: { classic: { result: "win", attempts: 1 } } })
-    );
-    route("/auth/logout", res(200, { ok: true }));
-    clickLogout();
-    await vi.waitFor(() => expect(window._currentUser).toBeNull());
-    expect(localStorage.getItem("dailyResults")).toBeNull();
-  });
-
-  it("la journée de jeu du compte A (modes faits, parties, essais) ne passe pas au compte B", async () => {
+  it("la journée de jeu suit le compte : gardée s'il revient, effacée pour un autre", async () => {
     const gone = [
+      "dailyResults",
       "dailyDone_Classic",
       "gameId_Classic",
       "gameLogged_Classic",
@@ -456,11 +446,19 @@ describe("déconnexion", () => {
       "aoaExpert_aoaTarget",
       "musicExpertTarget",
     ];
+    const { claimDayState } = await import("../js/gameCore.js");
     gone.forEach((k) => localStorage.setItem(k, "x"));
     localStorage.setItem("filters_Classic", '["P3"]');
+    localStorage.removeItem("dayStateOwner");
+    expect(claimDayState(1), "un visiteur qui se connecte garde sa journée").toBe(false);
     route("/auth/logout", res(200, { ok: true }));
     clickLogout();
     await vi.waitFor(() => expect(window._currentUser).toBeNull());
+    // Sinon se déconnecter puis revenir rendait la même cible, avec zéro essai
+    expect(claimDayState(1)).toBe(false);
+    gone.forEach((k) => expect(localStorage.getItem(k), k).toBe("x"));
+
+    expect(claimDayState(2)).toBe(true);
     gone.forEach((k) => expect(localStorage.getItem(k), k).toBeNull());
     expect(localStorage.getItem("filters_Classic")).toBe('["P3"]'); // un réglage d'appareil
   });

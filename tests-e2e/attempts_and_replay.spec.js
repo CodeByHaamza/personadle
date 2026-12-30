@@ -87,7 +87,7 @@ test.describe("Rejouer en pleine partie", () => {
       await gotoSettled(page, m.path);
       const duJour = await cible(page, m);
       await page.locator("#resetButton").click();
-      expect(await cible(page, m), "pas encore jouée : la même revient").toBe(duJour);
+      expect(await cible(page, m), "pas encore jouée : rien ne bouge").toBe(duJour);
       await expect(page.locator("#textbar")).toBeEnabled();
 
       await proposer(page, duJour);

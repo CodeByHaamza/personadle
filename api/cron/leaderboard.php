@@ -130,8 +130,9 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
 
     if ($metric === 'streak') {
         // La série n'est pas une agrégation : elle a sa propre requête.
-        $sql = personadle_period_streak_scores_sql($modeFilter, '', ':period_start', $expertOnly)
-            . ' ORDER BY score DESC LIMIT 500';
+        $sql = 'SELECT s.* FROM ('
+            . personadle_period_streak_scores_sql($modeFilter, '', ':period_start', $expertOnly)
+            . ') s JOIN users su ON su.id = s.user_id ORDER BY s.score DESC, su.pseudo ASC LIMIT 500';
     } else {
         $prior     = personadle_leaderboard_prior($pdo, $mode, $expertOnly, true);
         $scoreExpr = personadle_period_score_expr($metric, $prior);
@@ -159,7 +160,9 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
             {$modeFilter}
             GROUP BY gs.user_id
             HAVING score IS NOT NULL AND score > 0 {$participation}
-            ORDER BY score DESC
+            -- Ex æquo dans le même ordre que le calcul en direct (api/leaderboard/index.php) :
+            -- sinon les rangs bougeaient d'une heure à l'autre, et les flèches ▲▼ avec.
+            ORDER BY score DESC, u.pseudo ASC
             LIMIT 500
         ";
     }

@@ -14,7 +14,7 @@ const day = (offset) =>
     new Date(Date.now() + offset * 86_400_000)
   );
 
-test("ni partie à venir, ni partie Expert, ni badge réservé à un code", async () => {
+test("ni partie à venir, ni Expert, ni essais négatifs, ni badge réservé à un code", async () => {
   const ctx = await pwRequest.newContext({ baseURL: BASE });
   const pseudo = `imp_${Date.now().toString(36)}`;
   const reg = await ctx.post("/api/auth/register", {
@@ -39,12 +39,13 @@ test("ni partie à venir, ni partie Expert, ni badge réservé à un code", asyn
         game("music", day(0)),
         game("emoji", day(3)),
         game("silhouette", day(0), { is_expert: true }),
+        game("personae", day(0), { attempts: -100 }),
       ],
     },
     headers: await csrfHeader(ctx),
   });
   expect(res.ok(), `migrate : ${res.status()} ${await res.text()}`).toBeTruthy();
-  expect(await res.json()).toMatchObject({ migrated_sessions: 2, skipped_sessions: 2 });
+  expect(await res.json()).toMatchObject({ migrated_sessions: 2, skipped_sessions: 3 });
 
   const badges = await (await ctx.get("/api/badges")).json();
   const has = (slug) => !!badges.find((b) => b.slug === slug)?.is_unlocked;

@@ -18,7 +18,7 @@
  * Même règle pour le bouton **Rejouer**, cliquable en pleine partie : sans elle, la
  * cible du jour ratée disparaissait et la partie rejouée devenait « la première du
  * jour », celle que compte le classement (game_sessions.is_daily). Et avant le premier
- * essai, Rejouer redonne la partie du jour tant qu'elle n'est pas faite
+ * essai, Rejouer ne fait rien tant que la partie du jour n'est pas faite
  * (`drawsAtRandom()`) : sinon on relançait jusqu'à un personnage qu'on connaît.
  *
  * Ne déclenche rien : une partie pas commencée (0 essai), déjà finie ou déjà
@@ -134,11 +134,14 @@ export function createMidGameGuard({
       return ok;
     },
     beforeReplay: () => {
-      if (getState().attempts === 0 && !drawsAtRandom()) {
-        // Le mode va redonner la même cible : sans un mot, le bouton aurait l'air en panne
+      const { attempts, gameOver, targetName } = getState();
+      if (attempts === 0 && !gameOver && targetName && !drawsAtRandom()) {
+        // La même cible reviendrait, avec un flash neuf en Silhouette Expert ou un autre
+        // leurre en Émoji Expert : la partie reste comme elle est.
         window.showToast?.(
           _t("ui.replay_daily_first", "Play today's game first: “Replay” draws new ones after it.")
         );
+        return false;
       }
       const ok = leave(
         "ui.replay_midgame_confirm",

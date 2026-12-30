@@ -770,9 +770,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.removeItem(EXPERT.key("silhouetteTarget"));
     localStorage.removeItem(EXPERT.key("silhouetteAttempts"));
     localStorage.removeItem(EXPERT.key("silhouetteGameOver"));
+    const untouched = attempts === 0 && !gameOver ? target?.nom : null;
+    const flashesLeft = flashCredits;
     startGame(STATS_SCOPE);
     sessionStartTime = Date.now();
     resetGame(random);
+    // Un filtre qui laisse la même cible avant le premier essai ne rend pas le flash
+    if (EXPERT.isExpert && untouched && target?.nom === untouched) {
+      flashCredits = flashesLeft;
+      saveFlashCredits();
+      updateFlashButton();
+    }
   };
   resetBtn.addEventListener("click", () => {
     if (midGameGuard.beforeReplay()) newRound(midGameGuard.drawsAtRandom());

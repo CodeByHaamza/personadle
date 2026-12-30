@@ -177,7 +177,9 @@ foreach ($pendingSessions as $session) {
 
     // Une date à venir compterait dans toutes les périodes suivantes. L'Expert s'ouvre avec
     // un compte : un visiteur n'en a pas, et la partie finirait dans le classement normal.
-    if ($date > $today || filter_var($session['is_expert'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+    // Essais : même borne qu'api/sessions.php, le classement de pleine lune les additionne.
+    if ($date > $today || $attempts < 0 || $attempts > 200
+        || filter_var($session['is_expert'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
         $skippedSessions++;
         continue;
     }

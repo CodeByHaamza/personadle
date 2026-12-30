@@ -130,7 +130,6 @@ describe("createMidGameGuard", () => {
     expect(pending()[0]).toMatchObject({ result: "giveup", attempts: 3 });
 
     const never = vi.fn(() => false);
-    startGame(SCOPE);
     expect(guards({ ...state, gameOver: true }, never).beforeReplay()).toBe(true);
     expect(guards({ ...state, attempts: 0 }, never).beforeReplay()).toBe(true);
     expect(never).not.toHaveBeenCalled();
@@ -142,7 +141,7 @@ describe("drawsAtRandom — la partie du jour d'abord", () => {
 
   it("faux tant que la partie du jour n'est pas enregistrée, et Rejouer le dit", () => {
     const g = guards(idle);
-    expect(g.beforeReplay()).toBe(true);
+    expect(g.beforeReplay()).toBe(false);
     expect(g.drawsAtRandom()).toBe(false);
     expect(window.showToast).toHaveBeenCalledOnce();
   });
