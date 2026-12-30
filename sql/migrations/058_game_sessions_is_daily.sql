@@ -13,6 +13,8 @@
 -- (user_id, mode, played_date, is_expert) devient la partie du jour.
 -- Idempotente : `ADD COLUMN IF NOT EXISTS` (MariaDB, prod 11.8 / Docker 10.6),
 -- index créé seulement s'il manque, UPDATE qui ne fait que poser des 1 déjà vrais.
+-- ⚠️ À REJOUER juste après le déploiement du code : entre-temps, l'ancien code insère
+-- des parties sans is_daily (0 par défaut), absentes du classement sinon.
 -- Après l'avoir jouée : INSERT IGNORE INTO schema_migrations (version) VALUES ('058_game_sessions_is_daily');
 -- ════════════════════════════════════════════════════════════════════════════
 

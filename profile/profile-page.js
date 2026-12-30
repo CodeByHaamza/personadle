@@ -550,11 +550,17 @@ function _applyCloudToUI() {
   // Relire le profil mis à jour par cloud-sync
   const saved = localStorage.getItem("personaUserProfile");
   if (!saved) return;
+  let fresh;
   try {
-    profile = JSON.parse(saved);
+    fresh = JSON.parse(saved);
   } catch {
     return;
   }
+  // Le MÊME objet, rempli à neuf : les badges et fonds d'écran lancés au chargement
+  // attendent le serveur avec lui en main. Remplacé, ils redessinaient la page avec
+  // le profil vide d'avant, et les badges épinglés disparaissaient.
+  for (const key of Object.keys(profile)) delete profile[key];
+  Object.assign(profile, fresh);
 
   // ── Identité ──────────────────────────────────────────────
   if (pageUsername)
@@ -1644,6 +1650,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderBadgesModal(profile, saveProfileAndSyncBadges);
     resetTitlesUnlockedState();
     renderTitlesSection(profile, saveProfile, saveProfileToCloud, markDirty);
+    renderNextUnlocks().catch(() => {}); // plus de compte : la carte se cache
   });
 
   // Sync périodique toutes les 3 min + à chaque retour sur l'onglet (pull + apply seulement)
@@ -1725,6 +1732,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderExpertStats();
     renderBadgesModal(profile, saveProfileAndSyncBadges);
     renderFavoriteModePicker();
+    renderNextUnlocks().catch(() => {});
     if (!profile.pseudo) pageUsername.textContent = tf("profile.guest_name", "Guest");
   };
   window.addEventListener("personadle:i18n-ready", _rerenderTranslated);

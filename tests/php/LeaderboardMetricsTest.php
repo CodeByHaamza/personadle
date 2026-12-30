@@ -366,6 +366,47 @@ final class LeaderboardMetricsTest extends TestCase
         );
     }
 
+    public function testDailyPriorIgnoresReplays(): void
+    {
+        // La vue « parties du jour » lisse vers la moyenne des parties du jour : avec
+        // les Rejouer dedans, le ratio était tiré vers un repère d'une autre vue.
+        $uid = $this->makeUser('x6');
+        $this->sessions($uid, 30, 30);
+        self::$pdo->prepare('UPDATE game_sessions SET is_daily = 0 WHERE user_id = ?')->execute([$uid]);
+        self::$pdo->prepare(
+            'INSERT INTO game_sessions (user_id, mode, is_expert, is_daily, played_date, target_name, result, attempts)
+             VALUES (?, "classic", 0, 1, CURRENT_DATE, "X", "giveup", 1)'
+        )->execute([$uid]);
+
+        $this->assertLessThan(
+            personadle_leaderboard_prior(self::$pdo, 'classic', false),
+            personadle_leaderboard_prior(self::$pdo, 'classic', false, true)
+        );
+    }
+
+    // ── Période en cours ──────────────────────────────────────────────────────
+
+    public function testPeriodStartFollowsParisMidnight(): void
+    {
+        $at = static fn (string $utc) => new DateTimeImmutable($utc, new DateTimeZone('UTC'));
+
+        // 22:59 UTC = 23:59 à Paris, 23:00 UTC = minuit : le jour change là, pas en UTC
+        $this->assertSame('2026-12-30', personadle_leaderboard_period_start('day', $at('2026-12-30 22:59:00')));
+        $this->assertSame('2026-12-31', personadle_leaderboard_period_start('day', $at('2026-12-30 23:00:00')));
+        $this->assertSame('2027-01-01', personadle_leaderboard_period_start('month', $at('2026-12-31 23:00:00')));
+        // Un dimanche appartient à la semaine du lundi précédent
+        $this->assertSame('2026-12-21', personadle_leaderboard_period_start('week', $at('2026-12-27 12:00:00')));
+        $this->assertSame('2026-12-28', personadle_leaderboard_period_start('week', $at('2026-12-28 12:00:00')));
+        $this->assertNull(personadle_leaderboard_period_start('ever'));
+    }
+
+    public function testCacheIsReadForTheCurrentPeriodOnly(): void
+    {
+        // Entre minuit et le passage du cron, le cache contient encore la veille.
+        $src = (string) file_get_contents(__DIR__ . '/../../api/leaderboard/index.php');
+        $this->assertMatchesRegularExpression('/FROM leaderboard_cache lc[^"]*lc\.period_start = :period_start/', $src);
+    }
+
     public function testExpertHasNoStreakMetricOnPurpose(): void
     {
         // Renvoyer null et non une expression : une série se compte en jours

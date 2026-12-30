@@ -44,6 +44,26 @@ const PERSONADLE_RATIO_PRIOR_GAMES = 20;
 const PERSONADLE_LEADERBOARD_DEFAULT_SCOPE = 'daily';
 
 /**
+ * Premier jour (heure de Paris) de la période en cours, 'Y-m-d' — null si inconnue.
+ *
+ * Partagé par le cron, qui l'écrit dans `leaderboard_cache.period_start`, et par
+ * l'API, qui ne lit que ces lignes-là : entre minuit et le passage du cron, le
+ * cache contient encore la veille.
+ */
+function personadle_leaderboard_period_start(string $period, ?DateTimeInterface $now = null): ?string
+{
+    $paris = DateTimeImmutable::createFromInterface($now ?? new DateTimeImmutable())
+        ->setTimezone(new DateTimeZone('Europe/Paris'));
+
+    return match ($period) {
+        'day'   => $paris->format('Y-m-d'),
+        'week'  => $paris->modify('monday this week')->format('Y-m-d'),
+        'month' => $paris->format('Y-m-01'),
+        default => null,
+    };
+}
+
+/**
  * Taux de victoire moyen du site (le « m » de la formule), entre 0 et 1.
  *
  * Calculé sur les données réelles et non figé en dur : le lissage suit la
@@ -55,8 +75,10 @@ const PERSONADLE_LEADERBOARD_DEFAULT_SCOPE = 'daily';
  *
  * @param string $mode 'all' ou un mode précis — la moyenne d'un mode difficile
  *                     ne doit pas servir de référence à un mode facile.
+ * @param bool   $dailyOnly parties du jour seulement : la moyenne doit porter sur les
+ *                     mêmes parties que les scores qu'elle lisse.
  */
-function personadle_leaderboard_prior(PDO $pdo, string $mode, bool $expertOnly = false): float
+function personadle_leaderboard_prior(PDO $pdo, string $mode, bool $expertOnly = false, bool $dailyOnly = false): float
 {
     $where  = ['1=1'];
     $params = [];
@@ -66,6 +88,7 @@ function personadle_leaderboard_prior(PDO $pdo, string $mode, bool $expertOnly =
     }
     $where[]  = 'is_expert = ?';
     $params[] = $expertOnly ? 1 : 0;
+    if ($dailyOnly) $where[] = 'is_daily = 1';
 
     $sql = 'SELECT AVG(CASE WHEN result = ? THEN 1 ELSE 0 END) FROM game_sessions WHERE '
         . implode(' AND ', $where);

@@ -76,7 +76,7 @@
 | `stats-compare.js`  | Comparaison de stats entre amis               |
 | `daily_status.js`   | Quels modes ont été joués aujourd'hui (pastilles ✓) |
 | `home_mobile.js`    | L'accueil sur téléphone                       |
-| `filter_guard.js`   | Changer de filtre en pleine partie vaut un abandon |
+| `filter_guard.js`   | Changer de filtre ou rejouer en pleine partie vaut un abandon |
 | `autocomplete.js`   | Fermeture/suppression d'entrées de la liste d'autocomplétion |
 | `silhouette_mask.js` | Noircit une image **dans ses pixels** (canvas hors écran) — anti-triche du mode Silhouette : un `filter` CSS ne protège pas du « clic droit → Copier l'image » |
 | `lang-selector.js`  | Sélecteur de langue (dropdown drapeaux)        |

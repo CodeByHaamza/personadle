@@ -221,6 +221,8 @@ test.describe("Classique Expert — rejouer", () => {
     }
     await expect(page.locator("#wrongGuessList .wrong-mini")).toHaveCount(2);
 
+    // Partie entamée : Rejouer demande confirmation (js/filter_guard.js).
+    page.once("dialog", (d) => d.accept());
     await page.locator("#resetButton").click();
 
     // La citation est l'unique indice du mode : la masquer sans la réafficher

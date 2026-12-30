@@ -1,5 +1,5 @@
 /**
- * filter_guard.test.js — Changer de filtre en cours de partie = abandon
+ * filter_guard.test.js — Changer de filtre ou rejouer en cours de partie = abandon
  * (js/filter_guard.js + setBeforeChange de js/filterMenu.js), 2.4 lot 12.
  *
  * Ce qui compte :
@@ -12,22 +12,26 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createMidGameFilterGuard } from "../js/filter_guard.js";
+import { createMidGameGuard } from "../js/filter_guard.js";
 import { initFilterMenu } from "../js/filterMenu.js";
-import { startGame } from "../js/gameCore.js";
+import { markGameLogged, startGame } from "../js/gameCore.js";
 
 const SCOPE = "Classic";
 
-function guard(state, confirmFn) {
-  return createMidGameFilterGuard({
+function guards(state, confirmFn, extra = {}) {
+  return createMidGameGuard({
     scope: SCOPE,
     modeKey: "classic",
     sessionMode: "Classic",
     isExpert: false,
     getState: () => ({ startedAt: Date.now() - 12_000, filters: ["P5"], ...state }),
     confirmFn,
+    ...extra,
   });
 }
+
+/** Le cas courant : le joueur passe à un autre jeu. */
+const guard = (state, confirmFn) => () => guards(state, confirmFn).beforeFilterChange(["P3"]);
 
 const pending = () => JSON.parse(localStorage.getItem("pendingSessions") || "[]");
 
@@ -39,7 +43,7 @@ beforeEach(() => {
   startGame(SCOPE); // un identifiant de partie, comme au chargement d'un mode
 });
 
-describe("createMidGameFilterGuard", () => {
+describe("createMidGameGuard", () => {
   it("lets the change through silently when no game is in progress", () => {
     const confirmFn = vi.fn(() => false);
     expect(guard({ attempts: 0, gameOver: false, targetName: "Ann Takamaki" }, confirmFn)()).toBe(
@@ -80,6 +84,90 @@ describe("createMidGameFilterGuard", () => {
     expect(g()).toBe(true);
     expect(pending()).toHaveLength(1);
   });
+
+  it("a choice that restarts nothing (deselect all, empty pool) neither warns nor reveals", () => {
+    const state = { attempts: 2, gameOver: false, targetName: "Ann Takamaki" };
+    const confirmFn = vi.fn(() => true);
+    expect(guards(state, confirmFn).beforeFilterChange([])).toBe(true);
+    const aoa = guards(state, confirmFn, { restartsWith: (next) => next.includes("P5") });
+    expect(aoa.beforeFilterChange(["PTS"])).toBe(true);
+    expect(confirmFn).not.toHaveBeenCalled();
+    expect(window.showToast).not.toHaveBeenCalled();
+    expect(pending()).toEqual([]);
+
+    // La partie s'arrête au filtre suivant : c'est là qu'elle compte.
+    expect(aoa.beforeFilterChange(["P5"])).toBe(true);
+    expect(pending()).toHaveLength(1);
+  });
+
+  it("after deselect all, the give-up keeps the filters the target was drawn with", () => {
+    let filters = ["P5"];
+    const g = createMidGameGuard({
+      scope: SCOPE,
+      modeKey: "classic",
+      sessionMode: "Classic",
+      isExpert: false,
+      getState: () => ({
+        attempts: 2,
+        gameOver: false,
+        targetName: "Ann Takamaki",
+        startedAt: Date.now(),
+        filters,
+      }),
+      confirmFn: () => true,
+    });
+    g.beforeFilterChange([]);
+    filters = [];
+    g.beforeFilterChange(["P3"]);
+    expect(pending()[0].active_filters).toEqual(["P5"]);
+  });
+
+  it("Replay mid-game follows the same rule", () => {
+    const state = { attempts: 3, gameOver: false, targetName: "Ann Takamaki" };
+    expect(guards(state, () => false).beforeReplay()).toBe(false);
+    expect(pending()).toEqual([]);
+    expect(guards(state, () => true).beforeReplay()).toBe(true);
+    expect(pending()[0]).toMatchObject({ result: "giveup", attempts: 3 });
+
+    const never = vi.fn(() => false);
+    expect(guards({ ...state, gameOver: true }, never).beforeReplay()).toBe(true);
+    expect(guards({ ...state, attempts: 0 }, never).beforeReplay()).toBe(true);
+    expect(never).not.toHaveBeenCalled();
+  });
+});
+
+describe("drawsAtRandom — la partie du jour d'abord", () => {
+  const idle = { attempts: 0, gameOver: false, targetName: "Ann Takamaki" };
+
+  it("faux tant que la partie du jour n'est pas enregistrée, et Rejouer le dit", () => {
+    const g = guards(idle);
+    expect(g.beforeReplay()).toBe(false);
+    expect(g.drawsAtRandom()).toBe(false);
+    expect(window.showToast).toHaveBeenCalledOnce();
+  });
+
+  it("vrai ensuite, même après une nouvelle partie, et sans message", () => {
+    markGameLogged(SCOPE);
+    startGame(SCOPE);
+    const g = guards(idle);
+    expect(g.beforeReplay()).toBe(true);
+    expect(g.drawsAtRandom()).toBe(true);
+    expect(window.showToast).not.toHaveBeenCalled();
+  });
+
+  it("vrai dès l'abandon confirmé en pleine partie", () => {
+    const g = guards({ ...idle, attempts: 3 }, () => true);
+    g.beforeReplay();
+    expect(g.drawsAtRandom()).toBe(true);
+  });
+
+  it("vrai pendant un défi : la partie n'est pas enregistrée, elle gâcherait la cible du jour", () => {
+    localStorage.setItem("activeChallenge", JSON.stringify({ mode: "classic", target: "Joker" }));
+    const g = guards(idle);
+    g.beforeReplay();
+    expect(g.drawsAtRandom()).toBe(true);
+    expect(window.showToast).not.toHaveBeenCalled();
+  });
 });
 
 describe("filterMenu — setBeforeChange", () => {
@@ -99,8 +187,10 @@ describe("filterMenu — setBeforeChange", () => {
 
   it("a refusing guard cancels the click; an accepting one lets it apply", () => {
     const { api, onChange } = mount();
-    api.setBeforeChange(() => false);
+    const refuse = vi.fn(() => false);
+    api.setBeforeChange(refuse);
     document.querySelector('[data-opus="P1"]').click();
+    expect(refuse).toHaveBeenCalledWith(["P5X"]);
     expect(api.getActive()).toEqual(["P1", "P5X"]);
     expect(onChange).not.toHaveBeenCalled();
 
@@ -111,7 +201,7 @@ describe("filterMenu — setBeforeChange", () => {
   });
 });
 
-describe("the six modes install the guard", () => {
+describe("the six modes install both guards", () => {
   const MODES = [
     "classiqueMode/modeClassique.js",
     "emojiMode/emojiMode.js",
@@ -122,6 +212,7 @@ describe("the six modes install the guard", () => {
   ];
   it.each(MODES)("%s", (file) => {
     const src = readFileSync(join(__dirname, "..", file), "utf8");
-    expect(src).toMatch(/_filterApi\.setBeforeChange\(\s*createMidGameFilterGuard\(/);
+    expect(src).toContain("_filterApi.setBeforeChange(midGameGuard.beforeFilterChange)");
+    expect(src).toContain("midGameGuard.beforeReplay()");
   });
 });

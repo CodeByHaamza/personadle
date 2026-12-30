@@ -27,9 +27,9 @@ $modes = ['all', ...PERSONADLE_MODES];
 
 // 'ever' exclu : l'API le calcule live depuis user_stats, jamais depuis le cache.
 $periods = [
-    'day'   => (clone $now)->setTime(0, 0, 0)->format('Y-m-d'),
-    'week'  => (clone $now)->modify('monday this week')->setTime(0, 0, 0)->format('Y-m-d'),
-    'month' => (clone $now)->modify('first day of this month')->setTime(0, 0, 0)->format('Y-m-d'),
+    'day'   => personadle_leaderboard_period_start('day', $now),
+    'week'  => personadle_leaderboard_period_start('week', $now),
+    'month' => personadle_leaderboard_period_start('month', $now),
 ];
 
 $metrics = ['wins', 'winrate', 'streak', 'perfect', 'games'];
@@ -51,8 +51,7 @@ foreach ($modes as $mode) {
     foreach ($periods as $period => $periodStart) {
         foreach ($dimensions as $expertOnly) {
             // Purger les entrées des périodes précédentes (ex: semaine passée).
-            // L'API ne filtre pas sur period_start — sans ce nettoyage, d'anciens
-            // rangs s'accumulent et faussent les résultats.
+            // L'API ne les lit plus (elle filtre sur period_start) : c'est du ménage.
             //
             // `is_expert` fait partie du filtre de purge : sans lui, le passage sur
             // une dimension effacerait les lignes périmées de L'AUTRE aussi, ce qui
@@ -131,10 +130,11 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
 
     if ($metric === 'streak') {
         // La série n'est pas une agrégation : elle a sa propre requête.
-        $sql = personadle_period_streak_scores_sql($modeFilter, '', ':period_start', $expertOnly)
-            . ' ORDER BY score DESC LIMIT 500';
+        $sql = 'SELECT s.* FROM ('
+            . personadle_period_streak_scores_sql($modeFilter, '', ':period_start', $expertOnly)
+            . ') s JOIN users su ON su.id = s.user_id ORDER BY s.score DESC, su.pseudo ASC LIMIT 500';
     } else {
-        $prior     = personadle_leaderboard_prior($pdo, $mode, $expertOnly);
+        $prior     = personadle_leaderboard_prior($pdo, $mode, $expertOnly, true);
         $scoreExpr = personadle_period_score_expr($metric, $prior);
         if ($scoreExpr === null) return; // métrique inconnue : rien à recalculer
 
@@ -160,7 +160,9 @@ function _recalculate(PDO $pdo, string $mode, string $period, string $periodStar
             {$modeFilter}
             GROUP BY gs.user_id
             HAVING score IS NOT NULL AND score > 0 {$participation}
-            ORDER BY score DESC
+            -- Ex æquo dans le même ordre que le calcul en direct (api/leaderboard/index.php) :
+            -- sinon les rangs bougeaient d'une heure à l'autre, et les flèches ▲▼ avec.
+            ORDER BY score DESC, u.pseudo ASC
             LIMIT 500
         ";
     }

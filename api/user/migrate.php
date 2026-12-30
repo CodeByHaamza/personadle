@@ -74,6 +74,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../lib/event_codes.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonError('Method Not Allowed', 405);
@@ -164,6 +165,7 @@ $stmtUpdateStats = $pdo->prepare('
     WHERE user_id = ? AND mode = ?
 ');
 
+$today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Paris')))->format('Y-m-d');
 foreach ($pendingSessions as $session) {
     $mode       = strtolower(trim($session['mode']        ?? ''));
     $date       =            trim($session['played_date'] ?? '');
@@ -173,6 +175,14 @@ foreach ($pendingSessions as $session) {
     $timeMs     = (int)           ($session['time_ms']    ?? 0);
     $filters    =                  $session['active_filters'] ?? [];
 
+    // Une date à venir compterait dans toutes les périodes suivantes. L'Expert s'ouvre avec
+    // un compte : un visiteur n'en a pas, et la partie finirait dans le classement normal.
+    // Essais : même borne qu'api/sessions.php, le classement de pleine lune les additionne.
+    if ($date > $today || $attempts < 0 || $attempts > 200
+        || filter_var($session['is_expert'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+        $skippedSessions++;
+        continue;
+    }
     // Ignorer les sessions invalides silencieusement
     if (!in_array($mode, $validModes, true))   { $skippedSessions++; continue; }
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) { $skippedSessions++; continue; }
@@ -313,7 +323,8 @@ if (is_array($profileData)) {
             VALUES (?, ?)
         ');
         foreach ($badges as $badgeId) {
-            if (is_string($badgeId) && strlen($badgeId) <= 100) {
+            // Un badge de code ne vient que de /events/redeem, comme pour /badges/unlock
+            if (is_string($badgeId) && strlen($badgeId) <= 100 && !personadle_badge_is_code_gated($pdo, $badgeId)) {
                 $stmtBadge->execute([$userId, $badgeId]);
             }
         }

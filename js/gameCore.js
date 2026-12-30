@@ -39,7 +39,13 @@
  * Everything about challenges lives in challenge_core.js and is re-exported here.
  */
 
-import { activeChallengeKey, releaseActiveChallenge, siteRootPrefix } from "./challenge_core.js";
+import {
+  activeChallengeKey,
+  MODE_STATE_KEYS,
+  MODE_STATE_KEYS_EXPERT,
+  releaseActiveChallenge,
+  siteRootPrefix,
+} from "./challenge_core.js";
 
 export * from "./challenge_core.js";
 
@@ -312,6 +318,19 @@ export function logGuess(name, scope = _currentScope) {
 export function isGameLogged(scope) {
   const id = localStorage.getItem(_gameIdKey(scope));
   return !!id && localStorage.getItem(_gameLoggedKey(scope)) === id;
+}
+
+/**
+ * Vrai si la partie DU JOUR de ce mode est déjà enregistrée, même si une autre a
+ * été lancée depuis : sa cible est connue, un nouveau tirage doit en prendre une autre.
+ */
+export function isDailyDone(scope) {
+  const today = parisDateKey();
+  return (
+    localStorage.getItem(`dailyDone_${scope}`) === today ||
+    // Partie enregistrée avant la 2.4, qui n'a pas laissé cette trace
+    (isGameLogged(scope) && currentGameDay(scope) === today)
+  );
 }
 
 /**
@@ -1317,12 +1336,10 @@ function _guessesForSession(result, targetName) {
 /**
  * Saves a completed game session.
  *
- * If the user is connected (window._personadleApi available + session active),
- * the session is posted directly to the backend.
- * On failure (offline, server error), it falls back to localStorage so it
- * can be synced later via api.stats.syncPending().
- *
- * If the user is not connected, the session is queued in localStorage only.
+ * The session always goes through the localStorage queue, then the queue is sent.
+ * One sender at a time (api.stats.syncPending()): the server takes the first session
+ * it RECEIVES for a mode as the daily one, so a slow request must not be overtaken.
+ * Whatever could not be sent (offline, guest, server error) stays queued.
  *
  * After saving, shows community stats in the victory box (if the backend is reachable).
  *
@@ -1331,18 +1348,23 @@ function _guessesForSession(result, targetName) {
 export async function savePendingSession(session) {
   const api = window._personadleApi;
 
-  if (api) {
-    try {
-      await api.stats.postSession(session);
-      // Success — also sync any previously queued offline sessions
+  let queued = true;
+  try {
+    _queuePendingSession(session, { withItsDay: !!api });
+  } catch {
+    queued = false; // stockage plein ou bloqué : il reste l'envoi direct
+  }
+  try {
+    if (api && queued) {
+      // Un envoi déjà en cours a lu la file avant cette partie : un second passage la prend
+      const wasSending = api.stats._syncLock;
       await api.stats.syncPending();
-    } catch (err) {
-      if (err?.status === 409) return; // Session already recorded (e.g. challenge replay)
-      // Offline or other server error — queue to localStorage for later sync
-      _queuePendingSession(session);
+      if (wasSending) await api.stats.syncPending();
+    } else if (api) {
+      await api.stats.postSession(session);
     }
-  } else {
-    _queuePendingSession(session);
+  } catch {
+    // Hors ligne ou erreur serveur : la partie est en file, le prochain envoi la prendra
   }
 
   // Always try to show community stats (silent fail if offline).
@@ -1385,10 +1407,26 @@ export function ownsQueuedEntry(entry, accountId = currentAccountId()) {
   return owner == null || String(owner) === String(accountId ?? "");
 }
 
-function _queuePendingSession(session) {
+/** Même mode, même jour, même dimension : l'ordre d'envoi décide de la partie du jour. */
+const _sameDailySlot = (a, b) =>
+  ownsQueuedEntry(a) &&
+  a.mode === b.mode &&
+  a.played_date === b.played_date &&
+  !!a.is_expert === !!b.is_expert;
+
+/**
+ * @param {object} session
+ * @param {{withItsDay?: boolean}} [o] true = la partie et celles de son mode ce jour-là
+ *   passent en tête de file, dans leur ordre : syncPending() n'en envoie que 5 à la fois.
+ */
+function _queuePendingSession(session, { withItsDay = false } = {}) {
   const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
   pending.push({ ...session, _owner: currentAccountId() });
-  localStorage.setItem("pendingSessions", JSON.stringify(pending));
+  const first = withItsDay ? pending.filter((s) => _sameDailySlot(s, session)) : [];
+  localStorage.setItem(
+    "pendingSessions",
+    JSON.stringify([...first, ...pending.filter((s) => !first.includes(s))])
+  );
 }
 
 /**
@@ -1401,6 +1439,7 @@ function _queuePendingSession(session) {
  *   - les cases de défi actives (normal et Expert), filtres de l'expéditeur
  *     rendus et état du mode purgé — B aurait joué la cible du défi de A, partie
  *     comptée ni comme défi (403 sur le message de A) ni comme partie du jour.
+ * La journée de jeu, elle, attend de savoir qui se connecte : voir claimDayState().
  * Les files hors ligne (`pendingSessions`, `pendingChallengeStatus`) ne sont PAS
  * vidées : marquées par propriétaire (ownsQueuedEntry), elles attendent A.
  * Appelé par la déconnexion (js/auth.js). Ne touche ni au profil local ni aux
@@ -1417,6 +1456,34 @@ export function clearAccountLocalState() {
     }
     releaseActiveChallenge(raw ? { ...raw, isExpert } : { isExpert });
   }
+}
+
+/**
+ * La journée de jeu de cet appareil (résultats, modes faits, parties en cours ou finies)
+ * passe au compte `userId`. Celle d'un AUTRE compte est effacée : B voyait les ✓ et les
+ * réponses de A, et sa première partie, tirée au hasard, comptait pour celle du jour.
+ *
+ * Effacée ici et non à la déconnexion : sinon se déconnecter puis revenir rendait la
+ * même cible avec zéro essai. Un visiteur garde sa journée en se connectant, sauf sur un
+ * appareil où un autre compte s'est connecté avant : on ne sait pas laquelle est la sienne.
+ * Ses parties en file, elles, partent toujours avec lui.
+ */
+export function claimDayState(userId) {
+  const owner = localStorage.getItem("dayStateOwner");
+  if (owner === String(userId)) return;
+  if (owner !== null) _clearDayState();
+  // En dernier : les autres onglets se rechargent à ce signal (js/auth.js)
+  localStorage.setItem("dayStateOwner", String(userId));
+}
+
+function _clearDayState() {
+  localStorage.removeItem(DAY_RESULTS_KEY);
+  Object.keys(localStorage)
+    .filter((k) => /^(dailyDone|gameId|gameLogged|gameDay|guessLog|flashed)_/.test(k))
+    .forEach((k) => localStorage.removeItem(k));
+  [MODE_STATE_KEYS, MODE_STATE_KEYS_EXPERT]
+    .flatMap((table) => Object.values(table).flat())
+    .forEach((k) => localStorage.removeItem(k));
 }
 
 /**

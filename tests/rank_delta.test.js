@@ -9,7 +9,6 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import {
-  BASELINE_TTL_MS,
   deltaBadge,
   periodInstance,
   rankDelta,
@@ -68,6 +67,26 @@ describe("takeBaseline", () => {
     expect(at(5, DAY + 60_000)).toBe(5);
     // Le surlendemain, à la même heure : comparé à 5, pas à 10.
     expect(at(2, 2 * DAY)).toBe(3);
+  });
+
+  it("views of a past period are dropped, the others stay", () => {
+    const at = Date.parse("2026-11-12T12:00:00Z");
+    const seen = (period, day) => viewKey({ ...VIEW, period }, day);
+    const store = (k) => localStorage.setItem(k, JSON.stringify({ at: 0, ranks: { 1: 1 } }));
+    const past = [
+      seen("day", "2026-11-11"),
+      seen("week", "2026-11-04"),
+      seen("month", "2026-10-30"),
+    ];
+    const live = [seen("week", "2026-11-11"), seen("month", "2026-11-11"), key];
+    [...past, ...live].forEach(store);
+    localStorage.setItem("pendingSessions", "[]");
+
+    takeBaseline(seen("day", "2026-11-12"), [{ user_id: 1, rank: 1 }], { now: at });
+
+    past.forEach((k) => expect(localStorage.getItem(k), k).toBeNull());
+    live.forEach((k) => expect(localStorage.getItem(k), k).not.toBeNull());
+    expect(localStorage.getItem("pendingSessions")).toBe("[]");
   });
 
   it("a later page never becomes the reference", () => {

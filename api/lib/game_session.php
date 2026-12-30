@@ -273,10 +273,10 @@ function personadle_record_game_session(
 ): array {
     // 0. Partie du jour ou partie rejouée ? (migration 058, 2.4 lot 16) — la
     //    première d'un joueur pour ce mode, ce jour et cette dimension. C'est elle
-    //    seule que compte le classement principal. Lue avant l'insertion plutôt
-    //    qu'en sous-requête sur la table qu'on remplit ; deux premières parties
-    //    du même mode envoyées au même instant seraient toutes deux « du jour »,
-    //    ce que le client ne fait pas (il envoie ses parties une à une).
+    //    seule que compte le classement principal. La ligne du joueur est verrouillée
+    //    d'abord : deux appareils qui vident leur file au même instant se croiraient
+    //    sinon chacun premier.
+    $pdo->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE')->execute([$userId]);
     $firstToday = $pdo->prepare(
         'SELECT 1 FROM game_sessions WHERE user_id = ? AND mode = ? AND played_date = ? AND is_expert = ? LIMIT 1'
     );

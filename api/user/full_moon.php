@@ -3,6 +3,7 @@
  * GET /api/user/full_moon → la soirée de pleine lune : requête du mois, avancement, classement
  *
  * Public : un visiteur lit la requête et le classement, `me` reste null.
+ * `?brief=1` : classement vide, pour la vérification faite à chaque visite de l'accueil.
  *
  * Succès : 200 { date, status, next, request: { key, needed }, xp: { solo, mutual },
  *                me: { count, claim } | null, ranking: { top, me, players } }
@@ -31,7 +32,7 @@ jsonSuccess([
         'count' => $open ? min($needed, personadle_moon_progress(pdo(), $userId, $moon['date'], $request)) : 0,
         'claim' => $open ? personadle_moon_claim(pdo(), $userId, $moon['date']) : null,
     ],
-    'ranking' => $open
+    'ranking' => $open && empty($_GET['brief'])
         ? personadle_moon_leaderboard(pdo(), $moon['date'], $userId)
         : ['top' => [], 'me' => null, 'players' => 0],
 ]);

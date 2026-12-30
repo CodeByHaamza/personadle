@@ -91,24 +91,33 @@ function personadle_rewards_for_date(PDO $pdo, DateTimeImmutable $day): array
 
     // ── Codes événement : annoncés le jour de leur début, rappelés le dernier jour ──
     $s = $pdo->prepare(
-        'SELECT ec.code, ec.badge_id, ec.start_date, ec.end_date, b.name_en
-         FROM event_codes ec JOIN badges b ON b.slug = ec.badge_id
+        'SELECT ec.code, ec.start_date, ec.end_date,
+                b.slug AS badge_slug, b.name_en AS badge_en, b.name_fr AS badge_fr,
+                t.slug AS title_slug, t.name_en AS title_en, t.name_fr AS title_fr
+         FROM event_codes ec
+         LEFT JOIN badges b ON b.slug = ec.badge_id
+         LEFT JOIN titles t ON t.slug = ec.title_slug
          WHERE ec.is_active = 1 AND ec.is_permanent = 0
            AND (ec.start_date = ? OR ec.end_date = ?)'
     );
     $s->execute([$ymd, $ymd]);
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $c) {
-        $out[] = [
-            'kind'    => 'badge',
-            'slug'    => $c['badge_id'],
-            'name_en' => $names['badge'][$c['badge_id']]['en'] ?? (string) $c['name_en'],
-            'name_fr' => $names['badge'][$c['badge_id']]['fr'] ?? (string) $c['name_en'],
-            'how'     => 'code',
-            'wins'    => null,
-            'code'    => (string) $c['code'],
-            'phase'   => $c['start_date'] === $ymd ? 'first_day' : 'ends_today',
-            'until'   => $c['end_date'] ? (new DateTimeImmutable($c['end_date']))->format('m-d') : null,
-        ];
+        // Un code donne un badge, un titre ou les deux (migration 057)
+        foreach (['badge', 'title'] as $kind) {
+            $slug = $c["{$kind}_slug"];
+            if ($slug === null) continue;
+            $out[] = [
+                'kind'    => $kind,
+                'slug'    => $slug,
+                'name_en' => $names[$kind][$slug]['en'] ?? (string) $c["{$kind}_en"],
+                'name_fr' => $names[$kind][$slug]['fr'] ?? (string) ($c["{$kind}_fr"] ?: $c["{$kind}_en"]),
+                'how'     => 'code',
+                'wins'    => null,
+                'code'    => (string) $c['code'],
+                'phase'   => $c['start_date'] === $ymd ? 'first_day' : 'ends_today',
+                'until'   => $c['end_date'] ? (new DateTimeImmutable($c['end_date']))->format('m-d') : null,
+            ];
+        }
     }
     return $out;
 }

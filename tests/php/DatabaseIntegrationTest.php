@@ -759,6 +759,15 @@ final class DatabaseIntegrationTest extends TestCase
             $this->assertStringContainsString('`TESTNOEL`', $txt);
             $this->assertStringContainsString("jusqu'au 26 décembre", $txt);
             $this->assertStringContainsString('until December 26', $txt);
+
+            // Badge et titre, puis titre seul (migration 057)
+            $title = self::$pdo->query("SELECT slug, name_fr FROM titles WHERE name_fr <> '' ORDER BY id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            self::$pdo->prepare("UPDATE event_codes SET title_slug = ? WHERE code = 'TESTNOEL'")->execute([$title['slug']]);
+            $kinds = fn(): array => array_column(array_filter(personadle_rewards_for_date(self::$pdo, $day('2026-12-20')), fn($r) => $r['how'] === 'code'), 'kind');
+            $this->assertSame(['badge', 'title'], $kinds());
+            self::$pdo->exec("UPDATE event_codes SET badge_id = NULL WHERE code = 'TESTNOEL'");
+            $this->assertSame(['title'], $kinds());
+            $this->assertStringContainsString('le titre **', personadle_rewards_announcement(personadle_rewards_for_date(self::$pdo, $day('2026-12-20'))));
         } finally {
             self::$pdo->exec("DELETE FROM event_codes WHERE code IN ('TESTNOEL','TESTOFF')");
         }
@@ -1514,6 +1523,10 @@ final class DatabaseIntegrationTest extends TestCase
         self::$pdo->exec("UPDATE users SET is_deleted = 1 WHERE id = {$g}");               // compte supprimé
         $this->insertSession($h, 'silhouette', '2100-01-05', 'H1', 'win', 1, 1000, false); // H : 1 / 1
 
+        // Rejouer ne compte pas : même vue que le classement, vers lequel le message renvoie
+        self::$pdo->exec("UPDATE game_sessions SET is_daily = 1 WHERE played_date >= '2100-01-01'");
+        foreach ([1, 2, 3] as $i) $this->insertSession($h, 'silhouette', '2100-01-05', "R{$i}", 'win', 1, 1000, false);
+
         $normal = personadle_weekly_podium(self::$pdo, $monday, false);
         $this->assertSame(
             [[$pseudo($b), 3, 3], [$pseudo($a), 3, 4], [$pseudo($h), 1, 1]],
@@ -1694,7 +1707,7 @@ final class DatabaseIntegrationTest extends TestCase
         require_once __DIR__ . '/../../api/lib/social_link_interaction.php';
         [$a, $b, $c] = [$this->makeUser('ma'), $this->makeUser('mb'), $this->makeUser('mc')];
         $on     = fn(string $d) => new DateTimeImmutable("$d 21:00:00", new DateTimeZone('Europe/Paris'));
-        $refuse = fn(int $who, string $d) => personadle_moon_refusal(self::$pdo, $who, $on($d))[0] ?? null;
+        $refuse = fn(int $who, string $d) => personadle_moon_refusal(self::$pdo, $who, $who, $on($d))[0] ?? null;
         $won    = function (int $who, string $d): void {
             foreach (['Aigis', 'Koromaru', 'Ken Amada'] as $name) $this->winTarget($who, 'classic', $name);
             self::$pdo->prepare('UPDATE game_sessions SET played_date = ? WHERE user_id = ?')->execute([$d, $who]);

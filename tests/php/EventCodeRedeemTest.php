@@ -124,6 +124,21 @@ final class EventCodeRedeemTest extends TestCase
         return (int) $s->fetchColumn();
     }
 
+    public function testTheLastCodeOfAManualRewardCannotBeDeleted(): void
+    {
+        $title = $this->makeTitle();
+        $first = $this->makeCode(null, $title, ['active' => 0]);
+        $this->assertTrue(personadle_code_is_last_guard(self::$pdo, $first), 'même désactivé, il garde le titre');
+
+        $second = $this->makeCode(null, $title);
+        $this->assertFalse(personadle_code_is_last_guard(self::$pdo, $first));
+        $this->assertFalse(personadle_code_is_last_guard(self::$pdo, $second));
+
+        // Une récompense à vraie condition se garde toute seule
+        $this->assertFalse(personadle_code_is_last_guard(self::$pdo, $this->makeCode('first_win', null)));
+        $this->assertFalse(personadle_code_is_last_guard(self::$pdo, 'PHPUNITNOSUCHCODE'));
+    }
+
     // ── Ce qu'un code accorde ────────────────────────────────────────────────
 
     public function testABadgeCodeGrantsTheBadge(): void

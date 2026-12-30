@@ -36,7 +36,7 @@
 import { api, ApiError } from "./api.js";
 import { applySiteNotices } from "./site_notices.js";
 import { openModal, closeModal } from "./modal.js";
-import { clearAccountLocalState, ownsQueuedEntry } from "./gameCore.js";
+import { claimDayState, clearAccountLocalState, ownsQueuedEntry } from "./gameCore.js";
 
 // syncPending() (js/api.js) ne peut pas importer gameCore.js (cycle gameCore ↔ api,
 // cf. CLAUDE.md §4) : on lui passe le filtre de propriétaire par le même pont
@@ -174,6 +174,13 @@ export function resolveRegisterError(message) {
 // MISE À JOUR DE L'UI selon l'état de connexion
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Un autre compte s'est connecté dans un autre onglet (la connexion n'existe que sur la page
+// Profil) : la partie restée ouverte ici est celle du compte précédent, et compterait pour lui.
+window.addEventListener("storage", (e) => {
+  const switched = e.key === "dayStateOwner" && e.oldValue && e.oldValue !== e.newValue;
+  if (switched && document.getElementById("guessButton")) window.location.reload();
+});
+
 /**
  * Met à jour les éléments de la page qui dépendent de l'état connecté/déconnecté.
  *
@@ -202,6 +209,7 @@ export function updateAuthUI(user, authoritative = true, pusherConfig = null) {
   // Logged-out → remove user_id; getPlayerSeedId() will fall back to anonPlayerId
   if (user) {
     localStorage.setItem("playerUserId", String(user.id));
+    claimDayState(user.id);
   } else if (authoritative) {
     localStorage.removeItem("playerUserId");
   }

@@ -209,8 +209,9 @@ export { _migrate as migrateLegacyOpusFilters };
  *                                    Seuls ces codes seront retournés au callback.
  * @param {Function} onFilterChange - Appelé avec (string[]) à chaque changement.
  *                                    Reçoit une copie des codes actifs.
- * @returns {{ getActive: () => string[], setBeforeChange: (fn: () => boolean) => void }}
- *   setBeforeChange — garde consulté AVANT d'appliquer un clic du joueur ; `false`
+ * @returns {{ getActive: () => string[], setBeforeChange: (fn: (next: string[]) => boolean) => void }}
+ *   setBeforeChange — garde consulté AVANT d'appliquer un clic du joueur, avec la
+ *   liste qui en résulterait ; `false`
  *   annule le changement (filtres et partie intacts). Sert au garde « filtre en
  *   cours de partie = abandon » (js/filter_guard.js, 2.4 lot 12). Passé après coup
  *   plutôt qu'en argument : le garde lit l'état du mode, qui n'existe pas encore
@@ -218,8 +219,15 @@ export { _migrate as migrateLegacyOpusFilters };
  */
 export function initFilterMenu(storageKey, allOpus, onFilterChange) {
   let beforeChange = null;
-  /** Le joueur peut-il changer les filtres maintenant ? (garde de partie en cours) */
-  const _allowChange = () => (typeof beforeChange === "function" ? beforeChange() !== false : true);
+  /** Applique la liste demandée par un clic du joueur, sauf si le garde la refuse. */
+  const _applyChange = (next) => {
+    if (beforeChange?.([...next]) === false) return;
+    activeOpus = next;
+    _syncUI();
+    _updateEmptyWarning();
+    _save();
+    onFilterChange([...activeOpus]);
+  };
 
   /* ── 1. Chargement + migration depuis localStorage ─────────── */
   let stored = null;
@@ -368,13 +376,8 @@ export function initFilterMenu(storageKey, allOpus, onFilterChange) {
 
     selectAllBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!_allowChange()) return;
       const allActive = allOpus.every((o) => activeOpus.includes(o));
-      activeOpus = allActive ? [] : [...allOpus];
-      _syncUI();
-      _updateEmptyWarning();
-      _save();
-      onFilterChange([...activeOpus]);
+      _applyChange(allActive ? [] : [...allOpus]);
     });
   }
 
@@ -409,19 +412,12 @@ export function initFilterMenu(storageKey, allOpus, onFilterChange) {
 
     groupBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!_allowChange()) return;
       const allGroupActive = codes.every((c) => activeOpus.includes(c));
-      if (allGroupActive) {
-        activeOpus = activeOpus.filter((c) => !codes.includes(c));
-      } else {
-        codes.forEach((c) => {
-          if (!activeOpus.includes(c)) activeOpus.push(c);
-        });
-      }
-      _syncUI();
-      _updateEmptyWarning();
-      _save();
-      onFilterChange([...activeOpus]);
+      _applyChange(
+        allGroupActive
+          ? activeOpus.filter((c) => !codes.includes(c))
+          : [...new Set([...activeOpus, ...codes])]
+      );
     });
   });
 
@@ -510,16 +506,9 @@ export function initFilterMenu(storageKey, allOpus, onFilterChange) {
 
   /** Active ou désactive un code opus et notifie le mode. */
   function _toggleCode(opus) {
-    if (!_allowChange()) return;
-    if (activeOpus.includes(opus)) {
-      activeOpus = activeOpus.filter((o) => o !== opus);
-    } else {
-      activeOpus.push(opus);
-    }
-    _syncUI();
-    _updateEmptyWarning();
-    _save();
-    onFilterChange([...activeOpus]);
+    _applyChange(
+      activeOpus.includes(opus) ? activeOpus.filter((o) => o !== opus) : [...activeOpus, opus]
+    );
   }
 
   /**

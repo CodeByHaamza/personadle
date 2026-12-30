@@ -11,6 +11,84 @@
 
 ---
 
+## 2026-12-30 — Deuxième relecture : le compte des essais, Rejouer, le podium Discord
+
+- **Émoji comptait un essai de trop**, en prod depuis le 2 septembre (#89) : le compteur partait de 1 et la
+  bonne réponse l'incrémentait aussi. Plus aucune victoire du premier coup n'était enregistrée (0 en octobre,
+  novembre et décembre). `attempts` part de 0 comme dans les cinq autres modes. Le format stocké ne change pas
+  (`attemptsEmoji` = essais + 1) : une partie en cours reprend au bon compte. Recharger la page après une
+  victoire n'ajoute plus d'essai. Le bouton Abandonner s'ouvre à 8 vrais essais (5 en Expert), comme les
+  règles le disent, et non 7. Les parties passées ne sont pas corrigées.
+- **Rejouer en pleine partie = abandon**, avec le même avertissement que les filtres
+  (`createMidGameGuard()`, ex-`createMidGameFilterGuard()`). Sinon la partie rejouée devenait « la première
+  du jour », celle que compte le classement.
+- **« Tout décocher »** donnait la réponse et comptait un abandon alors que la partie restait ouverte. Le garde
+  reçoit maintenant la liste demandée et ne fait rien si elle ne relance rien ; il agit au filtre suivant.
+- **Classement Expert** : « meilleure série » par période avec « toutes les parties » renvoyait une liste, sous
+  la note qui dit qu'elle n'existe pas. Vide partout.
+- **Podium Discord du dimanche** (et badge « Top of the Ranks ») : parties du jour seulement, comme le
+  classement vers lequel il renvoie.
+- **Silhouette** : après un filtre changé en pleine partie, la partie suivante n'était pas enregistrée
+  (le filtre passe maintenant par `newRound()`, comme le bouton Rejouer).
+- **Émoji** : `resetGame()` efface l'état « partie finie ». Sinon le rechargement suivant affichait la réponse
+  de la nouvelle cible et enregistrait une victoire que personne n'avait jouée.
+- **Envoi des parties** : une partie terminée passe toujours par la file locale, vidée par un seul envoi à la
+  fois (`savePendingSession()` → `syncPending()`). Le serveur prend la première reçue pour celle du jour
+  (`is_daily`) : une requête lente ne peut plus être doublée par la partie suivante, et fermer la page
+  pendant l'envoi ne perd plus rien. Délai de 20 s par requête ; hors ligne, 401 ou 403, le lot s'arrête à la
+  première erreur (un visiteur n'envoie qu'une requête par partie). Une partie Expert refusée parce que
+  l'Expert n'est pas ouvert (403 `expert_locked`) passe en fin de file sans arrêter les autres.
+  Les suivantes du même mode et du même jour attendent avec elle : la première reçue est celle qui compte.
+- **`is_daily`** : la ligne du joueur est verrouillée avant de chercher une partie plus ancienne. Deux appareils
+  qui vidaient leur file ensemble avaient chacun leur « première partie du jour », et des envois échouaient en
+  interblocage (mesuré : 7 sur 24).
+- **Pleine lune** : deux amis qui se choisissent au même instant provoquaient un interblocage (500 pour l'un).
+  Les deux lignes sont verrouillées dans l'ordre des id.
+- **Badges épinglés qui disparaissaient du profil** (en prod aussi) : la vérification des badges lancée au
+  chargement gardait l'ancien objet `profile` ; si le serveur lui répondait après la synchro, elle redessinait
+  la page avec ce profil vide. `_applyCloudToUI()` remplit désormais le même objet. C'était aussi la cause des
+  échecs intermittents de `badges_reorder` et `profile_no_overwrite` en CI.
+  Un badge ou un titre accordé pendant cette synchro n'est plus compté deux fois.
+- **`GET /api/user/full_moon?brief=1`** : la vérification faite à chaque visite de l'accueil ne charge plus
+  le classement ni ses avatars, demandés seulement quand la fenêtre s'ouvre.
+- **Fenêtre de pleine lune** : elle ne se pose plus par-dessus le bilan annuel, et ne revient pas toute seule
+  après avoir été ouverte à la main.
+- **Flèches ▲▼** : les références des jours, semaines et mois passés sont effacées du navigateur.
+- **Import à l'inscription** (`/api/user/migrate`) : plus de badge réservé à un code, de partie à une date à
+  venir ou aux essais négatifs, ni de partie Expert rangée dans le classement normal.
+- **Codes événement** : le quotidien Discord annonce aussi ceux qui donnent un titre, seul ou avec un badge.
+- **Page classement** : une réponse dépassée par un autre clic est ignorée (elle faussait les flèches ▲▼), et les
+  amitiés n'ont plus de flèche comparée à un rang de joueur.
+- **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée. Un
+  appel pendant un envoi attend sa fin au lieu de ne rien faire.
+- **La partie du jour d'abord** : dans les six modes, tant qu'elle n'est pas enregistrée, Rejouer ne fait rien
+  avant le premier essai (un message le dit) et les filtres redonnent la cible du jour. Une cible qui
+  revient n'a ni nouveau flash (Silhouette Expert, `flashed_<scope>`) ni nouveau leurre (Émoji Expert : la
+  graine est le nom de la cible, plus l'identifiant de la partie). Ensuite, tirage au hasard
+  (`drawsAtRandom()`, js/filter_guard.js). Avant, on pouvait relancer sans
+  jouer jusqu'à un personnage connu, qui comptait pour la partie du jour ; et après un abandon par filtre,
+  All-Out Attack, Silhouette et Personae redonnaient le personnage tout juste révélé.
+- **Changement de compte** : la journée de jeu (résultats, modes faits, parties en cours ou finies) est effacée
+  quand un AUTRE compte se connecte (`claimDayState()`), qui voyait les ✓ et les réponses du précédent. Une partie
+  ouverte dans un autre onglet se recharge. Le même compte retrouve la sienne : se déconnecter ne redonne pas la cible avec zéro essai.
+- **Ex æquo** : le cron les range par pseudo, comme le calcul en direct. Les rangs bougeaient d'une heure à l'autre.
+- **Plafond d'essais** : 200 partout (`api/sessions.php`). À 20 dans les modes normaux, une partie plus longue
+  était refusée en 400, donc perdue.
+- **« Presque là »** suit le changement de langue et disparaît à la déconnexion.
+- **Classement par période** : après minuit, l'API servait la veille jusqu'au passage du cron. Elle ne lit plus
+  que le cache de la période en cours (`personadle_leaderboard_period_start()`, partagée avec le cron), sinon
+  elle calcule en direct.
+- **Taux de victoire** : la moyenne du lissage porte sur les mêmes parties que la vue (`is_daily`).
+- **Admin** : le dernier code d'une récompense `manual` se désactive mais ne se supprime plus. Sans lui,
+  `/unlock` la donnait à n'importe quel compte.
+- **058 se rejoue après le déploiement** (parties enregistrées entre-temps par l'ancien code).
+- « Evoker » ne se traduit pas en français : le badge s'appelle « Trois Evokers ».
+- Test : `tests-e2e/attempts_and_replay.spec.js` joue de vraies parties dans les six modes : première
+  victoire, Rejouer, changement de filtre.
+
+Angle mort assumé : chaque combinaison de filtres a sa cible du jour, et changer de filtre avant le premier
+essai reste libre.
+
 ## 2026-12-30 — Documentation remise à jour pour la 2.4
 
 - `TODO.md` et `ROADMAP.md` parlaient encore de la 2.1 comme de la prochaine version. Le premier ne garde que

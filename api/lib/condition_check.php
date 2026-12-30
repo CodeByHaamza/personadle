@@ -930,7 +930,7 @@ const PERSONADLE_TARGET_SETS = [
 
     // ── 2.4 : Persona 3 ─────────────────────────────────────────────────────
 
-    // Badge Three Evokers : les trois porteurs d'Évocateur qui mènent leur équipe.
+    // Badge Three Evokers : les trois porteurs d'Evoker qui mènent leur équipe.
     'three_evokers' => [
         ['alloutattack', null, ['Wonder SEES ( Nagisa Kamishiro )', 'Makoto Yuki', 'Kotone Shiomi'], 3],
     ],

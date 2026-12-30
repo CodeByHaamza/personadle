@@ -4,7 +4,7 @@
  */
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { autoStage, initFullMoon, linesFor, showFullMoon } from "../js/full_moon.js";
+import { autoStage, initFullMoon, linesFor, openFullMoon, showFullMoon } from "../js/full_moon.js";
 
 const en = JSON.parse(readFileSync("lang/en.json", "utf8"));
 
@@ -159,8 +159,12 @@ describe("initFullMoon", () => {
     expect($("#fullMoon")).not.toBeNull();
     expect(localStorage.getItem("fullMoonSeen")).toBe(`${date}:intro`);
     $(".moon-close").click();
+    fullMoon.mockClear();
     await initFullMoon();
     expect($("#fullMoon")).toBeNull();
+    expect(fullMoon.mock.calls, "le classement n'est pas chargé pour rien").toEqual([
+      [{ brief: true }],
+    ]);
   });
 
   it("rappelle la récompense tant qu'aucun ami ne l'a reçue", async () => {
@@ -180,5 +184,37 @@ describe("initFullMoon", () => {
     expect(await visit([]), "sans ami, une fois suffit").toBe(false);
     expect(await visit(friends), "un ami ajouté entre-temps").toBe(true);
     expect(await visit(friends), "fermée sans choisir").toBe(true);
+  });
+
+  it("suit une partie finie ailleurs entre les deux lectures", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-22T20:00:00Z") });
+    window._personadleApi.friends.list.mockResolvedValue({ friends });
+    fullMoon.mockResolvedValueOnce(state()).mockResolvedValueOnce(state({ me: done }));
+    let open = initFullMoon();
+    await vi.advanceTimersByTimeAsync(3000);
+    await open;
+    expect(localStorage.getItem("fullMoonSeen")).toBe("2027-01-22:done");
+    $(".moon-close").click();
+
+    fullMoon
+      .mockResolvedValueOnce(state({ me: done }))
+      .mockResolvedValueOnce(state({ me: claimed }));
+    open = initFullMoon();
+    await vi.advanceTimersByTimeAsync(3000);
+    await open;
+    expect($("#fullMoon"), "récompense donnée ailleurs").toBeNull();
+  });
+
+  // En dernier : l'ouverture à la main vaut pour toute la vie de la page
+  it("ne revient pas toute seule quand le joueur vient de l'ouvrir et de la fermer", async () => {
+    fullMoon.mockResolvedValue(state({ date: "2027-01-22" }));
+    vi.useFakeTimers({ now: new Date("2027-01-22T20:00:00Z") });
+    const auto = initFullMoon();
+    await openFullMoon();
+    expect($("#fullMoon")).not.toBeNull();
+    $(".moon-close").click();
+    await vi.advanceTimersByTimeAsync(3000);
+    await auto;
+    expect($("#fullMoon")).toBeNull();
   });
 });

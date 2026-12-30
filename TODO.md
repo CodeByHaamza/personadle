@@ -4,7 +4,7 @@
 > produit sont dans [`ROADMAP.md`](ROADMAP.md), le détail des lots dans le `DEV_CHANGELOG.md` de la
 > version en cours. Une ligne cochée disparaît à la release suivante : l'historique git la garde.
 >
-> Vérifié le 2026-12-30 : 1868 tests Vitest (111 suites), 478 méthodes PHPUnit, 359 tests E2E,
+> Vérifié le 2026-12-30 : 1904 tests Vitest (111 suites), 482 méthodes PHPUnit, 385 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -22,8 +22,9 @@ merge `develop → main` déploie le code tout seul, **jamais la base** : les mi
 - [ ] **`061_persona_3_badges_titles.sql`** : trois badges et deux titres. Avant ou après, sans risque.
 - [ ] Les trois inscrites dans `schema_migrations` (DEPLOY.md § 4bis).
 - [ ] `npm run assets:stamp` sur `develop`, committé.
-- [ ] Merge `develop → main`, puis le cron du classement lancé une fois : le cache passe aux
-      « parties du jour ».
+- [ ] Merge `develop → main`, puis, une fois le nouveau code en ligne, **`058` rejouée** : l'ancien code
+      enregistrait encore des parties sans `is_daily` entre la migration et le déploiement.
+- [ ] Le cron du classement lancé une fois : le cache passe aux « parties du jour ».
 - [x] Animations `Elizabeth.webp`, `Wonder_SEES.webp` et `Anri_Lumina.webp` sur R2 (2026-12-29).
 - [x] Migrations rejouées sur le schéma réel de la prod, en préprod (2026-12-29).
 
@@ -57,6 +58,12 @@ merge `develop → main` déploie le code tout seul, **jamais la base** : les mi
       un nom présent dans le pool du mode (`api/data/daily_pools.json`).
 - [ ] **Stats qui reculent après une coupure réseau** : les parties en file (`pendingSessions`) ne sont
       pas décomptées à l'affichage, et `pullProfileFromCloud()` écrase le local.
+- [ ] **Personae et Musique ré-arment la partie du jour après un défi** : le défi efface la cible, le
+      chargement suivant redonne celle du jour, déjà jouée, avec un nouvel identifiant. Elle compte une
+      seconde fois dans « toutes les parties » (jamais dans celles du jour).
+- [ ] **L'import à l'inscription croit le navigateur** (`api/user/migrate.php`) : un visiteur peut avoir des
+      semaines de parties en file, on ne peut donc pas refuser les dates passées comme `api/sessions.php`.
+      Un profil fabriqué (parties, badges, record de série) entrerait au classement ; le panneau « comptes hors norme » de l'admin le montre.
 - [ ] **`personadle_expert_stats_by_mode()` fait du N+1** : un recalcul de série par mode. À
       matérialiser si la page profil ralentit.
 - [ ] **Page Classique défilée de ~215 px au chargement en CI** (1280×720), jamais reproduit en local.

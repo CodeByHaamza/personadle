@@ -402,7 +402,8 @@ async function checkAndUnlockTitles(profile, saveProfile) {
     if (!confirmed) continue;
 
     title.is_unlocked = 1;
-    profile.unlockedTitles.push(title.slug);
+    // La synchro du profil a pu l'ajouter pendant la réponse
+    profile.unlockedTitles = [...new Set([...(profile.unlockedTitles ?? []), title.slug])];
     saveProfile();
     // Annonce une seule fois par titre sur cet appareil, même si le profil local
     // est reconstruit entre-temps — même mécanisme que _seenBadgeAnimIds.
