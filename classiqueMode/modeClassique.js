@@ -192,7 +192,7 @@ function initializeAutocomplete(element, array) {
         option.setAttribute("aria-selected", "false");
         option.innerHTML = `
         <img src="../database/portraits/${portraitName}.webp" alt="${displayName} portrait"
-             onerror="this.src='../database/portraits/unknown.webp'" />
+             onerror="this.onerror=null;this.src='../img/Masque_joker.png'" />
         <span title="${displayName}">
           ${before}<strong style="color:#6bbf59">${match}</strong>${after}
         </span>
