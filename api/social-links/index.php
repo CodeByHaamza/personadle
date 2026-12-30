@@ -140,14 +140,16 @@ if ($method === 'POST' && $slIdx !== false
 
     $pdo->beginTransaction();
     try {
-        $refusal = $actionType === 'full_moon' ? personadle_moon_refusal($pdo, $authId, $today) : null;
+        $isMoon  = $actionType === 'full_moon';
+        $refusal = $isMoon ? personadle_moon_refusal($pdo, $authId, $today) : null;
         if ($refusal !== null) {
             $pdo->rollBack();
             jsonError($refusal[1], $refusal[0]);
         }
-        $interaction = personadle_perform_social_link_interaction($pdo, $authId, $friendId, $actionType);
+        $window      = $isMoon ? personadle_moon_claim_window(personadle_moon_state($today)['date']) : null;
+        $interaction = personadle_perform_social_link_interaction($pdo, $authId, $friendId, $actionType, $window);
         // Le cadeau arrive dans la Boîte ; `content` porte l'action, le texte se traduit côté client
-        if ($isGift || $actionType === 'full_moon') {
+        if ($isGift || $isMoon) {
             $pdo->prepare("INSERT INTO messages (sender_id, receiver_id, type, content, status) VALUES (?, ?, 'gift', ?, 'unread')")
                 ->execute([$authId, $friendId, $actionType]);
         }

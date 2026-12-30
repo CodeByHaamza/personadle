@@ -2,8 +2,8 @@
  * js/full_moon.js — la fenêtre des soirées de pleine lune : Elizabeth donne sa requête, verse
  * l'XP à l'ami choisi, et montre le classement de la nuit.
  *
- * S'ouvre d'elle-même sur l'accueil deux fois au plus par pleine lune (la requête, puis la
- * récompense), et à la demande en cliquant sur Elizabeth (js/season.js). Tout est décidé par le
+ * S'ouvre d'elle-même sur l'accueil une fois pour la requête, puis à chaque visite tant que la
+ * récompense attend un ami (rien d'autre ne la rappelle le lendemain), et à la demande en cliquant sur Elizabeth (js/season.js). Tout est décidé par le
  * serveur : api/lib/full_moon.php.
  */
 
@@ -305,14 +305,20 @@ function seen() {
   }
 }
 
-async function loadAndShow(state) {
-  const needsFriends = isComplete(state) && !state.me.claim;
-  const [friends] = await Promise.all([
-    needsFriends ? window._personadleApi.friends.list().then((r) => r.friends ?? []) : [],
-    ensureCss(),
-  ]);
-  const known = (seen() ?? "").startsWith(state.date);
+/** Les amis à qui donner la récompense ; aucune requête quand il n'y a rien à donner. */
+const friendsToReward = async (state) =>
+  autoStage(state) === "done" ? ((await window._personadleApi.friends.list()).friends ?? []) : [];
+
+/** Sans ami, la récompense attend : « alone » ne s'ouvre qu'une fois, jusqu'au premier ami. */
+const stageFor = (state, friends) => {
   const stage = autoStage(state);
+  return stage === "done" && !friends.length ? "alone" : stage;
+};
+
+async function show(state, friends) {
+  await ensureCss();
+  const known = (seen() ?? "").startsWith(state.date);
+  const stage = stageFor(state, friends);
   if (stage) {
     try {
       localStorage.setItem(SEEN_KEY, `${state.date}:${stage}`);
@@ -326,7 +332,8 @@ async function loadAndShow(state) {
 /** À la demande : clic sur Elizabeth. */
 export async function openFullMoon() {
   try {
-    await loadAndShow(await window._personadleApi.user.fullMoon());
+    const state = await window._personadleApi.user.fullMoon();
+    await show(state, await friendsToReward(state));
   } catch (e) {
     console.warn("[Full moon]", e?.message || e);
   }
@@ -340,12 +347,14 @@ export async function initFullMoon() {
   if (!tonight && seasonToday()?.id !== "full_moon") return;
   try {
     const state = await window._personadleApi.user.fullMoon();
-    const stage = autoStage(state);
     const last = seen();
-    if (!stage || last === null || last === `${state.date}:${stage}`) return;
+    if (!autoStage(state) || last === null) return;
+    const friends = await friendsToReward(state);
+    const stage = stageFor(state, friends);
+    if (stage !== "done" && last === `${state.date}:${stage}`) return;
     await new Promise((r) => setTimeout(r, FIRST_LOOK_MS));
     while (screenIsBusy()) await new Promise((r) => setTimeout(r, RETRY_MS));
-    await loadAndShow(state);
+    await show(state, friends);
   } catch (e) {
     console.warn("[Full moon]", e?.message || e);
   }

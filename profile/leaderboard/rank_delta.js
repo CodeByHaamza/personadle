@@ -7,8 +7,9 @@
  * mode, période, métrique, filtre amis, et même jour / semaine / mois pour les
  * périodes bornées (un classement du jour repart de zéro chaque matin).
  *
- * La référence vit 12 h : elle n'est remplacée qu'une fois périmée, sinon un simple
- * rechargement effacerait les flèches qu'on vient de voir.
+ * Une visite dure 12 h : pendant ce temps, un simple rechargement ne change pas les
+ * flèches. La visite suivante se compare à celle-ci, qu'elle ait lieu le soir même ou
+ * trois semaines plus tard.
  */
 
 import { parisDateKey } from "../../js/gameCore.js";
@@ -64,8 +65,8 @@ export function rankDelta(baseline, userId, rank) {
 }
 
 /**
- * Lit la référence de la vue, puis la remplace par les rangs affichés SI elle est
- * absente ou périmée. Renvoie la référence à utiliser pour les flèches.
+ * Renvoie les rangs auxquels comparer la vue (ceux de la visite d'avant), et retient les
+ * rangs affichés quand une nouvelle visite commence. `prev` garde la visite d'avant.
  *
  * @param {string} key
  * @param {{user_id: number, rank: number}[]} rows  lignes affichées (+ « ma place »)
@@ -76,21 +77,23 @@ export function takeBaseline(
   rows,
   { storage = localStorage, now = Date.now(), write = true } = {}
 ) {
-  const baseline = _read(storage, key);
+  const stored = _read(storage, key);
+  const newVisit = !stored || now - stored.at >= BASELINE_TTL_MS;
+  const before = newVisit ? stored?.ranks : (stored.prev ?? stored.ranks);
   // `write: false` sur les pages 2+ : une page partielle ne doit pas devenir la
   // référence de toute la vue.
-  if (write && (!baseline || now - baseline.at >= BASELINE_TTL_MS)) {
+  if (write && newVisit) {
     const ranks = {};
     for (const r of rows.slice(0, MAX_STORED)) {
       if (Number.isInteger(r?.user_id) && Number.isInteger(r?.rank)) ranks[r.user_id] = r.rank;
     }
     try {
-      storage.setItem(key, JSON.stringify({ at: now, ranks }));
+      storage.setItem(key, JSON.stringify({ at: now, ranks, prev: before }));
     } catch {
       /* stockage plein : pas de flèches la prochaine fois, rien de cassé */
     }
   }
-  return baseline && now - baseline.at < BASELINE_TTL_MS ? baseline : null;
+  return before ? { ranks: before } : null;
 }
 
 /** Pastille HTML d'un écart (« ▲2 », « ▼1 »), vide sans changement. */

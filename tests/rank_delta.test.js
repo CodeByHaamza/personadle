@@ -51,7 +51,7 @@ describe("takeBaseline", () => {
     expect(rankDelta(again, 1, 4)).toBe(-3);
   });
 
-  it("the reference survives reloads for 12 h, then rotates", () => {
+  it("the reference survives reloads for 12 h, then the next visit compares to this one", () => {
     takeBaseline(key, [{ user_id: 7, rank: 10 }], { now: 0 });
     // Rechargement une heure après : on compare toujours à 10.
     expect(rankDelta(takeBaseline(key, [{ user_id: 7, rank: 6 }], { now: 3_600_000 }), 7, 6)).toBe(
@@ -60,11 +60,14 @@ describe("takeBaseline", () => {
     expect(rankDelta(takeBaseline(key, [{ user_id: 7, rank: 5 }], { now: 7_200_000 }), 7, 5)).toBe(
       5
     );
-    // Périmée : plus de flèches, et la référence devient le classement actuel.
-    expect(takeBaseline(key, [{ user_id: 7, rank: 5 }], { now: BASELINE_TTL_MS })).toBeNull();
-    expect(
-      rankDelta(takeBaseline(key, [{ user_id: 7, rank: 2 }], { now: BASELINE_TTL_MS + 1 }), 7, 2)
-    ).toBe(3);
+    // Le lendemain : 10 → 5 depuis la dernière visite, et recharger ne l'efface pas.
+    const at = (rank, now) =>
+      rankDelta(takeBaseline(key, [{ user_id: 7, rank }], { now }), 7, rank);
+    const DAY = 24 * 3_600_000;
+    expect(at(5, DAY)).toBe(5);
+    expect(at(5, DAY + 60_000)).toBe(5);
+    // Le surlendemain, à la même heure : comparé à 5, pas à 10.
+    expect(at(2, 2 * DAY)).toBe(3);
   });
 
   it("a later page never becomes the reference", () => {

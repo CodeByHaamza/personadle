@@ -1720,6 +1720,14 @@ final class DatabaseIntegrationTest extends TestCase
         personadle_perform_social_link_interaction(self::$pdo, $d, $e, 'full_moon');
         $this->assertSame(400, personadle_perform_social_link_interaction(self::$pdo, $e, $d, 'full_moon')['new_xp']);
         $this->assertNull(personadle_moon_claim(self::$pdo, $c, '2027-01-22'));
+
+        // L'un le soir, l'autre le lendemain : 200 chacun aussi
+        [$f, $g] = [$this->makeUser('mf'), $this->makeUser('mg')];
+        $link    = personadle_perform_social_link_interaction(self::$pdo, $f, $g, 'full_moon')['link_id'];
+        self::$pdo->exec("UPDATE social_link_interactions SET created_at = created_at - INTERVAL 1 DAY WHERE social_link_id = $link");
+        $yesterday = (new DateTimeImmutable('yesterday', new DateTimeZone('Europe/Paris')))->format('Y-m-d');
+        $late      = personadle_perform_social_link_interaction(self::$pdo, $g, $f, 'full_moon', personadle_moon_claim_window($yesterday));
+        $this->assertSame([200, 400], [$late['xp_gained'], $late['new_xp']]);
     }
 
     public function testFullMoonRankingCountsDailyWinsThenFewestTries(): void

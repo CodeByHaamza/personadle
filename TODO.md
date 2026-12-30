@@ -8,7 +8,7 @@
 >
 > Chaque section numérotée est dimensionnée pour tenir dans **une seule branche**.
 >
-> Vérifié le 2026-08-26 : 1867 tests Vitest (111 suites), 477 méthodes PHPUnit, 359 tests E2E,
+> Vérifié le 2026-08-26 : 1868 tests Vitest (111 suites), 478 méthodes PHPUnit, 359 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---

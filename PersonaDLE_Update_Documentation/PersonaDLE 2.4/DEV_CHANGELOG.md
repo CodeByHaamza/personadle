@@ -11,6 +11,19 @@
 
 ---
 
+## 2026-12-30 — Relecture complète avant la sortie
+
+- **Pleine lune** : les tenues « (P4AU) » et « ( P3FES ) » comptent pour le S.E.E.S.
+  (`personadle_moon_sees_among()`, testé sur les vrais noms des pools) ; la récompense non donnée se
+  rappelle à chaque visite, sinon une fenêtre fermée trop vite la perdait ; deux amis qui se choisissent
+  à un jour d'écart touchent bien 200 XP chacun (`personadle_moon_claim_window()`).
+- **Classement** : le cron vide chaque vue avant de la remplir, sinon un joueur sorti du calcul gardait son
+  rang (cas certain à la sortie, avec le passage aux parties du jour) ; l'API ne lit plus que les avatars
+  de la page affichée.
+- **Flèches ▲▼** : une visite se compare à la précédente, même vieille de plusieurs jours. Avant, qui venait
+  une fois par jour n'en voyait jamais.
+- Test de la flamme (`social-link.test.js`) : il échouait s'il tournait à minuit pile.
+
 ## 2026-12-29 — Discord : Elizabeth prévient la veille, et le vrai Ren
 
 - **Pleine lune** : Elizabeth prend la parole la veille et le jour même, sans cron de plus (`discord-daily.php`).
@@ -67,10 +80,10 @@ requête, et les joueurs sont classés sur la nuit.
 ### Détails techniques
 
 - `GET /api/user/full_moon` (public, `me` vaut `null` pour un invité) ; `js/full_moon.js` et
-  `css/full_moon.css` ne sont chargés que ce jour-là. La fenêtre s'ouvre d'elle-même deux fois au plus
-  par lune (`fullMoonSeen` : la requête, puis la récompense), jamais par-dessus une autre.
-- Discord : voir l’entrée « Elizabeth prévient la veille » ci-dessus ;
-  le podium est ajouté au message du lendemain.
+  `css/full_moon.css` ne sont chargés que ce jour-là. La fenêtre s'ouvre d'elle-même une fois
+  pour la requête, puis à chaque visite tant que la récompense n'a pas été donnée (`fullMoonSeen`),
+  jamais par-dessus une autre.
+- Discord : voir l'entrée « Elizabeth prévient la veille ».
 - **`FULL_MOON_TODAY=1`** (Docker, `.env`) fait de chaque jour une pleine lune, pour essayer. La CI le
   pose pour `tests-e2e/full_moon.spec.js`. **Jamais en prod** : `api/config.php` n'a rien à recevoir.
   Pour le décor seul : `?season=full_moon`.

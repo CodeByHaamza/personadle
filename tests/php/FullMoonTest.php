@@ -55,6 +55,19 @@ final class FullMoonTest extends TestCase
         $this->assertSame(self::state('2027-01-22')['k'], self::state('2027-01-23')['k'], 'le lendemain, même requête');
     }
 
+    public function testEveryCostumeOfASeesMemberCounts(): void
+    {
+        $pools = json_decode((string) file_get_contents(__DIR__ . '/../../api/data/daily_pools.json'), true);
+        $names = [...$pools['silhouette']['pool'], ...$pools['alloutattack']['pool']];
+        $costumes = array_values(array_filter($names, static fn(string $n): bool => str_contains($n, 'P4AU') || str_contains($n, 'P3FES')));
+        $this->assertGreaterThanOrEqual(9, count($costumes));
+        foreach ($costumes as $name) $this->assertCount(1, personadle_moon_sees_among([$name]), $name);
+
+        $this->assertSame(['Aigis'], personadle_moon_sees_among(['Aigis', 'Aigis (P4AU)', 'Tenue ( Aigis )']), 'une seule fois');
+        $this->assertSame([], personadle_moon_sees_among(['Wonder SEES ( Nagisa Kamishiro )', 'Joker']));
+        $this->assertSame([], personadle_moon_sees_among([]));
+    }
+
     public function testElizabethAnnouncesTheNightOnDiscord(): void
     {
         $line = static fn(string $d): ?array => personadle_holiday_line(new DateTimeImmutable($d));

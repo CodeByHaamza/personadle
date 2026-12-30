@@ -74,6 +74,8 @@ function personadle_sl_get_or_create_link(PDO $pdo, int $userA, int $userB): int
  * garde-fou d'amitié (les deux users doivent être amis — vérifié en amont
  * dans l'endpoint, hors de cette fonction), et le rate-limiting.
  *
+ * @param array{0:string, 1:string}|null $window Bornes UTC où l'action de l'ami compte comme la même
+ *        (null : aujourd'hui). La pleine lune se donne sur deux jours : api/lib/full_moon.php.
  * @return array{link_id:int, xp_gained:int, is_mutual:bool, new_xp:int, new_rank:int, ranked_up:bool}
  * @throws PersonadleAlreadyInteractedException Action déjà faite aujourd'hui pour ce couple.
  * @throws InvalidArgumentException $actionType inconnu (cf. PERSONADLE_SL_XP_TABLE).
@@ -82,7 +84,8 @@ function personadle_perform_social_link_interaction(
     PDO $pdo,
     int $authId,
     int $friendId,
-    string $actionType
+    string $actionType,
+    ?array $window = null
 ): array {
     if (!isset(PERSONADLE_SL_XP_TABLE[$actionType])) {
         throw new InvalidArgumentException("Unknown social link action_type: {$actionType}");
@@ -95,7 +98,7 @@ function personadle_perform_social_link_interaction(
     // NULL — donc ne matchait JAMAIS — partout où les tables de fuseaux du serveur
     // SQL ne sont pas peuplées (cas d'un hébergement mutualisé). Voir le docblock
     // de personadle_paris_day_bounds_utc() pour ce que ça cassait exactement.
-    [$dayStart, $dayEnd] = personadle_paris_day_bounds_utc();
+    [$dayStart, $dayEnd] = $window ?? personadle_paris_day_bounds_utc();
 
     // Anti-spam : 1 action par jour (toutes actions, y compris play_same_day)
     $stmtCheck = $pdo->prepare("
