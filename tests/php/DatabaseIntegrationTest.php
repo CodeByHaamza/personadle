@@ -759,6 +759,15 @@ final class DatabaseIntegrationTest extends TestCase
             $this->assertStringContainsString('`TESTNOEL`', $txt);
             $this->assertStringContainsString("jusqu'au 26 décembre", $txt);
             $this->assertStringContainsString('until December 26', $txt);
+
+            // Badge et titre, puis titre seul (migration 057)
+            $title = self::$pdo->query("SELECT slug, name_fr FROM titles WHERE name_fr <> '' ORDER BY id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            self::$pdo->prepare("UPDATE event_codes SET title_slug = ? WHERE code = 'TESTNOEL'")->execute([$title['slug']]);
+            $kinds = fn(): array => array_column(array_filter(personadle_rewards_for_date(self::$pdo, $day('2026-12-20')), fn($r) => $r['how'] === 'code'), 'kind');
+            $this->assertSame(['badge', 'title'], $kinds());
+            self::$pdo->exec("UPDATE event_codes SET badge_id = NULL WHERE code = 'TESTNOEL'");
+            $this->assertSame(['title'], $kinds());
+            $this->assertStringContainsString('le titre **', personadle_rewards_announcement(personadle_rewards_for_date(self::$pdo, $day('2026-12-20'))));
         } finally {
             self::$pdo->exec("DELETE FROM event_codes WHERE code IN ('TESTNOEL','TESTOFF')");
         }

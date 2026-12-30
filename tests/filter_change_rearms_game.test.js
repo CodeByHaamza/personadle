@@ -43,6 +43,15 @@ describe("changement de filtre", () => {
     expect(/resetGame\(|resetButton\.click\(\)/.test(body)).toBe(true);
   });
 
+  it.each(Object.entries(MODES))("%s : ce reset arme une nouvelle partie", (mode, file) => {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    const start = source.search(/function resetGame\(|const newRound = \(random\)/);
+    const body = source.slice(start, source.indexOf("\n}", start));
+    // Silhouette ne l'appelait que dans son bouton Rejouer : après un filtre, la
+    // partie suivante gardait l'identifiant de l'abandon et n'était pas enregistrée.
+    expect(body, `${file} : resetGame() doit appeler startGame()`).toContain("startGame(STATS_SCOPE)");
+  });
+
   it("alloutattack : ne retire plus la cible à la main (c'est ce qui sautait startGame)", () => {
     const body = filterCallbackBody(readFileSync(join(ROOT, MODES.alloutattack), "utf8"));
     expect(body).not.toContain("getBetterRandomCharacter(");

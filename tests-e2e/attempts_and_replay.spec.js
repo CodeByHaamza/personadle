@@ -117,3 +117,46 @@ test.describe("Rejouer en pleine partie", () => {
     });
   }
 });
+
+test.describe("Après un changement de filtre", () => {
+  for (const m of MODES) {
+    test(`${m.mode} : l'abandon ET la partie suivante sont enregistrés`, async ({ page }) => {
+      page.on("dialog", (d) => d.accept());
+      await gotoSettled(page, m.path);
+      const visee = await cible(page, m);
+      const faux =
+        m.mode === "music"
+          ? ["Last Surprise", "Mass Destruction"]
+          : ["Yukari Takeba", "Junpei Iori", "Ann Takamaki"];
+      await proposer(
+        page,
+        faux.find((n) => n !== visee)
+      );
+
+      await page.locator("#filterToggleBtn").click();
+      await page.locator('.filter-main-btn[data-opus="P5X"]').click();
+      await expect.poll(async () => (await parties(page)).length).toBe(1);
+      expect((await parties(page))[0]).toMatchObject({ result: "giveup", target_name: visee });
+
+      await page.keyboard.press("Escape");
+      await proposer(page, await cible(page, m));
+      await expect.poll(async () => (await parties(page)).length).toBe(2);
+      expect((await parties(page))[1]).toMatchObject({ result: "win", attempts: 1 });
+    });
+  }
+
+  test("emoji : recharger ne donne pas la nouvelle partie pour gagnée", async ({ page }) => {
+    const emoji = MODES[1];
+    await gotoSettled(page, emoji.path);
+    await proposer(page, await cible(page, emoji));
+    await expect.poll(async () => (await parties(page)).length).toBe(1);
+
+    await page.locator("#filterToggleBtn").click();
+    await page.locator('.filter-main-btn[data-opus="P5X"]').click();
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#victoryBox")).toBeHidden();
+    await expect(page.locator("#textbar")).toBeEnabled();
+    expect(await parties(page)).toHaveLength(1);
+  });
+});

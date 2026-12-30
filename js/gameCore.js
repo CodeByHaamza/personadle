@@ -1333,7 +1333,13 @@ export async function savePendingSession(session) {
 
   if (api) {
     try {
-      await api.stats.postSession(session);
+      // Le serveur tient la première partie REÇUE d'un mode pour celle du jour
+      // (is_daily). Si une partie plus ancienne attend en file, celle-ci passe derrière.
+      if (_hasEarlierQueued(session)) {
+        _queuePendingSession(session);
+      } else {
+        await api.stats.postSession(session);
+      }
       // Success — also sync any previously queued offline sessions
       await api.stats.syncPending();
     } catch (err) {
@@ -1383,6 +1389,18 @@ export function currentAccountId() {
 export function ownsQueuedEntry(entry, accountId = currentAccountId()) {
   const owner = entry?._owner;
   return owner == null || String(owner) === String(accountId ?? "");
+}
+
+/** Une partie du même mode, du même jour et de la même dimension attend-elle déjà ? */
+function _hasEarlierQueued(session) {
+  const pending = JSON.parse(localStorage.getItem("pendingSessions") || "[]");
+  return pending.some(
+    (s) =>
+      ownsQueuedEntry(s) &&
+      s.mode === session.mode &&
+      s.played_date === session.played_date &&
+      !!s.is_expert === !!session.is_expert
+  );
 }
 
 function _queuePendingSession(session) {

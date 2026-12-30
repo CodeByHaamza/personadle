@@ -425,6 +425,7 @@ function renderBondsPodium(top, myId) {
  * classement-ci n'en récompense aucun.
  */
 function renderBonds(data) {
+  _baseline = null; // un rang d'amitié ne se compare pas à un rang de joueur
   const body = document.getElementById("leaderboardBody");
   const myId = window._currentUser?.id ?? null;
   const entries = data.entries ?? [];
@@ -509,6 +510,7 @@ function renderLeaderboard(data) {
         <p class="lb-empty__text">${emptyText}</p>
         ${emptySub}
       </div>`;
+    renderMyRank(null);
     return;
   }
 
@@ -565,7 +567,11 @@ function renderPagination(total) {
 // CHARGEMENT
 // ─────────────────────────────────────────────────────────
 
+/** Numéro de la dernière demande : une réponse dépassée par un autre clic est ignorée. */
+let _request = 0;
+
 async function loadLeaderboard() {
+  const request = ++_request;
   const api = window._personadleApi;
   const body = document.getElementById("leaderboardBody");
 
@@ -604,6 +610,8 @@ async function loadLeaderboard() {
       ...(filters.bonds ? { view: "bonds" } : {}),
     });
 
+    if (request !== _request) return;
+
     // La pastille suit la vue réellement servie (défaut du serveur compris).
     if (!filters.bonds && data.scope) {
       const countsGroup = document.getElementById("countsFilter");
@@ -622,6 +630,7 @@ async function loadLeaderboard() {
       renderPagination(data.count ?? 0);
     }
   } catch (err) {
+    if (request !== _request) return;
     if (body) {
       const msg =
         err.status === 0

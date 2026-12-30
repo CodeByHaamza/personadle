@@ -550,6 +550,27 @@ describe("session expirée pendant une partie", () => {
     expect(localStorage.getItem("pendingSessions")).toBeNull();
   });
 
+  it("une partie du jour restée en file part AVANT le Rejouer du même mode", async () => {
+    route("/auth/me", res(200, { user: ME_USER }));
+    await initAuth();
+    const { buildGameSession, savePendingSession } = await import("../js/gameCore.js");
+    const joue = (mode, targetName) =>
+      savePendingSession(buildGameSession({ mode, targetName, result: "win", attempts: 3 }));
+    route("/sessions", new TypeError("Failed to fetch"));
+    await joue("classic", "Yu");
+
+    route("/sessions", res(201, { id: 1 }));
+    const from = fetch.mock.calls.length;
+    await joue("classic", "Ann");
+    const envoyees = fetch.mock.calls
+      .slice(from)
+      .filter(([url, o]) => o?.method === "POST" && String(url).includes("/sessions"))
+      .map(([, o]) => JSON.parse(o.body).target_name);
+    // Le serveur prend la première reçue pour la partie du jour (is_daily)
+    expect(envoyees).toEqual(["Yu", "Ann"]);
+    expect(JSON.parse(localStorage.getItem("pendingSessions") || "[]")).toEqual([]);
+  });
+
   it("la file rejouée avec une session expirée (401) garde les parties pour plus tard", async () => {
     route("/auth/me", res(200, { user: ME_USER }));
     await initAuth();

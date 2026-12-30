@@ -682,6 +682,11 @@ function giveUp() {
  * Called by the Replay button and the daily reset.
  */
 function resetGame(random = false) {
+  // Nouvelle cible = nouvelle partie, quel que soit le chemin (filtre compris) :
+  // sinon elle gardait l'identifiant de l'abandon et n'était jamais enregistrée.
+  startGame(STATS_SCOPE);
+  sessionStartTime = Date.now();
+
   const nav = document.getElementById("modeNavigationContainer");
   if (nav) nav.style.display = "none";
 
@@ -769,8 +774,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.removeItem(EXPERT.key("silhouetteTarget"));
     localStorage.removeItem(EXPERT.key("silhouetteAttempts"));
     localStorage.removeItem(EXPERT.key("silhouetteGameOver"));
-    startGame(STATS_SCOPE);
-    sessionStartTime = Date.now();
     resetGame(random);
   };
   resetBtn.addEventListener("click", () => {

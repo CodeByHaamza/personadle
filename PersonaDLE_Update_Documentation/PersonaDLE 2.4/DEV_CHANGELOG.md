@@ -28,7 +28,18 @@
   la note qui dit qu'elle n'existe pas. Vide partout.
 - **Podium Discord du dimanche** (et badge « Top of the Ranks ») : parties du jour seulement, comme le
   classement vers lequel il renvoie.
-- Test : `tests-e2e/attempts_and_replay.spec.js` gagne une vraie partie dans les six modes.
+- **Silhouette** : après un filtre changé en pleine partie, la partie suivante n'était pas enregistrée
+  (`startGame()` ne vivait que dans le bouton Rejouer ; il est dans `resetGame()`, comme ailleurs).
+- **Émoji** : `resetGame()` efface l'état « partie finie ». Sinon le rechargement suivant affichait la réponse
+  de la nouvelle cible et enregistrait une victoire que personne n'avait jouée.
+- **File hors ligne** : une partie du même mode et du même jour déjà en file part avant la suivante. Le serveur
+  prend la première reçue pour celle du jour (`is_daily`).
+- **Codes événement** : le quotidien Discord annonce aussi ceux qui donnent un titre, seul ou avec un badge.
+- **Page classement** : une réponse dépassée par un autre clic est ignorée (elle faussait les flèches ▲▼), et les
+  amitiés n'ont plus de flèche comparée à un rang de joueur.
+- « Evoker » ne se traduit pas en français : le badge s'appelle « Trois Evokers ».
+- Test : `tests-e2e/attempts_and_replay.spec.js` joue de vraies parties dans les six modes : première
+  victoire, Rejouer, changement de filtre.
 
 Angle mort assumé : avant le premier essai, Rejouer et les filtres restent libres. On peut donc encore passer
 une cible sans l'avoir tentée.

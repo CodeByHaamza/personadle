@@ -475,7 +475,7 @@ function checkEmojiGuess(name, forceReveal = false, restoring = false) {
       );
     }
 
-    if (!wasChallengePlay && !isGameLogged(STATS_SCOPE)) {
+    if (!restoring && !wasChallengePlay && !isGameLogged(STATS_SCOPE)) {
       const timeSpent = Math.floor((Date.now() - sessionStartTime) / 1000);
       const result = forceReveal ? "giveup" : "win";
       if (!EXPERT.isExpert) updateProfileStats({ result, mode: modeName, timeSpent });
@@ -544,6 +544,11 @@ function resetGame(random = false) {
   // où `isGameLogged()` restait vrai avec l'identifiant de la veille et où la
   // partie n'était plus jamais enregistrée.
   startGame(STATS_SCOPE);
+  // Sinon le rechargement suivant prenait la nouvelle cible pour une partie finie :
+  // réponse affichée, et une victoire que personne n'avait jouée.
+  ["emojiGameOver", "emojiForceReveal", "emojiWin"].forEach((k) =>
+    localStorage.removeItem(EXPERT.key(k))
+  );
 
   document.getElementById("emojiDisplay").innerHTML = "";
   document.getElementById("winMessage").textContent = "";
@@ -715,9 +720,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!midGameGuard.beforeReplay()) return;
     localStorage.removeItem(EXPERT.key("targetEmoji"));
     localStorage.removeItem(EXPERT.key("attemptsEmoji"));
-    localStorage.removeItem(EXPERT.key("emojiGameOver"));
-    localStorage.removeItem(EXPERT.key("emojiForceReveal"));
-    localStorage.removeItem(EXPERT.key("emojiWin"));
     // Le réarmement de l'enregistrement est dans resetGame() — commun aux quatre
     // chemins de nouvelle partie (Replay, minuit, retour d'onglet, filtres).
     resetGame(true);
@@ -727,9 +729,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   checkResetOnLoad(EXPERT.key("lastPlayedDate_Emoji"), STATS_SCOPE, () => {
     localStorage.removeItem(EXPERT.key("targetEmoji"));
     localStorage.removeItem(EXPERT.key("attemptsEmoji"));
-    localStorage.removeItem(EXPERT.key("emojiGameOver"));
-    localStorage.removeItem(EXPERT.key("emojiForceReveal"));
-    localStorage.removeItem(EXPERT.key("emojiWin"));
     resetGame();
   });
 
