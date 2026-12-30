@@ -24,6 +24,7 @@ import {
   setGiveUpEnabled,
   startGame,
   isGameLogged,
+  parisDateKey,
   markGameLogged,
   expertContext,
   setupExpertToggle,
@@ -197,6 +198,21 @@ function setFlashVisible(visible) {
   silhouetteImg.style.opacity = visible ? "1" : "0";
 }
 
+/**
+ * Personnages dont le premier flash est déjà parti aujourd'hui. Changer de filtre avant
+ * le premier essai peut ramener la cible du jour : elle revient sans flash gratuit.
+ */
+const FLASHED_KEY = `flashed_${STATS_SCOPE}`;
+
+function flashedToday() {
+  try {
+    const seen = JSON.parse(localStorage.getItem(FLASHED_KEY));
+    return seen?.day === parisDateKey() ? seen.names : [];
+  } catch {
+    return [];
+  }
+}
+
 function saveFlashCredits() {
   localStorage.setItem(EXPERT.key("silhouetteFlashes"), String(flashCredits));
 }
@@ -214,6 +230,10 @@ function triggerFlash() {
   if (!EXPERT.isExpert || gameOver || flashCredits <= 0) return;
   flashCredits--;
   saveFlashCredits();
+  localStorage.setItem(
+    FLASHED_KEY,
+    JSON.stringify({ day: parisDateKey(), names: [...flashedToday(), target.nom] })
+  );
   updateFlashButton();
 
   clearTimeout(flashTimer);
@@ -269,7 +289,8 @@ function pickCharacter(random = false) {
   // abandonne dans l'intervalle.
   revealSrc = null;
   if (EXPERT.isExpert) {
-    flashCredits = 1;
+    const isDaily = !random && !_challengeChar;
+    flashCredits = isDaily && flashedToday().includes(target.nom) ? 0 : 1;
     saveFlashCredits();
     setFlashVisible(false);
     updateFlashButton();
@@ -770,17 +791,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.removeItem(EXPERT.key("silhouetteTarget"));
     localStorage.removeItem(EXPERT.key("silhouetteAttempts"));
     localStorage.removeItem(EXPERT.key("silhouetteGameOver"));
-    const untouched = attempts === 0 && !gameOver ? target?.nom : null;
-    const flashesLeft = flashCredits;
     startGame(STATS_SCOPE);
     sessionStartTime = Date.now();
     resetGame(random);
-    // Un filtre qui laisse la même cible avant le premier essai ne rend pas le flash
-    if (EXPERT.isExpert && untouched && target?.nom === untouched) {
-      flashCredits = flashesLeft;
-      saveFlashCredits();
-      updateFlashButton();
-    }
   };
   resetBtn.addEventListener("click", () => {
     if (midGameGuard.beforeReplay()) newRound(midGameGuard.drawsAtRandom());

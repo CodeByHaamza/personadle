@@ -52,14 +52,15 @@
 - **`syncPending()`** relit la file avant de l'écrire : une partie ajoutée pendant l'envoi était écrasée. Un
   appel pendant un envoi attend sa fin au lieu de ne rien faire.
 - **La partie du jour d'abord** : dans les six modes, tant qu'elle n'est pas enregistrée, Rejouer ne fait rien
-  avant le premier essai (un message le dit) et les filtres redonnent la cible du jour, sans nouveau flash
-  (Silhouette Expert) ni nouveau leurre (Émoji Expert) si elle n'a pas changé. Ensuite, tirage au hasard
+  avant le premier essai (un message le dit) et les filtres redonnent la cible du jour. Une cible qui
+  revient n'a ni nouveau flash (Silhouette Expert, `flashed_<scope>`) ni nouveau leurre (Émoji Expert : la
+  graine est le nom de la cible, plus l'identifiant de la partie). Ensuite, tirage au hasard
   (`drawsAtRandom()`, js/filter_guard.js). Avant, on pouvait relancer sans
   jouer jusqu'à un personnage connu, qui comptait pour la partie du jour ; et après un abandon par filtre,
   All-Out Attack, Silhouette et Personae redonnaient le personnage tout juste révélé.
 - **Changement de compte** : la journée de jeu (résultats, modes faits, parties en cours ou finies) est effacée
-  quand un AUTRE compte se connecte (`claimDayState()`), qui voyait les ✓ et les réponses du précédent. Le même
-  compte retrouve la sienne : se déconnecter ne redonne pas la cible avec zéro essai.
+  quand un AUTRE compte se connecte (`claimDayState()`), qui voyait les ✓ et les réponses du précédent. Une partie
+  ouverte dans un autre onglet se recharge. Le même compte retrouve la sienne : se déconnecter ne redonne pas la cible avec zéro essai.
 - **Ex æquo** : le cron les range par pseudo, comme le calcul en direct. Les rangs bougeaient d'une heure à l'autre.
 - **Plafond d'essais** : 200 partout (`api/sessions.php`). À 20 dans les modes normaux, une partie plus longue
   était refusée en 400, donc perdue.

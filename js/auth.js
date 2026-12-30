@@ -174,12 +174,12 @@ export function resolveRegisterError(message) {
 // MISE À JOUR DE L'UI selon l'état de connexion
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** La page de jeu ouverte affiche encore la partie du compte précédent (claimDayState). */
-let _boardIsStale = false;
-
-function _reloadStaleBoard() {
-  if (_boardIsStale && document.getElementById("guessButton")) window.location.reload();
-}
+// Un autre compte s'est connecté dans un autre onglet (la connexion n'existe que sur la page
+// Profil) : la partie restée ouverte ici est celle du compte précédent, et compterait pour lui.
+window.addEventListener("storage", (e) => {
+  const switched = e.key === "dayStateOwner" && e.oldValue && e.oldValue !== e.newValue;
+  if (switched && document.getElementById("guessButton")) window.location.reload();
+});
 
 /**
  * Met à jour les éléments de la page qui dépendent de l'état connecté/déconnecté.
@@ -209,7 +209,7 @@ export function updateAuthUI(user, authoritative = true, pusherConfig = null) {
   // Logged-out → remove user_id; getPlayerSeedId() will fall back to anonPlayerId
   if (user) {
     localStorage.setItem("playerUserId", String(user.id));
-    if (claimDayState(user.id)) _boardIsStale = true;
+    claimDayState(user.id);
   } else if (authoritative) {
     localStorage.removeItem("playerUserId");
   }
@@ -343,7 +343,6 @@ function setupLoginForm() {
 
       // Synchroniser les sessions en attente accumulées en offline
       await api.stats.syncPending().catch(() => {});
-      _reloadStaleBoard();
     } catch (err) {
       // err peut ne pas être une ApiError (ex: réponse serveur vide/invalide qui fait
       // échouer un `const { user } = ...` en amont) — ne jamais afficher un message
@@ -464,7 +463,6 @@ function setupRegisterForm() {
       await migrateLocalStorageToCloud();
       localStorage.removeItem("_crInitDone");
       window.dispatchEvent(new CustomEvent("personadle:auth-login", { detail: { user } }));
-      _reloadStaleBoard();
     } catch (err) {
       // Voir commentaire équivalent dans setupLoginForm() plus haut.
       showAuthError(

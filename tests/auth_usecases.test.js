@@ -450,15 +450,17 @@ describe("déconnexion", () => {
     gone.forEach((k) => localStorage.setItem(k, "x"));
     localStorage.setItem("filters_Classic", '["P3"]');
     localStorage.removeItem("dayStateOwner");
-    expect(claimDayState(1), "un visiteur qui se connecte garde sa journée").toBe(false);
+    claimDayState(1);
+    // Un visiteur qui se connecte garde sa journée
+    gone.forEach((k) => expect(localStorage.getItem(k), k).toBe("x"));
     route("/auth/logout", res(200, { ok: true }));
     clickLogout();
     await vi.waitFor(() => expect(window._currentUser).toBeNull());
     // Sinon se déconnecter puis revenir rendait la même cible, avec zéro essai
-    expect(claimDayState(1)).toBe(false);
+    claimDayState(1);
     gone.forEach((k) => expect(localStorage.getItem(k), k).toBe("x"));
 
-    expect(claimDayState(2)).toBe(true);
+    claimDayState(2);
     gone.forEach((k) => expect(localStorage.getItem(k), k).toBeNull());
     expect(localStorage.getItem("filters_Classic")).toBe('["P3"]'); // un réglage d'appareil
   });

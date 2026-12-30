@@ -28,7 +28,7 @@ import {
   startGame,
   isGameLogged,
   markGameLogged,
-  currentGameId,
+  currentGameDay,
   characterMatchesActiveOpus,
   updateCounterElement,
   resolveChallengeTarget,
@@ -290,12 +290,12 @@ function initializeAutocomplete(element, sourceArray) {
  * Émojis affichés pour la cible : les vrais en mode normal, un leurre glissé
  * parmi eux en Expert.
  *
- * **Stable par partie, pas par jour** : le leurre et sa position sont tirés avec
- * `getDailyTarget` seedé sur l'identifiant de la partie. Un tirage aléatoire à
- * chaque rendu se re-roulerait à chaque rechargement et le joueur identifierait
- * l'intrus en rafraîchissant ; à l'inverse, seedé sur la date ou sur la cible,
- * il restait figé d'un Replay à l'autre — perçu, à raison, comme « c'est
- * toujours le premier qui change ».
+ * **Un seul leurre par personnage et par jour** : lui et sa position sont tirés avec
+ * `getDailyTarget` (seedé sur la date et le joueur) et le nom de la cible. Un second
+ * leurre pour la même cible (rechargement, filtre retiré puis remis) donnerait
+ * l'intrus par comparaison ; seedés sur la date seule, ils restaient à la même
+ * place d'un Replay à l'autre — perçu, à raison, comme « c'est toujours le premier
+ * qui change ».
  *
  * Le leurre vient d'un AUTRE personnage — pas d'un émoji inventé : un intrus
  * plausible est plus dur à repérer qu'un symbole hors sujet.
@@ -317,16 +317,13 @@ function displayedEmojis() {
 
   if (candidats.length === 0) return vrais;
 
-  // Graine = l'identifiant de la PARTIE (gameCore.js), pas la date ni la cible :
-  // stable tant que la partie dure — donc increvable au rechargement, sinon le
-  // joueur repérerait l'intrus en rafraîchissant — mais re-tiré à chaque Replay.
-  // Deux parties sur le même personnage n'ont donc ni le même leurre ni la même
-  // position.
-  const graine = currentGameId(STATS_SCOPE);
-  const leurre = getDailyTarget(candidats, `${EXPERT.hashMode}Decoy_${graine}`);
+  const graine = target.nom;
+  const jour = currentGameDay(STATS_SCOPE); // et non aujourd'hui : une partie peut passer minuit
+  const leurre = getDailyTarget(candidats, `${EXPERT.hashMode}Decoy_${graine}`, jour);
   const slot = getDailyTarget(
     vrais.map((_, i) => String(i)),
-    `${EXPERT.hashMode}Slot_${graine}`
+    `${EXPERT.hashMode}Slot_${graine}`,
+    jour
   );
 
   const sortie = [...vrais];
@@ -543,11 +540,6 @@ function resetGame(random = false) {
   // d'onglet et du changement de filtres — trois chemins où il était oublié, donc
   // où `isGameLogged()` restait vrai avec l'identifiant de la veille et où la
   // partie n'était plus jamais enregistrée.
-  // Exception : un filtre qui laisse la même cible avant le premier essai. Le leurre
-  // Expert est tiré de l'identifiant de la partie : un autre leurre donnerait l'intrus.
-  const untouched = attempts === 0 && !gameOver ? target?.nom : null;
-  const gameKey = `gameId_${STATS_SCOPE}`;
-  const sameGame = localStorage.getItem(gameKey);
   startGame(STATS_SCOPE);
   // Sinon le rechargement suivant prenait la nouvelle cible pour une partie finie :
   // réponse affichée, et une victoire que personne n'avait jouée.
@@ -584,7 +576,6 @@ function resetGame(random = false) {
     // ce que le serveur attend.
     target = dailyEmojiCharacter();
   }
-  if (sameGame && untouched && target?.nom === untouched) localStorage.setItem(gameKey, sameGame);
   if (target) localStorage.setItem(EXPERT.key("targetEmoji"), JSON.stringify(target));
   saveAttempts();
 

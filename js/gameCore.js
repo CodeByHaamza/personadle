@@ -1465,21 +1465,23 @@ export function clearAccountLocalState() {
  *
  * Effacée ici et non à la déconnexion : sinon se déconnecter puis revenir rendait la
  * même cible avec zéro essai. Un visiteur qui se connecte garde sa journée.
- *
- * @returns {boolean} vrai si une journée étrangère vient d'être effacée
  */
 export function claimDayState(userId) {
   const owner = localStorage.getItem("dayStateOwner");
+  if (owner === String(userId)) return;
+  if (owner !== null) _clearDayState();
+  // En dernier : les autres onglets se rechargent à ce signal (js/auth.js)
   localStorage.setItem("dayStateOwner", String(userId));
-  if (owner === null || owner === String(userId)) return false;
+}
+
+function _clearDayState() {
   localStorage.removeItem(DAY_RESULTS_KEY);
   Object.keys(localStorage)
-    .filter((k) => /^(dailyDone|gameId|gameLogged|gameDay|guessLog)_/.test(k))
+    .filter((k) => /^(dailyDone|gameId|gameLogged|gameDay|guessLog|flashed)_/.test(k))
     .forEach((k) => localStorage.removeItem(k));
   [MODE_STATE_KEYS, MODE_STATE_KEYS_EXPERT]
     .flatMap((table) => Object.values(table).flat())
     .forEach((k) => localStorage.removeItem(k));
-  return true;
 }
 
 /**
