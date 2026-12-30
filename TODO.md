@@ -9,22 +9,22 @@
 
 ---
 
-## 🚨 Bloquant release — v2.4
+## ✅ Release v2.4 — en ligne le 2026-12-30
 
 Procédure complète, retour arrière compris : [`DEPLOY.md`](DEPLOY.md) § « Release majeure ». Le
 merge `develop → main` déploie le code tout seul, **jamais la base** : les migrations passent avant.
 
-- [ ] Sauvegarde de la base, rapatriée en local.
-- [ ] **`057_event_code_titles.sql`**, avant le merge. Sans elle, `POST /api/badges/redeem` et
+- [x] Sauvegarde de la base, rapatriée en local.
+- [x] **`057_event_code_titles.sql`**, avant le merge. Sans elle, `POST /api/badges/redeem` et
       `GET /api/admin/event_codes` tombent en 500 (`Unknown column 'title_slug'`).
-- [ ] **`058_game_sessions_is_daily.sql`**, avant le merge. Sans elle, **chaque enregistrement de
+- [x] **`058_game_sessions_is_daily.sql`**, avant le merge. Sans elle, **chaque enregistrement de
       partie** tombe en 500 (`Unknown column 'is_daily'`).
-- [ ] **`061_persona_3_badges_titles.sql`** : trois badges et deux titres. Avant ou après, sans risque.
-- [ ] Les trois inscrites dans `schema_migrations` (DEPLOY.md § 4bis).
-- [ ] `npm run assets:stamp` sur `develop`, committé.
-- [ ] Merge `develop → main`, puis, une fois le nouveau code en ligne, **`058` rejouée** : l'ancien code
+- [x] **`061_persona_3_badges_titles.sql`** : trois badges et deux titres. Avant ou après, sans risque.
+- [x] Les trois inscrites dans `schema_migrations` (DEPLOY.md § 4bis).
+- [x] `npm run assets:stamp` sur `develop`, committé.
+- [x] Merge `develop → main`, puis, une fois le nouveau code en ligne, **`058` rejouée** : l'ancien code
       enregistrait encore des parties sans `is_daily` entre la migration et le déploiement.
-- [ ] Le cron du classement lancé une fois : le cache passe aux « parties du jour ».
+- [x] Le cron du classement lancé une fois : le cache passe aux « parties du jour ».
 - [x] Animations `Elizabeth.webp`, `Wonder_SEES.webp` et `Anri_Lumina.webp` sur R2 (2026-12-29).
 - [x] Migrations rejouées sur le schéma réel de la prod, en préprod (2026-12-29).
 
