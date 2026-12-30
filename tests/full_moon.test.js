@@ -4,7 +4,7 @@
  */
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { autoStage, initFullMoon, linesFor, showFullMoon } from "../js/full_moon.js";
+import { autoStage, initFullMoon, linesFor, openFullMoon, showFullMoon } from "../js/full_moon.js";
 
 const en = JSON.parse(readFileSync("lang/en.json", "utf8"));
 
@@ -180,5 +180,18 @@ describe("initFullMoon", () => {
     expect(await visit([]), "sans ami, une fois suffit").toBe(false);
     expect(await visit(friends), "un ami ajouté entre-temps").toBe(true);
     expect(await visit(friends), "fermée sans choisir").toBe(true);
+  });
+
+  // En dernier : l'ouverture à la main vaut pour toute la vie de la page
+  it("ne revient pas toute seule quand le joueur vient de l'ouvrir et de la fermer", async () => {
+    fullMoon.mockResolvedValue(state({ date: "2027-01-22" }));
+    vi.useFakeTimers({ now: new Date("2027-01-22T20:00:00Z") });
+    const auto = initFullMoon();
+    await openFullMoon();
+    expect($("#fullMoon")).not.toBeNull();
+    $(".moon-close").click();
+    await vi.advanceTimersByTimeAsync(3000);
+    await auto;
+    expect($("#fullMoon")).toBeNull();
   });
 });

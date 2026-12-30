@@ -43,6 +43,8 @@
   interblocage (mesuré : 7 sur 24).
 - **Pleine lune** : deux amis qui se choisissent au même instant provoquaient un interblocage (500 pour l'un).
   Les deux lignes sont verrouillées dans l'ordre des id.
+- **Fenêtre de pleine lune** : elle ne se pose plus par-dessus le bilan annuel, et ne revient pas toute seule
+  après avoir été ouverte à la main.
 - **Flèches ▲▼** : les références des jours, semaines et mois passés sont effacées du navigateur.
 - **Import à l'inscription** (`/api/user/migrate`) : plus de badge réservé à un code, de partie à une date à
   venir ou aux essais négatifs, ni de partie Expert rangée dans le classement normal.

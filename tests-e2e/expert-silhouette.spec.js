@@ -135,18 +135,21 @@ test.describe("Silhouette Expert — le flash", () => {
     expect(await credits(page)).toBe(0);
 
     // Retirer le jeu de la cible, puis le remettre : elle revient, toujours sans flash
-    await page.evaluate(() => {
-      const all = [...document.querySelectorAll(".filter-main-btn[data-opus]")];
+    // (un personnage peut être de plusieurs jeux : on les retire un par un, jusqu'au bon)
+    const aChange = await page.evaluate(() => {
       const nom = () => JSON.parse(localStorage.getItem("silhouetteExpert_silhouetteTarget")).nom;
       const depart = nom();
-      window.__partie = all.some((b) => {
+      const retires = [];
+      for (const b of document.querySelectorAll(".filter-main-btn[data-opus].active")) {
+        if (nom() !== depart) break;
         b.click();
-        const change = nom() !== depart;
-        b.click();
-        return change;
-      });
+        retires.push(b);
+      }
+      const change = nom() !== depart;
+      retires.forEach((b) => b.click());
+      return change;
     });
-    expect(await page.evaluate(() => window.__partie), "la cible a bien changé").toBe(true);
+    expect(aChange, "la cible a bien changé").toBe(true);
     expect((await cible()).nom).toBe(avant.nom);
     expect(await credits(page)).toBe(0);
     await expect(page.locator("#flashCounter")).toHaveText("(0)");

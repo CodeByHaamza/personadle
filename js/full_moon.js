@@ -315,8 +315,8 @@ const stageFor = (state, friends) => {
   return stage === "done" && !friends.length ? "alone" : stage;
 };
 
-async function show(state, friends) {
-  await ensureCss();
+/** La feuille de style doit déjà être là (ensureCss). */
+function show(state, friends) {
   const known = (seen() ?? "").startsWith(state.date);
   const stage = stageFor(state, friends);
   if (stage) {
@@ -329,11 +329,17 @@ async function show(state, friends) {
   showFullMoon(state, friends, { known });
 }
 
+/** Le joueur l'a ouverte lui-même : elle ne revient plus toute seule sur cette page. */
+let openedByHand = false;
+
 /** À la demande : clic sur Elizabeth. */
 export async function openFullMoon() {
+  openedByHand = true;
   try {
     const state = await window._personadleApi.user.fullMoon();
-    await show(state, await friendsToReward(state));
+    const friends = await friendsToReward(state);
+    await ensureCss();
+    show(state, friends);
   } catch (e) {
     console.warn("[Full moon]", e?.message || e);
   }
@@ -353,8 +359,11 @@ export async function initFullMoon() {
     const stage = stageFor(state, friends);
     if (stage !== "done" && last === `${state.date}:${stage}`) return;
     await new Promise((r) => setTimeout(r, FIRST_LOOK_MS));
+    // Avant la boucle : rien ne doit pouvoir s'ouvrir entre « l'écran est libre » et la fenêtre
+    await ensureCss();
     while (screenIsBusy()) await new Promise((r) => setTimeout(r, RETRY_MS));
-    await show(state, friends);
+    if (openedByHand) return;
+    show(state, friends);
   } catch (e) {
     console.warn("[Full moon]", e?.message || e);
   }

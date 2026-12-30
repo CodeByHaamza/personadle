@@ -1464,7 +1464,9 @@ export function clearAccountLocalState() {
  * réponses de A, et sa première partie, tirée au hasard, comptait pour celle du jour.
  *
  * Effacée ici et non à la déconnexion : sinon se déconnecter puis revenir rendait la
- * même cible avec zéro essai. Un visiteur qui se connecte garde sa journée.
+ * même cible avec zéro essai. Un visiteur garde sa journée en se connectant, sauf sur un
+ * appareil où un autre compte s'est connecté avant : on ne sait pas laquelle est la sienne.
+ * Ses parties en file, elles, partent toujours avec lui.
  */
 export function claimDayState(userId) {
   const owner = localStorage.getItem("dayStateOwner");
