@@ -24,6 +24,10 @@
   se rechargeait sans fin (une centaine de requêtes en 2,5 s) sur un nom sans portrait. L'image de secours est
   maintenant `img/Masque_joker.png`, essayée une seule fois.
 
+**Sortie en 2.4.1.** Le même jour, les huit codes événement encore actifs et lisibles dans le dépôt ont été
+désactivés en prod. Leurs lignes restent dans `event_codes` : elles protègent les badges `manual` de `/unlock`.
+Ces huit badges ne s'obtiennent plus tant qu'un nouveau code n'est pas créé dans l'admin.
+
 ## 2026-12-30 — Deuxième relecture : le compte des essais, Rejouer, le podium Discord
 
 - **Émoji comptait un essai de trop**, en prod depuis le 2 septembre (#89) : le compteur partait de 1 et la

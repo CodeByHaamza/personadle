@@ -32,9 +32,8 @@ merge `develop → main` déploie le code tout seul, **jamais la base** : les mi
 
 ## 🔧 Serveurs et comptes — côté Hamza
 
-- [ ] **Codes déjà publics** : les codes encore actifs écrits dans le dépôt (`sql/bdd_mysql.sql`,
-      migration 054) sont lisibles par tous. Les désactiver dans l'admin et en créer de nouveaux là,
-      jamais dans un fichier.
+- [x] **Codes déjà publics** : les huit encore actifs sont désactivés en prod depuis le 2026-12-31. Les
+      nouveaux se créent dans l'admin, jamais dans un fichier.
 - [ ] _(optionnel)_ **Alerte Discord des erreurs JS** : un salon privé, un webhook, et
       `DISCORD_ERRORS_WEBHOOK` dans le `config.php` de prod. Sans lui, les erreurs arrivent quand même
       dans l'admin.
