@@ -671,6 +671,14 @@ describe("showWrongMini", () => {
     expect(container.querySelectorAll(".wrong-mini")).toHaveLength(2);
   });
 
+  it("ne boucle pas quand l'image de secours manque aussi", () => {
+    showWrongMini("/img/missing.webp", "Ghost", container, "/img/fallback.webp");
+    const img = container.querySelector("img");
+    img.dispatchEvent(new Event("error"));
+    expect(img.src).toContain("fallback.webp");
+    expect(img.onerror).toBeNull();
+  });
+
   it("uses the fallback src when the image fails to load", () => {
     showWrongMini("/img/missing.webp", "Ghost", container, "/img/fallback.webp");
     const img = container.querySelector("img");

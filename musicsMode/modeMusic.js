@@ -148,6 +148,19 @@ const EXPERT_GIVE_UP_AFTER = 5;
 /** Préfixe des clés localStorage — sépare intégralement les deux parties du jour. */
 const KEY_PREFIX = IS_EXPERT ? "musicExpert" : "music";
 
+/**
+ * Chanson de la partie en cours, ou null si rien d'exploitable n'est enregistré.
+ * Une valeur illisible (« undefined ») plantait la page à chaque visite : null relance une partie.
+ */
+function readSavedTarget() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(`${KEY_PREFIX}Target`));
+    return saved?.fichier ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Suffixe des clés de stats/date, aligné sur le vocabulaire des modes. */
 const STATS_KEY = EXPERT.statsKey;
 
@@ -267,7 +280,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   victoryText = document.getElementById("victoryText");
 
   // ── Restore session state ──────────────────────────────────────────────────
-  const savedTarget = localStorage.getItem(`${KEY_PREFIX}Target`);
+  const savedTarget = readSavedTarget();
   const savedAttempts = localStorage.getItem(`${KEY_PREFIX}Attempts`);
   const savedGameOver = localStorage.getItem(`${KEY_PREFIX}GameOver`);
   const savedTried = localStorage.getItem(`${KEY_PREFIX}TriedTitles`);
@@ -275,7 +288,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (savedTarget) {
     // Resume an in-progress or finished game
-    target = JSON.parse(savedTarget);
+    target = savedTarget;
     attempts = savedAttempts ? parseInt(savedAttempts, 10) : 0;
     triedTitles = savedTried ? JSON.parse(savedTried) : [];
     gameOver = savedGameOver === "true";

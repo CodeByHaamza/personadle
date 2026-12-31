@@ -11,6 +11,19 @@
 
 ---
 
+## 2026-12-31 — Les anciennes parties Émoji réparées, deux petits bugs
+
+- **Migration 062** (`062_emoji_attempts_repair.sql`), **déjà jouée en prod le 2026-12-30** : retire l'essai en
+  trop des victoires Émoji du 3 septembre à la sortie de la 2.4.0 et ajoute les « du premier coup » manquants à
+  `user_stats` et `user_stats_expert`. 6 690 victoires corrigées, dont 1 886 du premier coup, pour 467 joueurs.
+  Elle ne s'applique qu'une fois (elle s'inscrit elle-même dans `schema_migrations`). Non corrigés : les
+  abandons, et le 2 septembre, où l'ancien et le nouveau code se mélangent.
+- **Musique bloquée** : une cible enregistrée illisible (« undefined ») plantait la page à chaque visite.
+  `readSavedTarget()` l'ignore et une partie repart. On ne sait pas encore comment cette valeur a été écrite.
+- **Image manquante en boucle** : `database/portraits/unknown.webp` n'a jamais été livré, et l'image de secours
+  se rechargeait sans fin (une centaine de requêtes en 2,5 s) sur un nom sans portrait. L'image de secours est
+  maintenant `img/Masque_joker.png`, essayée une seule fois.
+
 ## 2026-12-30 — Deuxième relecture : le compte des essais, Rejouer, le podium Discord
 
 - **Émoji comptait un essai de trop**, en prod depuis le 2 septembre (#89) : le compteur partait de 1 et la
