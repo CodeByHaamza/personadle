@@ -1172,7 +1172,7 @@ export function showWrongMini(
   imageSrc,
   altText,
   wrongListEl,
-  fallbackSrc = "../database/portraits/unknown.webp"
+  fallbackSrc = "../img/Masque_joker.png"
 ) {
   if (!wrongListEl) return;
   logGuess(altText);
@@ -1183,7 +1183,9 @@ export function showWrongMini(
   const img = document.createElement("img");
   img.src = imageSrc;
   img.alt = altText;
+  // Une seule fois : si l'image de secours manque aussi, on s'arrête là.
   img.onerror = () => {
+    img.onerror = null;
     img.src = fallbackSrc;
   };
 

@@ -4,7 +4,7 @@
 > produit sont dans [`ROADMAP.md`](ROADMAP.md), le détail des lots dans le `DEV_CHANGELOG.md` de la
 > version en cours. Une ligne cochée disparaît à la release suivante : l'historique git la garde.
 >
-> Vérifié le 2026-12-30 : 1904 tests Vitest (111 suites), 482 méthodes PHPUnit, 385 tests E2E,
+> Vérifié le 2026-12-30 : 1905 tests Vitest (111 suites), 482 méthodes PHPUnit, 385 tests E2E,
 > lint et data/i18n/pools propres.
 
 ---
@@ -32,9 +32,8 @@ merge `develop → main` déploie le code tout seul, **jamais la base** : les mi
 
 ## 🔧 Serveurs et comptes — côté Hamza
 
-- [ ] **Codes déjà publics** : les codes encore actifs écrits dans le dépôt (`sql/bdd_mysql.sql`,
-      migration 054) sont lisibles par tous. Les désactiver dans l'admin et en créer de nouveaux là,
-      jamais dans un fichier.
+- [x] **Codes déjà publics** : les huit encore actifs sont désactivés en prod depuis le 2026-12-31. Les
+      nouveaux se créent dans l'admin, jamais dans un fichier.
 - [ ] _(optionnel)_ **Alerte Discord des erreurs JS** : un salon privé, un webhook, et
       `DISCORD_ERRORS_WEBHOOK` dans le `config.php` de prod. Sans lui, les erreurs arrivent quand même
       dans l'admin.
